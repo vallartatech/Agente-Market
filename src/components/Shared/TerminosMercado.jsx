@@ -55,7 +55,6 @@ const TerminosMercado = () => {
   if (!aplica || !pendiente || RUTAS_LIBRES.some((r) => pathname.startsWith(r))) return null;
 
   const tecnico = esTecnicoRed(user);
-  const otro = tecnico ? 'el cliente' : 'el técnico';
 
   const aceptar = async () => {
     if (!acepto) return;
@@ -88,12 +87,12 @@ const TerminosMercado = () => {
           </p>
           <ul>
             <li>
-              <strong>Sin comisiones:</strong> Agente Market <strong>no cobra comisiones</strong> por los trabajos
-              {tecnico ? ' que consigas ni retiene parte de tus pagos.' : ' que contrates ni cobra cargos sobre el precio del técnico.'}
+              <strong>Sin comisiones:</strong> Agente Market <strong>no cobra comisiones</strong> por los trabajos,
+              no retiene parte de los pagos del técnico ni cobra cargos sobre su precio.
             </li>
             <li>
-              <strong>El pago es entre {tecnico ? 'tú y el cliente' : 'tú y el técnico'}:</strong> el precio, la forma
-              de pago y el cobro de cada trabajo se acuerdan <strong>directamente entre {tecnico ? 'el cliente y tú' : 'el técnico y tú'}</strong>.
+              <strong>El pago es entre el cliente y el técnico:</strong> el precio, la forma de pago y el cobro de
+              cada trabajo se acuerdan <strong>directamente entre el cliente y el técnico</strong>.
               Agente Market no recibe, administra ni garantiza esos pagos.
             </li>
             <li>
@@ -102,16 +101,17 @@ const TerminosMercado = () => {
             </li>
             {tecnico ? (
               <li>
-                <strong>Tus obligaciones:</strong> eres responsable de tus trabajos, de tus herramientas y
-                materiales, de tus impuestos y de las facturas que emitas.
+                <strong>Obligaciones del técnico:</strong> el técnico es responsable de sus trabajos, de sus
+                herramientas y materiales, de sus impuestos y de las facturas que emita.
               </li>
             ) : (
               <>
                 <li>
-                  <strong>Tú eliges al técnico:</strong> verifica al técnico antes de contratarlo.
+                  <strong>Elección del técnico:</strong> el cliente elige al técnico y debe verificarlo antes de
+                  contratarlo.
                 </li>
                 <li>
-                  <strong>Tu ventaja:</strong> tú eliges el tipo de técnico y tienes acceso a su perfil.
+                  <strong>Acceso al perfil:</strong> el cliente elige el tipo de técnico y tiene acceso a su perfil.
                 </li>
               </>
             )}
@@ -122,7 +122,7 @@ const TerminosMercado = () => {
           <input type="checkbox" checked={acepto} onChange={(e) => setAcepto(e.target.checked)} />
           <span>
             Entiendo y acepto que Agente Market solo facilita el contacto, que no cobra comisiones y que cualquier
-            pago o problema derivado de un trabajo es directamente entre {otro} y yo.
+            pago o problema derivado de un trabajo es directamente entre el cliente y el técnico.
           </span>
         </label>
 
