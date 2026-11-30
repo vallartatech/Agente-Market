@@ -40,6 +40,7 @@ import CheckEmail from "./components/Auth/CheckEmail";
 import VerifyEmail from "./components/Auth/VerifyEmail";
 import ResetPassword from "./components/Auth/ResetPassword";
 import PoliticaPrivacidad from "./components/Legal/PoliticaPrivacidad";
+import Soporte from "./components/Legal/Soporte";
 import EliminarCuenta from "./components/Legal/EliminarCuenta";
 
 ///Cliente
@@ -144,12 +145,12 @@ const VistaTableroGlobal = lazy(() => import("./portals/AgenteMarket/Cliente/Vis
 const DetalleTrabajoMercado = lazy(() => import("./portals/AgenteMarket/Cliente/DetalleTrabajoMercado"));
 // Técnico que quedó sin cuadrilla: unirse a otra o pedir ser independiente
 const SinCuadrilla = lazy(() => import("./portals/AgenteMarket/Tecnico/SinCuadrilla"));
-const RUTAS_SIN_CUADRILLA = ['/', '/sin-cuadrilla', '/privacidad', '/eliminar-cuenta'];
+const RUTAS_SIN_CUADRILLA = ['/', '/sin-cuadrilla', '/privacidad', '/eliminar-cuenta', '/soporte'];
 // Perfil público al que lleva el QR del técnico (se abre sin sesión)
 const PerfilQrPublico = lazy(() => import("./portals/AgenteMarket/Shared/PerfilQrPublico"));
 
 // Lo único que puede abrir un técnico de la red con el perfil sin validar
-const RUTAS_SIN_CANDADO = ['/', '/completar-perfil', '/privacidad', '/eliminar-cuenta'];
+const RUTAS_SIN_CANDADO = ['/', '/completar-perfil', '/privacidad', '/eliminar-cuenta', '/soporte'];
 
 
 axios.defaults.headers.common["Accept"] = "application/json";
@@ -283,6 +284,7 @@ const AppRoutes = () => {
       <Route path="/recuperar-password" element={<ResetPassword />} />
       <Route path="/privacidad" element={<PoliticaPrivacidad />} />
       <Route path="/eliminar-cuenta" element={<EliminarCuenta />} />
+      <Route path="/soporte" element={<Soporte />} />
 
       {/* RUTA COMPARTIDA PROPIEDADES */}
       <Route path="/propiedades" element={

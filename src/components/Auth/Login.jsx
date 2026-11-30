@@ -1148,6 +1148,8 @@ const LoginAgente = () => {
               <Link to="/privacidad">Aviso de privacidad</Link>
               <span aria-hidden="true">·</span>
               <Link to="/eliminar-cuenta">Eliminar cuenta</Link>
+              <span aria-hidden="true">·</span>
+              <Link to="/soporte">Soporte</Link>
             </div>
           </div>
         </div>
@@ -2199,6 +2201,10 @@ const LoginAgente = () => {
         <span style={{ color: '#666', margin: '0 8px' }}>·</span>
         <Link to="/eliminar-cuenta" style={{ color: '#aaa', textDecoration: 'underline', pointerEvents: 'auto' }}>
           Eliminar cuenta
+        </Link>
+        <span style={{ color: '#666', margin: '0 8px' }}>·</span>
+        <Link to="/soporte" style={{ color: '#aaa', textDecoration: 'underline', pointerEvents: 'auto' }}>
+          Soporte
         </Link>
       </div>}
     </div>
