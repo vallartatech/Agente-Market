@@ -498,3 +498,99 @@
 @media (prefers-reduced-motion: reduce) {
   .chr-panel { animation: none; }
 }
+
+/* ── En qué paso se quedó: etiqueta de color + barrita de 6 pasos ── */
+.chr-etapa-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-top: 1px;
+}
+.chr-etapa {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: #f1f5f9;
+  color: #475569;
+}
+.chr-etapa i { flex-shrink: 0; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+/* Te toca (naranja) · esperas a la otra persona (azul) · en trabajo (morado) · listo (verde) · problema (rojo) */
+.chr-etapa.t-accion { background: #fff7ed; color: #c2410c; }
+.chr-etapa.t-espera { background: #eff6ff; color: #1d4ed8; }
+.chr-etapa.t-trabajo { background: #f5f3ff; color: #6d28d9; }
+.chr-etapa.t-ok { background: #ecfdf5; color: #047857; }
+.chr-etapa.t-alerta { background: #fef2f2; color: #b91c1c; }
+
+.chr-mini-barra { display: inline-flex; gap: 3px; flex-shrink: 0; }
+.chr-mini-barra b { width: 7px; height: 7px; border-radius: 50%; background: #e2e8f0; }
+.chr-mini-barra b.hecho { background: #f26522; }
+.chr-mini-barra b.actual { background: #fff; box-shadow: inset 0 0 0 2px #f26522; }
+
+/* Aviso dentro de la conversación */
+.chr-etapa-aviso {
+  margin: 8px 10px 0;
+  padding: 8px 11px;
+  border-radius: 12px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.chr-etapa-aviso strong { font-weight: 800; margin-right: 4px; }
+.chr-etapa-aviso.t-accion { background: #fff7ed; color: #9a3412; border: 1px solid rgba(242, 101, 34, 0.25); }
+.chr-etapa-aviso.t-espera { background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+.chr-etapa-aviso.t-alerta { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+/* ── Filtros ── */
+.chr-filtros {
+  display: flex;
+  gap: 6px;
+  padding: 10px 10px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex-shrink: 0;
+}
+.chr-filtros::-webkit-scrollbar { display: none; }
+.chr-filtro {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--chr-linea);
+  background: rgba(255, 255, 255, 0.85);
+  color: var(--chr-suave);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.chr-filtro span {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: var(--chr-suave);
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+}
+.chr-filtro.urgente span { background: #fff7ed; color: #c2410c; }
+.chr-filtro.activo { background: var(--chr-naranja); border-color: var(--chr-naranja); color: #fff; }
+.chr-filtro.activo span { background: rgba(255, 255, 255, 0.25); color: #fff; }

@@ -191,6 +191,92 @@ export const tieneNuevos = (conv, user, rol, vistos) => Boolean(
   conv.ultimo && !esMio(conv.ultimo, user, rol) && (vistos[conv.id] || 0) < conv.chat.length
 );
 
+// ── Abrir el chat flotante desde otra pantalla (p. ej. el detalle del trabajo del técnico) ──
+export const EVENTO_ABRIR_CHAT = 'abrir-chat-red';
+/** { quoteId?, jobId? }: abre el chat flotante en esa conversación. */
+export const abrirChatDeLaRed = (destino = {}) => window.dispatchEvent(new CustomEvent(EVENTO_ABRIR_CHAT, { detail: destino }));
+
+// ── En qué paso se quedó cada conversación (etiqueta de la lista y filtros) ──
+// tono: accion (te toca: naranja) · espera (esperas a la otra persona: azul) · trabajo · ok · alerta · neutro
+// grupo (filtro): tetoca · esperando · trabajo · terminados
+export const FILTROS = [
+  { id: 'todos', texto: 'Todos' },
+  { id: 'tetoca', texto: 'Te toca' },
+  { id: 'esperando', texto: 'Esperando' },
+  { id: 'trabajo', texto: 'En trabajo' },
+  { id: 'terminados', texto: 'Terminados' },
+];
+
+const esHoy = (ms) => ms && new Date(ms).toDateString() === new Date().toDateString();
+const textoCita = (valor) => {
+  const ms = aMs(valor);
+  if (!ms) return '';
+  const hora = new Date(ms).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit', hour12: true });
+  if (esHoy(ms)) return `hoy · ${hora}`;
+  return `${new Date(ms).toLocaleDateString('es-MX', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '')} · ${hora}`;
+};
+
+// Última propuesta de horario y su respuesta (mensajes is_schedule / is_schedule_response del chat)
+const horarioDelChat = (chat) => {
+  let propuesta = null;
+  let respuesta = null;
+  chat.forEach((m) => {
+    if (m.is_schedule) { propuesta = m; respuesta = null; }
+    else if (m.is_schedule_response) respuesta = m;
+  });
+  return {
+    porConfirmar: Boolean(propuesta && !respuesta),
+    pidioOtro: Boolean(respuesta && respuesta.schedule_confirmed === false),
+  };
+};
+
+/** { texto, tono, grupo }: en qué paso se quedó la conversación, dicho para quien la ve. */
+export const etapaConversacion = (conv, rol) => {
+  const o = conv.orden || {};
+  const q = conv.quote || {};
+  const tec = rol === 'tecnico';
+  const e = (texto, tono, grupo) => ({ texto, tono, grupo });
+
+  if (conv.estado === 'cancelada') return e('Cancelado', 'alerta', 'terminados');
+  if (conv.estado === 'otro') return e(tec ? 'El cliente eligió a otro técnico' : 'Asignado a otro técnico', 'neutro', 'terminados');
+  if (conv.estado === 'retirada') return e(tec ? 'Retiraste tu cotización' : 'El técnico retiró su cotización', 'neutro', 'terminados');
+
+  if (conv.aceptada) {
+    if (o.client_confirmed_at || ['Finalizado', 'Terminado', 'Completado'].includes(o.status)) return e('Terminado', 'ok', 'terminados');
+    if (o.report_sent_at || ESTADOS_TERMINADO.includes(o.status)) {
+      return tec ? e('Reporte enviado: falta que el cliente lo confirme', 'espera', 'esperando') : e('Revisa y confirma el reporte', 'accion', 'tetoca');
+    }
+    if (o.ajuste_por_decidir) return tec ? e('Decide qué hacer con tu ajuste', 'accion', 'tetoca') : e('Esperando al técnico por el ajuste', 'espera', 'esperando');
+    if (o.ajuste_pendiente) return tec ? e('Ajuste de precio: esperando al cliente', 'espera', 'esperando') : e('Revisa el ajuste de precio', 'accion', 'tetoca');
+    if (o.status === 'En Progreso' || o.arrival_confirmed_at) return e('Trabajo en curso', 'trabajo', 'trabajo');
+    if (o.arrived_at) return tec ? e('Esperando que confirme tu llegada', 'espera', 'esperando') : e('Confirma la llegada del técnico', 'accion', 'tetoca');
+    if (o.ruta_iniciada_at) return e(tec ? 'En camino' : 'El técnico va en camino', 'trabajo', 'trabajo');
+    const horario = horarioDelChat(conv.chat);
+    if (horario.pidioOtro) return tec ? e('El cliente pidió otro horario', 'accion', 'tetoca') : e('Pediste otro horario', 'espera', 'esperando');
+    if (horario.porConfirmar && !o.flujo_horario) return tec ? e('Esperando que confirme el horario', 'espera', 'esperando') : e('Confirma el horario de la visita', 'accion', 'tetoca');
+    if (o.scheduled_at) {
+      const hoy = esHoy(aMs(o.scheduled_at));
+      return e(`Cita ${textoCita(o.scheduled_at)}`, tec && hoy ? 'accion' : 'trabajo', tec && hoy ? 'tetoca' : 'trabajo');
+    }
+    return tec ? e('Sin horario: agenda tu llegada', 'accion', 'tetoca') : e('Esperando el horario del técnico', 'espera', 'esperando');
+  }
+
+  if (conv.estado === 'rechazada') return tec ? e('Rechazada: puedes mejorarla', 'alerta', 'tetoca') : e('Rechazaste esta cotización', 'neutro', 'esperando');
+  if (conv.estado === 'vencida') return tec ? e('Vencida: envía otro horario', 'alerta', 'tetoca') : e('La cotización venció', 'neutro', 'esperando');
+  if (conv.estado === 'cotizada') {
+    if (q.confirmacion_pedida_at) return tec ? e('¿Sigues disponible? Confirma', 'accion', 'tetoca') : e('Esperando que el técnico confirme', 'espera', 'esperando');
+    return tec ? e(`Esperando aceptación · ${dinero(conv.precio)}`, 'espera', 'esperando') : e(`Cotización por aceptar · ${dinero(conv.precio)}`, 'accion', 'tetoca');
+  }
+  return tec ? e('Sin cotizar', 'accion', 'tetoca') : e('Conversando, aún sin precio', 'neutro', 'esperando');
+};
+
+/** ¿La conversación entra en el filtro? "Te toca" también incluye los mensajes sin leer. */
+export const pasaFiltro = (conv, filtro, nuevo) => {
+  if (filtro === 'todos') return true;
+  if (filtro === 'tetoca') return conv.etapa.grupo === 'tetoca' || nuevo;
+  return conv.etapa.grupo === filtro;
+};
+
 // ── Avances del trabajo dentro del chat ──
 // Pasos de la barra de progreso
 export const PASOS = ['Cotizado', 'Asignado', 'En camino', 'En sitio', 'Reporte', 'Terminado'];

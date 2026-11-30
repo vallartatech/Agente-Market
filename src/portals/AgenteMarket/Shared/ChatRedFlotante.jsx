@@ -21,7 +21,8 @@ import CampoFechaHora from '../../../components/Shared/CampoFechaHora';
 import { mostrarAviso, confirmarAccion } from '../../../utils/dialogos';
 import {
   cargarConversaciones, cargarChat, enviarMensaje, conChat, leerVistos, guardarVistos, tieneNuevos,
-  lineaDeTiempo, pasoActual, PASOS, ETIQUETA_ESTADO, esMio, dinero, encabezados,
+  lineaDeTiempo, pasoActual, PASOS, esMio, dinero, encabezados,
+  etapaConversacion, pasaFiltro, FILTROS, EVENTO_ABRIR_CHAT,
 } from './chatRedDatos';
 import { validarCotizacion, enviarCotizacionRed } from './cotizarRed';
 import { pideConfirmacion } from './redCancelacionApi';
@@ -86,6 +87,22 @@ const Secciones = ({ items, render, vacio }) => {
 
 const Punto = ({ n }) => (n > 0 ? <span className="chr-nuevos">{n > 9 ? '9+' : n}</span> : null);
 
+// En qué paso se quedó: etiqueta de color + barrita de 6 puntos
+const Etapa = ({ conv }) => {
+  const paso = pasoActual(conv);
+  const conBarra = paso >= 0 && !['cancelada', 'otro', 'retirada'].includes(conv.estado);
+  return (
+    <span className="chr-etapa-fila">
+      <span className={`chr-etapa t-${conv.etapa.tono}`}><i />{conv.etapa.texto}</span>
+      {conBarra && (
+        <span className="chr-mini-barra" aria-label={`Paso ${paso + 1} de ${PASOS.length}: ${PASOS[paso]}`}>
+          {PASOS.map((p, i) => <b key={p} className={i < paso ? 'hecho' : (i === paso ? 'actual' : '')} />)}
+        </span>
+      )}
+    </span>
+  );
+};
+
 const ChatRedFlotante = () => {
   const { user } = useAuth();
   const location = useLocation();
@@ -103,7 +120,10 @@ const ChatRedFlotante = () => {
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [cotizando, setCotizando] = useState(false);
+  const [filtro, setFiltro] = useState('todos');
   const finRef = useRef(null);
+  // Conversación que pidió abrir otra pantalla ({ quoteId, jobId }); se abre en cuanto aparezca
+  const destinoRef = useRef(null);
 
   useEffect(() => { setVistos(leerVistos(user)); }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -130,7 +150,15 @@ const ChatRedFlotante = () => {
     return () => clearInterval(t);
   }, [visible, abierto, refrescar]);
 
-  const convAbierta = nivel.vista === 'chat' ? convs.find((c) => c.id === nivel.convId) : null;
+  // Cada conversación con el paso en que se quedó, y las que pasan el filtro elegido
+  const convsVista = useMemo(() => convs.map((c) => ({ ...c, etapa: etapaConversacion(c, rol) })), [convs, rol]);
+  const convsFiltradas = useMemo(
+    () => convsVista.filter((c) => pasaFiltro(c, filtro, tieneNuevos(c, user, rol, vistos))),
+    [convsVista, filtro, user, rol, vistos]
+  );
+  const numPropiedades = useMemo(() => new Set(convsVista.map((c) => c.propiedadId)).size, [convsVista]);
+
+  const convAbierta = nivel.vista === 'chat' ? convsVista.find((c) => c.id === nivel.convId) : null;
 
   // Conversación abierta: sondeo rápido
   useEffect(() => {
@@ -168,7 +196,7 @@ const ChatRedFlotante = () => {
 
   const propiedades = useMemo(() => {
     const m = new Map();
-    convs.forEach((c) => {
+    convsFiltradas.forEach((c) => {
       const p = m.get(c.propiedadId) || { id: c.propiedadId, nombre: c.propiedadNombre, convs: [] };
       p.convs.push(c);
       m.set(c.propiedadId, p);
@@ -176,36 +204,48 @@ const ChatRedFlotante = () => {
     return Array.from(m.values()).map((p) => ({
       ...p,
       trabajos: new Set(p.convs.map((c) => c.jobId)).size,
+      teTocan: new Set(p.convs.filter((c) => c.etapa.grupo === 'tetoca').map((c) => c.jobId)).size,
       activa: p.convs.some((c) => c.activa),
       ultima: Math.max(...p.convs.map((c) => c.fechaUltima)),
     })).sort((a, b) => b.ultima - a.ultima);
-  }, [convs]);
+  }, [convsFiltradas]);
 
   const trabajosCliente = useMemo(() => {
     const m = new Map();
-    convs.filter((c) => !nivel.propiedadId || c.propiedadId === nivel.propiedadId).forEach((c) => {
+    convsFiltradas.filter((c) => !nivel.propiedadId || c.propiedadId === nivel.propiedadId).forEach((c) => {
       const t = m.get(c.jobId) || { jobId: c.jobId, titulo: c.titulo, lugar: c.lugar, convs: [] };
       t.convs.push(c);
       m.set(c.jobId, t);
     });
     return Array.from(m.values()).map((t) => {
       const asignada = t.convs.find((c) => c.aceptada);
-      const principal = asignada || t.convs[0];
+      // La etiqueta del trabajo: la del técnico asignado, si no la que pide algo al cliente
+      const principal = asignada || t.convs.find((c) => c.etapa.grupo === 'tetoca') || t.convs[0];
       return {
         ...t,
-        estado: principal.estado,
+        principal,
         asignadoA: asignada?.contraparte || null,
         activa: t.convs.some((c) => c.activa),
         ultima: Math.max(...t.convs.map((c) => c.fechaUltima)),
       };
     }).sort((a, b) => b.ultima - a.ultima);
-  }, [convs, nivel.propiedadId]);
+  }, [convsFiltradas, nivel.propiedadId]);
+
+  // Conteo de cada filtro: en el cliente, dentro de la propiedad que está viendo
+  const conteoFiltros = useMemo(() => {
+    const base = rol === 'cliente' && nivel.vista !== 'propiedades' && nivel.propiedadId
+      ? convsVista.filter((c) => c.propiedadId === nivel.propiedadId)
+      : convsVista;
+    // Por trabajo en el cliente (un trabajo con 3 técnicos cuenta 1); por conversación en el técnico
+    const contar = (f) => new Set(base.filter((c) => pasaFiltro(c, f, tieneNuevos(c, user, rol, vistos))).map((c) => c.jobId)).size;
+    return Object.fromEntries(FILTROS.map((f) => [f.id, contar(f.id)]));
+  }, [convsVista, rol, nivel.vista, nivel.propiedadId, user, vistos]);
 
   // ── Navegación dentro del panel ──
   const inicio = useCallback(() => {
-    if (rol === 'cliente' && propiedades.length > 1) return { vista: 'propiedades' };
-    return { vista: 'trabajos', propiedadId: rol === 'cliente' ? propiedades[0]?.id : undefined };
-  }, [rol, propiedades]);
+    if (rol === 'cliente' && numPropiedades > 1) return { vista: 'propiedades' };
+    return { vista: 'trabajos', propiedadId: rol === 'cliente' ? convsVista[0]?.propiedadId : undefined };
+  }, [rol, numPropiedades, convsVista]);
 
   const abrir = () => {
     setNivel(inicio());
@@ -214,10 +254,35 @@ const ChatRedFlotante = () => {
   };
   // Si al abrir todavía no cargaban las propiedades, se acomoda al primer resultado
   useEffect(() => {
-    if (abierto && cargado && rol === 'cliente' && nivel.vista === 'trabajos' && !nivel.propiedadId && propiedades.length) {
+    if (abierto && cargado && !destinoRef.current && rol === 'cliente' && nivel.vista === 'trabajos' && !nivel.propiedadId && numPropiedades) {
       setNivel(inicio());
     }
   }, [abierto, cargado]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Otra pantalla pide abrir una conversación (el detalle del trabajo del técnico): se abre el
+  // panel, se recarga la lista (la conversación pudo crearse en ese momento) y se entra a ella
+  useEffect(() => {
+    if (!visible) return undefined;
+    const alPedir = (ev) => {
+      destinoRef.current = ev.detail || {};
+      setFiltro('todos');
+      setCotizando(false);
+      setAbierto(true);
+      refrescar();
+    };
+    window.addEventListener(EVENTO_ABRIR_CHAT, alPedir);
+    return () => window.removeEventListener(EVENTO_ABRIR_CHAT, alPedir);
+  }, [visible, refrescar]);
+  useEffect(() => {
+    const destino = destinoRef.current;
+    if (!destino || !convs.length) return;
+    const conv = convs.find((c) => (destino.quoteId && c.id === destino.quoteId) || (!destino.quoteId && c.jobId === destino.jobId))
+      || convs.find((c) => c.jobId === destino.jobId);
+    if (!conv) return;
+    destinoRef.current = null;
+    setTexto('');
+    setNivel({ vista: 'chat', convId: conv.id, jobId: conv.jobId, propiedadId: conv.propiedadId });
+  }, [convs]);
 
   const abrirChat = (conv) => {
     setTexto('');
@@ -232,15 +297,16 @@ const ChatRedFlotante = () => {
     setCotizando(false);
     setNivel((n) => {
       if (n.vista === 'chat') {
-        if (rol === 'cliente' && convs.filter((c) => c.jobId === n.jobId).length > 1) return { ...n, vista: 'tecnicos' };
+        if (rol === 'cliente' && convsFiltradas.filter((c) => c.jobId === n.jobId).length > 1) return { ...n, vista: 'tecnicos' };
+        if (rol === 'cliente' && !n.propiedadId && numPropiedades > 1) return { vista: 'propiedades' };
         return { ...n, vista: 'trabajos' };
       }
       if (n.vista === 'tecnicos') return { ...n, vista: 'trabajos' };
-      if (n.vista === 'trabajos' && rol === 'cliente' && propiedades.length > 1) return { vista: 'propiedades' };
+      if (n.vista === 'trabajos' && rol === 'cliente' && numPropiedades > 1) return { vista: 'propiedades' };
       return n;
     });
   };
-  const puedeRegresar = nivel.vista === 'chat' || nivel.vista === 'tecnicos' || (nivel.vista === 'trabajos' && rol === 'cliente' && propiedades.length > 1);
+  const puedeRegresar = nivel.vista === 'chat' || nivel.vista === 'tecnicos' || (nivel.vista === 'trabajos' && rol === 'cliente' && numPropiedades > 1);
 
   const irA = (ruta, state) => {
     setAbierto(false);
@@ -344,16 +410,22 @@ const ChatRedFlotante = () => {
   if (!visible) return null;
 
   // ── Vistas ──
+  // Sin resultados: si es por el filtro, se dice así (no que no haya conversaciones)
+  const vacioCon = (texto) => (filtro === 'todos' ? texto : 'Nada en este filtro por ahora.');
+
   const renderPropiedades = () => (
     <Secciones
       items={propiedades}
-      vacio="Todavía no tienes conversaciones. Cuando un técnico cotice o te escriba sobre una solicitud, aparecerá aquí."
+      vacio={vacioCon('Todavía no tienes conversaciones. Cuando un técnico cotice o te escriba sobre una solicitud, aparecerá aquí.')}
       render={(p) => (
         <button key={p.id} type="button" className="chr-item" onClick={() => setNivel({ vista: 'trabajos', propiedadId: p.id })}>
           <span className="chr-ico"><Home size={18} /></span>
           <span className="chr-item-texto">
             <strong>{p.nombre}</strong>
             <small>{p.trabajos} {p.trabajos === 1 ? 'trabajo' : 'trabajos'} con conversación</small>
+            {p.teTocan > 0 && (
+              <span className="chr-etapa t-accion"><i />{p.teTocan === 1 ? '1 trabajo te necesita' : `${p.teTocan} trabajos te necesitan`}</span>
+            )}
           </span>
           <Punto n={nuevosDe(p.convs)} />
           <ChevronRight size={16} className="chr-flecha" />
@@ -367,16 +439,14 @@ const ChatRedFlotante = () => {
       return (
         <Secciones
           items={trabajosCliente}
-          vacio="Aún no hay técnicos conversando en tus solicitudes."
+          vacio={vacioCon('Aún no hay técnicos conversando en tus solicitudes.')}
           render={(t) => (
             <button key={t.jobId} type="button" className="chr-item" onClick={() => abrirTrabajo(t)}>
               <span className="chr-ico"><Wrench size={17} /></span>
               <span className="chr-item-texto">
                 <strong>{t.titulo}</strong>
-                <small>
-                  <span className={`chr-estado e-${t.estado}`}>{ETIQUETA_ESTADO[t.estado]}</span>
-                  {t.asignadoA ? ` ${t.asignadoA}` : ` ${t.convs.length} ${t.convs.length === 1 ? 'técnico' : 'técnicos'}`}
-                </small>
+                <small>{t.asignadoA || `${t.convs.length} ${t.convs.length === 1 ? 'técnico' : 'técnicos'}`}</small>
+                <Etapa conv={t.principal} />
               </span>
               <span className="chr-item-lado">
                 <small>{horaCorta(t.ultima)}</small>
@@ -389,8 +459,8 @@ const ChatRedFlotante = () => {
     }
     return (
       <Secciones
-        items={convs}
-        vacio="Aún no tienes conversaciones. Cuando cotices o escribas en un trabajo del Mapa, aparecerá aquí."
+        items={convsFiltradas}
+        vacio={vacioCon('Aún no tienes conversaciones. Cuando cotices o escribas en un trabajo del Mapa, aparecerá aquí.')}
         render={(c) => renderConvItem(c, true)}
       />
     );
@@ -401,10 +471,8 @@ const ChatRedFlotante = () => {
       <span className="chr-avatar">{inicial(conTitulo ? c.titulo : c.contraparte)}</span>
       <span className="chr-item-texto">
         <strong>{conTitulo ? c.titulo : c.contraparte}</strong>
-        <small className="chr-linea-estado">
-          <span className={`chr-estado e-${c.estado}`}>{ETIQUETA_ESTADO[c.estado]}</span>
-          {conTitulo ? ` ${c.contraparte}` : (c.precio > 0 ? ` ${dinero(c.precio)}` : '')}
-        </small>
+        <small>{conTitulo ? c.contraparte : (c.precio > 0 ? dinero(c.precio) : 'Sin precio todavía')}</small>
+        <Etapa conv={c} />
         <small className="chr-preview">{vistaPrevia(c, user, rol)}</small>
       </span>
       <span className="chr-item-lado">
@@ -416,19 +484,38 @@ const ChatRedFlotante = () => {
 
   const renderTecnicos = () => (
     <Secciones
-      items={convs.filter((c) => c.jobId === nivel.jobId)}
-      vacio="Sin técnicos en este trabajo."
+      items={convsFiltradas.filter((c) => c.jobId === nivel.jobId)}
+      vacio={vacioCon('Sin técnicos en este trabajo.')}
       render={(c) => renderConvItem(c, false)}
     />
+  );
+
+  // Chips de filtro (en las listas): cuántos trabajos hay en cada uno
+  const renderFiltros = () => (
+    <div className="chr-filtros" role="tablist" aria-label="Filtrar conversaciones">
+      {FILTROS.map((f) => (
+        <button
+          key={f.id}
+          type="button"
+          role="tab"
+          aria-selected={filtro === f.id}
+          className={`chr-filtro ${filtro === f.id ? 'activo' : ''} ${f.id === 'tetoca' && conteoFiltros.tetoca > 0 ? 'urgente' : ''}`}
+          onClick={() => setFiltro(f.id)}
+        >
+          {f.texto}
+          {f.id !== 'terminados' && <span>{conteoFiltros[f.id]}</span>}
+        </button>
+      ))}
+    </div>
   );
 
   const titulos = () => {
     if (nivel.vista === 'propiedades') return ['Chats de la Red', 'Elige una propiedad'];
     if (nivel.vista === 'trabajos') {
-      if (rol === 'cliente') return [propiedades.find((p) => p.id === nivel.propiedadId)?.nombre || 'Chats de la Red', 'Tus trabajos'];
+      if (rol === 'cliente') return [convsVista.find((c) => c.propiedadId === nivel.propiedadId)?.propiedadNombre || 'Chats de la Red', 'Tus trabajos'];
       return ['Chats de la Red', 'Tus trabajos'];
     }
-    if (nivel.vista === 'tecnicos') return [trabajosCliente.find((t) => t.jobId === nivel.jobId)?.titulo || 'Trabajo', 'Técnicos que cotizaron'];
+    if (nivel.vista === 'tecnicos') return [convsVista.find((c) => c.jobId === nivel.jobId)?.titulo || 'Trabajo', 'Técnicos que cotizaron'];
     if (convAbierta) return [convAbierta.contraparte, convAbierta.titulo];
     return ['Chats de la Red', ''];
   };
@@ -486,6 +573,8 @@ const ChatRedFlotante = () => {
               irA={irA}
             />
           ) : (
+            <>
+            {cargado && convsVista.length > 0 && renderFiltros()}
             <div className="chr-lista">
               {!cargado ? <p className="chr-vacio">Cargando conversaciones…</p> : (
                 nivel.vista === 'propiedades' ? renderPropiedades()
@@ -493,6 +582,7 @@ const ChatRedFlotante = () => {
                     : renderTrabajos()
               )}
             </div>
+            </>
           )}
         </div>
       )}
@@ -540,8 +630,12 @@ const Conversacion = ({ conv, user, rol, finRef, texto, setTexto, enviando, onEn
           ))}
         </div>
       )}
-      {conv.estado === 'otro' && (
+      {conv.estado === 'otro' ? (
         <div className="chr-aviso">{rol === 'cliente' ? 'Este trabajo se asignó a otro técnico.' : 'El cliente eligió otra cotización.'}</div>
+      ) : conv.etapa && ['accion', 'espera', 'alerta'].includes(conv.etapa.tono) && (
+        <div className={`chr-etapa-aviso t-${conv.etapa.tono}`}>
+          <strong>{conv.etapa.tono === 'espera' ? 'En espera' : 'Te toca'}</strong> {conv.etapa.texto}
+        </div>
       )}
 
       <div className="chr-mensajes">

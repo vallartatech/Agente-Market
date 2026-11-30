@@ -41,6 +41,7 @@ import { retirarCotizacion, confirmarDisponibilidad, errorDeRed } from '../Share
 import '../../../styles/AgenteMarket/Shared/AjusteCotizacion.css';
 import { limpiarPropuesta } from '../Shared/versionesCotizacionChat';
 import { validarCotizacion, enviarCotizacionRed } from '../Shared/cotizarRed';
+import { abrirChatDeLaRed } from '../Shared/chatRedDatos';
 import { useCompartirUbicacionRuta } from '../Shared/seguimientoTecnicoApi';
 
 const mapContainerStyle = {
@@ -1773,6 +1774,29 @@ const MercadoTrabajos = () => {
         confirmButtonColor: '#f26522'
       });
     }
+  };
+
+  // Abre el chat flotante de la Red en la conversación de este trabajo. Si todavía no hay
+  // conversación (no ha cotizado ni escrito), se inicia igual que antes lo hacía el chat del modal.
+  const abrirChatRed = async (job) => {
+    if (!job) return;
+    let quoteId = job.myQuote?.id;
+    if (!quoteId) {
+      try {
+        const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+        const res = await axios.post(
+          `${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${job.id}/iniciar-chat`,
+          {},
+          { headers: token ? { Authorization: `Bearer ${token}` } : {} }
+        );
+        quoteId = res.data?.quote?.id;
+      } catch (err) {
+        mostrarAviso(err?.response?.data?.message || 'No se pudo abrir el chat. Intenta de nuevo.');
+        return;
+      }
+    }
+    setShowQuoteModal(false);
+    abrirChatDeLaRed({ quoteId, jobId: job.id });
   };
 
   const openQuoteModalForJob = (job) => {
@@ -5169,7 +5193,7 @@ const MercadoTrabajos = () => {
                             <button
                               type="button"
                               className="nv-aviso-btn secundario"
-                              onClick={() => { openQuoteModalForJob(navVivo); setActiveModalTab('chat'); }}
+                              onClick={() => abrirChatRed(navVivo)}
                               title="Abrir el chat con el cliente"
                               aria-label="Abrir el chat con el cliente"
                             >
@@ -5307,17 +5331,8 @@ const MercadoTrabajos = () => {
                       {selectedJob.is_accepted ? <Clock size={14} /> : <FileText size={14} />}
                       {selectedJob.is_accepted ? 'Coordinación & Horario' : 'Detalle & Cotización'}
                     </button>
-                    {/* El técnico de cuadrilla no chatea con el cliente: de eso se encarga su contratista */}
-                    {!selectedJob.es_cuadrilla && (
-                      <button
-                        type="button"
-                        className={`mercado-modal-header-tab ${activeModalTab === 'chat' ? 'active' : ''}`}
-                        onClick={() => setActiveModalTab('chat')}
-                      >
-                        <MessageCircle size={14} /> Chat con el Cliente ({chatMessages.length})
-                        {lastClientMsg && <span className="mercado-tab-alert-dot" />}
-                      </button>
-                    )}
+                    {/* El chat con el cliente ya no es una pestaña: se abre en el chat flotante de la Red
+                        con el botón "Chat con el cliente" de esta misma vista */}
                   </div>
 
                   <button type="button" className="jm-cerrar" onClick={() => setShowQuoteModal(false)} title="Cerrar" aria-label="Cerrar">
@@ -5531,15 +5546,17 @@ const MercadoTrabajos = () => {
                             </div>
                           )}
 
-                          <button type="button" className="jm-card jm-chat-btn" onClick={() => setActiveModalTab('chat')}>
+                          {!selectedJob.es_cuadrilla && (
+                          <button type="button" className="jm-card jm-chat-btn" onClick={() => abrirChatRed(selectedJob)}>
                             <span className="tb-actions-icon orange"><MessageCircle size={16} strokeWidth={2.4} /></span>
                             <span className="jm-chat-txt">
                               <strong>Chat con el cliente</strong>
-                              <span>Conversación solo de este trabajo</span>
+                              <span>Se abre en tus Chats de la Red</span>
                             </span>
                             {chatMessages.length > 0 && <span className="jm-chat-total">{chatMessages.length}</span>}
                             <ChevronRight size={18} className="jm-chat-flecha" />
                           </button>
+                          )}
 
                           <div className="jm-acciones-trabajo">
                             <button
@@ -5877,11 +5894,11 @@ const MercadoTrabajos = () => {
                             </div>
                           )}
 
-                          <button type="button" className="jm-card jm-chat-btn" onClick={() => setActiveModalTab('chat')}>
+                          <button type="button" className="jm-card jm-chat-btn" onClick={() => abrirChatRed(selectedJob)}>
                             <span className="tb-actions-icon orange"><MessageCircle size={16} strokeWidth={2.4} /></span>
                             <span className="jm-chat-txt">
                               <strong>Chat con el cliente</strong>
-                              <span>Resuelve dudas antes de cotizar</span>
+                              <span>Resuelve dudas antes de cotizar · se abre en tus Chats</span>
                             </span>
                             {chatMessages.length > 0 && <span className="jm-chat-total">{chatMessages.length}</span>}
                             <ChevronRight size={18} className="jm-chat-flecha" />
