@@ -50,6 +50,14 @@ const mapContainerStyle = {
 
 const defaultCenter = { lat: 21.0181, lng: -89.6242 };
 
+// Mis Trabajos: foto de la tarjeta. Primero la fachada (distingue la casa), si no, la foto del problema
+const fotoTarjetaTablero = (job) => {
+  const ruta = job.facade_photo || job.foto_fachada || job.property?.facade_photo_path || job.property?.facade_photo
+    || job.property?.foto_fachada || job.property?.facade_photo_url || job.property_facade_photo_path
+    || job.foto || job.fotos?.[0] || null;
+  return ruta ? resolveImageUrl(ruta) : null;
+};
+
 // Mis Trabajos agrupado por mes: fecha de solicitud y key de cada trabajo
 const fechaSolicitudTrabajo = (job) => job.created_at;
 const claveTrabajoTablero = (job) => job.id;
@@ -255,6 +263,8 @@ export const esperaLlegadaVencida = (job) => {
   const llegada = job?.arrived_at ? leerFechaHora(job.arrived_at) : null;
   return Boolean(llegada && !job.arrival_confirmed_at && Date.now() - llegada.getTime() >= MIN_ESPERA_CONFIRMAR_LLEGADA * 60000);
 };
+// Ya envié precio en este trabajo (y no lo retiré): va en la pestaña "Cotizados"
+export const yaCotice = (job) => Number(job?.myQuote?.price) > 0 && !job?.myQuote?.retirada_at;
 // Trabajos cuya aceptación ya se avisó en el mapa (por dispositivo)
 const CLAVE_ACEPTADAS_VISTAS = 'agente_cotizaciones_aceptadas_vistas';
 // La cotización está "por editar" desde el mapa: rechazada por el cliente (no retirada) o vencida
@@ -1216,6 +1226,8 @@ const MercadoTrabajos = () => {
         setSelectedBoardJobId(parsedId);
         setActiveTab('aceptados');
         setMainView('tablero');
+        // En celular se abre directo el detalle de ese trabajo (ya no hay pestañas para llegar a él)
+        setMobileBoardTab('detalle');
       }
     }
     // Desde el chat flotante ("Ver en mapa"): abrir ese trabajo en cuanto carguen los trabajos
@@ -1236,13 +1248,14 @@ const MercadoTrabajos = () => {
       setSelectedBoardJobId(id);
       setActiveTab('aceptados');
       setMainView('tablero');
+      setMobileBoardTab('detalle');
       return;
     }
     const disponible = networkJobs.find(j => j.id === id);
     if (!disponible) return;
     trabajoDelChatRef.current = null;
     setMainView('mercado');
-    setActiveTab('disponibles');
+    setActiveTab(yaCotice(disponible) ? 'cotizados' : 'disponibles');
     openQuoteModalForJob(disponible);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [networkJobs, acceptedJobs, pendienteDelChat]);
@@ -1795,7 +1808,7 @@ const MercadoTrabajos = () => {
   // Abre directo el formulario para modificar la cotización (aviso del mapa o notificación de rechazo/vencida)
   const abrirEdicionCotizacion = (job) => {
     setMainView('mercado');
-    setActiveTab('disponibles');
+    setActiveTab(yaCotice(job) ? 'cotizados' : 'disponibles');
     openQuoteModalForJob(job);
     setQuoteStep(2);
   };
@@ -1939,7 +1952,7 @@ const MercadoTrabajos = () => {
     if (!job) return;
     trabajoDeEnlaceRef.current = null;
     setMainView('mercado');
-    setActiveTab(aceptado ? 'aceptados' : 'disponibles');
+    setActiveTab(aceptado ? 'aceptados' : (yaCotice(job) ? 'cotizados' : 'disponibles'));
     openQuoteModalForJob(job);
     if (editarDeEnlaceRef.current && !aceptado) setQuoteStep(2);
     editarDeEnlaceRef.current = false;
@@ -2103,6 +2116,13 @@ const MercadoTrabajos = () => {
       );
     });
   }, [acceptedJobs, searchQuery, filterDatePreset, filterCustomDate, filterTimeSlot, filterJobType]);
+
+  // En Mercado = aún no cotizo (o solo abrí el chat / retiré mi oferta); Cotizados = ya envié precio
+  // (pendiente, rechazada o vencida: desde ahí la puedo modificar)
+  const jobsEnMercado = useMemo(() => filteredNetworkJobs.filter(j => !yaCotice(j)), [filteredNetworkJobs]);
+  const jobsCotizados = useMemo(() => filteredNetworkJobs.filter(yaCotice), [filteredNetworkJobs]);
+  const esPestanaRed = activeTab === 'disponibles' || activeTab === 'cotizados';
+  const jobsPestanaRed = activeTab === 'cotizados' ? jobsCotizados : jobsEnMercado;
 
   // Helper para identificar trabajos completados / finalizados
   const isJobDone = (s) => ['Finalizado', 'Listo', 'Terminado', 'Completado', 'Aprobado', 'Entregado'].includes(s);
@@ -3006,35 +3026,8 @@ const MercadoTrabajos = () => {
       ════════════════════════════════════════════════════════════ */}
       {mainView === 'tablero' && (
         <div className="mercado-board-workspace">
-          {/* Header Superior del Tablero */}
-          <div className="mercado-board-header">
-            {/* Barra de Pestañas Segmentadas para Móvil/Tablet */}
-            <div className="mercado-board-mobile-tab-bar">
-              <button
-                type="button"
-                className={`mercado-board-mobile-tab-btn ${mobileBoardTab === 'trabajos' ? 'active' : ''}`}
-                onClick={() => setMobileBoardTab('trabajos')}
-              >
-                <Briefcase size={15} />
-                <span>Mis Trabajos</span>
-                <span className="mercado-board-mobile-tab-pill">{filteredBoardJobs.length}</span>
-              </button>
-
-              <button
-                type="button"
-                className={`mercado-board-mobile-tab-btn ${mobileBoardTab === 'detalle' ? 'active' : ''}`}
-                onClick={() => setMobileBoardTab('detalle')}
-              >
-                <FileText size={15} />
-                <span>Detalle del Servicio</span>
-                {selectedBoardJob && (
-                  <span className="mercado-board-mobile-tab-pill folio">
-                    {selectedBoardJob.property?.property_code || `#${selectedBoardJob.id}`}
-                  </span>
-                )}
-              </button>
-            </div>
-          </div>
+          {/* Celular: sin pestañas "Mis Trabajos / Detalle". Al tocar un trabajo se abre su detalle
+              y desde ahí "Volver a Mis Trabajos" regresa a la lista */}
 
           {/* Layout Principal de 3 Columnas */}
           {acceptedJobs.length === 0 ? (
@@ -3183,23 +3176,40 @@ const MercadoTrabajos = () => {
                             setMobileBoardTab('detalle');
                           }}
                         >
-                          {/* Qué hay que hacer y cuánto se cobra */}
-                          <div className="rt-card-head">
-                            <span className="rt-card-icono" title={cat.label}>
-                              <IconoCategoria size={18} strokeWidth={2.2} />
+                          {/* Foto de la casa a la izquierda (para reconocer el lugar de un vistazo) y los datos a la derecha */}
+                          <div className="rt-card-cuerpo">
+                            <span className="rt-card-foto" title={cat.label}>
+                              <IconoCategoria size={22} strokeWidth={2.2} className="rt-card-foto-ico" />
+                              {fotoTarjetaTablero(job) && (
+                                <img
+                                  src={fotoTarjetaTablero(job)}
+                                  alt=""
+                                  loading="lazy"
+                                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                />
+                              )}
+                              {fotoTarjetaTablero(job) && (
+                                <span className="rt-card-foto-cat"><IconoCategoria size={11} strokeWidth={2.6} /></span>
+                              )}
                             </span>
-                            <h4 className="rt-card-titulo">{job.titulo || job.descripcion || 'Servicio Técnico'}</h4>
-                            {job.agreed_price > 0 && (
-                              <span className="rt-card-precio">
-                                ${Number(job.agreed_price).toLocaleString('es-MX', { maximumFractionDigits: 2 })}
-                              </span>
-                            )}
-                          </div>
 
-                          {/* Con quién y dónde */}
-                          <div className="rt-card-datos">
-                            <span><User size={14} /> {job.client_name || job.cliente || 'Cliente'}</span>
-                            <span><MapPin size={14} /> {job.property_name || job.lugar || job.zona || 'Mérida, Yucatán'}</span>
+                            <div className="rt-card-info">
+                              {/* Qué hay que hacer y cuánto se cobra */}
+                              <div className="rt-card-head">
+                                <h4 className="rt-card-titulo">{job.titulo || job.descripcion || 'Servicio Técnico'}</h4>
+                                {job.agreed_price > 0 && (
+                                  <span className="rt-card-precio">
+                                    ${Number(job.agreed_price).toLocaleString('es-MX', { maximumFractionDigits: 2 })}
+                                  </span>
+                                )}
+                              </div>
+
+                              {/* Con quién y dónde */}
+                              <div className="rt-card-datos">
+                                <span><User size={14} /> {job.client_name || job.cliente || 'Cliente'}</span>
+                                <span><MapPin size={14} /> {job.property_name || job.lugar || job.zona || 'Mérida, Yucatán'}</span>
+                              </div>
+                            </div>
                           </div>
 
                           {/* Cuándo y en qué estado */}
@@ -3244,6 +3254,14 @@ const MercadoTrabajos = () => {
                                     (selectedBoardJob.fotos && selectedBoardJob.fotos.length > 0 ? selectedBoardJob.fotos[0] : null);
                 const facadeImg = resolveImageUrl(rawAnyPhoto);
                 const boardSched = getTimeRemainingInfo(selectedBoardJob);
+                const esUrgenteDetalle = selectedBoardJob.is_urgent || selectedBoardJob.priority === 'Urgente' || selectedBoardJob.tipo === 'SOS';
+                const IconoDetalle = ICONOS_CATEGORIA[getCategoryIcon(selectedBoardJob.tipo, selectedBoardJob.titulo, selectedBoardJob.equipo).label] || Wrench;
+                const abrirGpsDetalle = () => {
+                  const query = selectedBoardJob.lat && selectedBoardJob.lng
+                    ? `${selectedBoardJob.lat},${selectedBoardJob.lng}`
+                    : encodeURIComponent(selectedBoardJob.full_address || selectedBoardJob.calle || 'Mérida');
+                  window.open(`https://www.google.com/maps/dir/?api=1&destination=${query}`, '_blank');
+                };
                 const isJobCompleted = isJobDone(selectedBoardJob.status) || selectedBoardJob.status === 'Listo' || selectedBoardJob.status === 'Finalizado';
 
                 // Botones del flujo: se muestran abajo en escritorio y bajo el camino de progreso en celular
@@ -3324,13 +3342,13 @@ const MercadoTrabajos = () => {
                     {/* Botón 2: Finalizar Trabajo (Habilitado solo si >= 3 evidencias) */}
                     <button
                       type="button"
-                      className="mercado-board-flow-btn btn-finish"
+                      className={`mercado-board-flow-btn btn-finish ${completedReportsCount === 0 && !isJobCompleted ? 'oculto-movil' : ''}`}
                       disabled={completedReportsCount < 3 || selectedBoardJob.status === 'Finalizado' || selectedBoardJob.status === 'Listo'}
                       onClick={handleFinishBoardJob}
                       title={completedReportsCount < 3 ? 'Requiere al menos 3 fotos de evidencia con descripción (Antes, Durante y Después)' : 'Finalizar servicio'}
                     >
                       {completedReportsCount < 3
-                        ? <><Lock size={14} /> FINALIZAR (MÍN. 3 FOTOS)</>
+                        ? <><Lock size={14} /> {completedReportsCount === 0 ? 'FINALIZAR (MÍN. 3 FOTOS)' : `FINALIZAR · FALTAN ${3 - completedReportsCount} ${3 - completedReportsCount === 1 ? 'FOTO' : 'FOTOS'}`}</>
                         : <><CheckCircle2 size={15} /> FINALIZAR TRABAJO</>}
                     </button>
                   </div>
@@ -3346,16 +3364,50 @@ const MercadoTrabajos = () => {
                         className="mercado-board-subnav-back-btn"
                         onClick={() => setMobileBoardTab('trabajos')}
                       >
-                        <ChevronLeft size={16} /> Volver a Mis Trabajos
+                        <ChevronLeft size={16} /> Mis Trabajos
                       </button>
 
                       <div className="mercado-board-subnav-actions">
                         <span className="mercado-board-subnav-folio">
-                          {selectedBoardJob.property?.property_code || `FOLIO #${selectedBoardJob.id}`}
+                          {selectedBoardJob.property?.property_code || `#${selectedBoardJob.id}`}
                         </span>
-                        <span className="mercado-board-subnav-stage-badge">
-                          <Zap size={12} color="#ffffff" /> Paso {currentStage}/6
-                        </span>
+                        {esUrgenteDetalle && (
+                          <span className="rt-subnav-sos"><Zap size={12} /> SOS</span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* ── CELULAR: ficha compacta del trabajo (qué, cuánto, quién, dónde y cuándo) ── */}
+                    <div className="rt-ficha-movil">
+                      <button
+                        type="button"
+                        className="rt-ficha-foto"
+                        onClick={() => facadeImg && setZoomedPhotoUrl(facadeImg)}
+                        aria-label={facadeImg ? 'Ampliar foto de la fachada' : 'Sin foto de la fachada'}
+                      >
+                        <IconoDetalle size={28} strokeWidth={2} className="rt-ficha-foto-ico" />
+                        {facadeImg && <img src={facadeImg} alt="" onError={(e) => { e.currentTarget.style.display = 'none'; }} />}
+                        {facadeImg && <span className="rt-ficha-foto-cat"><IconoDetalle size={11} strokeWidth={2.6} /></span>}
+                      </button>
+                      <div className="rt-ficha-info">
+                        <div className="rt-ficha-titulo">
+                          <h2>{selectedBoardJob.titulo || 'Servicio técnico'}</h2>
+                          {selectedBoardJob.agreed_price > 0 && (
+                            <strong>${Number(selectedBoardJob.agreed_price).toLocaleString('es-MX', { maximumFractionDigits: 2 })}</strong>
+                          )}
+                        </div>
+                        <span className="rt-ficha-dato"><User size={14} /> {selectedBoardJob.client_name || selectedBoardJob.cliente || 'Cliente'}</span>
+                        <span className="rt-ficha-dato"><MapPin size={14} /> {selectedBoardJob.full_address || selectedBoardJob.calle || selectedBoardJob.property_name || 'Dirección de la propiedad'}</span>
+                        {!isJobCompleted && (
+                          <span className={`rt-ficha-hora ${selectedBoardJob.status === 'En Progreso' ? 'en-curso' : ''} ${!selectedBoardJob.scheduled_at ? 'sin-hora' : ''}`}>
+                            <Clock size={12} />
+                            {selectedBoardJob.status === 'En Progreso'
+                              ? 'Trabajo en curso'
+                              : selectedBoardJob.scheduled_at
+                                ? new Date(selectedBoardJob.scheduled_at).toLocaleString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
+                                : 'Sin horario: agenda tu llegada'}
+                          </span>
+                        )}
                       </div>
                     </div>
 
@@ -3366,7 +3418,7 @@ const MercadoTrabajos = () => {
                           <Sparkles size={13} color="#f26522" /> PROGRESO
                         </span>
                         <span className="rt-camino-movil-paso">
-                          {currentStage}/6 · {PASOS_CAMINO[currentStage - 1]?.title}
+                          Paso {currentStage} de 6 · {PASOS_CAMINO[currentStage - 1]?.title}
                         </span>
                         <button
                           type="button"
@@ -3388,16 +3440,18 @@ const MercadoTrabajos = () => {
                             const isCurrent = currentStage === st.step;
                             const Icono = st.Icono;
                             return (
-                              <button
-                                key={st.step}
-                                type="button"
-                                className={`rt-camino-movil-punto ${isCompleted ? 'completed' : (isCurrent ? 'current' : 'pending')}`}
-                                onClick={() => handleSetStage(st.step)}
-                                title={`Etapa ${st.step}: ${st.title}`}
-                                aria-label={`Etapa ${st.step}: ${st.title}`}
-                              >
-                                {isCompleted ? <Check size={14} strokeWidth={3} /> : <Icono size={14} />}
-                              </button>
+                              <div key={st.step} className={`rt-camino-movil-item ${isCompleted ? 'completed' : (isCurrent ? 'current' : 'pending')}`}>
+                                <button
+                                  type="button"
+                                  className={`rt-camino-movil-punto ${isCompleted ? 'completed' : (isCurrent ? 'current' : 'pending')}`}
+                                  onClick={() => handleSetStage(st.step)}
+                                  title={`Etapa ${st.step}: ${st.title}`}
+                                  aria-label={`Etapa ${st.step}: ${st.title}`}
+                                >
+                                  {isCompleted ? <Check size={14} strokeWidth={3} /> : <Icono size={14} />}
+                                </button>
+                                <span className="rt-camino-movil-nombre">{st.title}</span>
+                              </div>
                             );
                           })}
                         </div>
@@ -3456,6 +3510,19 @@ const MercadoTrabajos = () => {
 
                     {/* Botones del flujo: fuera del panel de progreso, justo debajo */}
                     <div className="rt-camino-movil-botones">{botonesFlujo}</div>
+
+                    {/* Accesos rápidos (celular): lo demás del trabajo sigue más abajo */}
+                    <div className="rt-accesos-movil">
+                      <button type="button" onClick={() => document.getElementById('rd-evidencias-cliente')?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>
+                        <ImageIcon size={15} /> Fotos
+                      </button>
+                      <button type="button" onClick={() => handleOpenReportFlow()}>
+                        <Camera size={15} /> Evidencias {completedReportsCount}/4
+                      </button>
+                      <button type="button" onClick={abrirGpsDetalle}>
+                        <MapPin size={15} /> Cómo llegar
+                      </button>
+                    </div>
 
                       {/* Foto principal: fachada a todo el ancho con folio y tipo encima */}
                       <div
@@ -3555,12 +3622,7 @@ const MercadoTrabajos = () => {
                               <button
                                 type="button"
                                 className="rd-herramienta"
-                                onClick={() => {
-                                  const query = selectedBoardJob.lat && selectedBoardJob.lng
-                                    ? `${selectedBoardJob.lat},${selectedBoardJob.lng}`
-                                    : encodeURIComponent(selectedBoardJob.full_address || selectedBoardJob.calle || 'Mérida');
-                                  window.open(`https://www.google.com/maps/dir/?api=1&destination=${query}`, '_blank');
-                                }}
+                                onClick={abrirGpsDetalle}
                                 title="Abrir en Google Maps (GPS)"
                               >
                                 <span><Navigation size={16} /></span> Abrir GPS
@@ -3572,7 +3634,7 @@ const MercadoTrabajos = () => {
                           {!isJobCompleted && <AccesoPropiedadTecnico key={`acceso-${selectedBoardJob.id}`} job={selectedBoardJob} />}
 
                           {/* Evidencias del cliente */}
-                          <div className="rd-panel rd-evidencias">
+                          <div className="rd-panel rd-evidencias" id="rd-evidencias-cliente">
                             <h3 className="rd-titulo">Evidencias del cliente</h3>
                             {clientPhotos.length > 0 ? (
                               <div className="rd-fotos">
@@ -4148,7 +4210,7 @@ const MercadoTrabajos = () => {
             {mobileDrawerOpen ? (
               <><MapIcon size={16} /> Ver Mapa</>
             ) : (
-              <><List size={16} /> Ver Lista ({filteredNetworkJobs.length})</>
+              <><List size={16} /> Ver Lista ({esPestanaRed ? jobsPestanaRed.length : filteredAcceptedJobs.length})</>
             )}
           </button>
 
@@ -4194,7 +4256,7 @@ const MercadoTrabajos = () => {
                   ? <><ChevronDown size={15} /> Ver mapa</>
                   : mobileDrawerOpen
                   ? <><ChevronDown size={15} /> Ver mapa completo</>
-                  : <><ChevronUp size={15} /> Mostrar lista ({activeTab === 'disponibles' ? filteredNetworkJobs.length : filteredAcceptedJobs.length})</>}
+                  : <><ChevronUp size={15} /> Mostrar lista ({esPestanaRed ? jobsPestanaRed.length : filteredAcceptedJobs.length})</>}
               </span>
             </div>
 
@@ -4204,7 +4266,9 @@ const MercadoTrabajos = () => {
               <p>
                 <span className="mercado-map-live-dot" />
                 {activeTab === 'disponibles'
-                  ? `${filteredNetworkJobs.length} ${filteredNetworkJobs.length === 1 ? 'solicitud disponible' : 'solicitudes disponibles'}`
+                  ? `${jobsEnMercado.length} ${jobsEnMercado.length === 1 ? 'solicitud disponible' : 'solicitudes disponibles'}`
+                  : activeTab === 'cotizados'
+                  ? `${jobsCotizados.length} ${jobsCotizados.length === 1 ? 'trabajo cotizado' : 'trabajos cotizados'}, esperando al cliente`
                   : `${filteredAcceptedJobs.length} ${filteredAcceptedJobs.length === 1 ? 'trabajo aceptado' : 'trabajos aceptados'}`}
               </p>
             </div>
@@ -4382,7 +4446,20 @@ const MercadoTrabajos = () => {
                   setNavDirections(null);
                 }}
               >
-                <Globe size={15} /> En Mercado <span>{filteredNetworkJobs.length}</span>
+                <Globe size={15} /> Mercado <span>{jobsEnMercado.length}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'cotizados'}
+                className={activeTab === 'cotizados' ? 'activo' : ''}
+                onClick={() => {
+                  setActiveTab('cotizados');
+                  setActiveNavJob(null);
+                  setNavDirections(null);
+                }}
+              >
+                <DollarSign size={15} /> Cotizados <span>{jobsCotizados.length}</span>
               </button>
               <button
                 type="button"
@@ -4397,19 +4474,25 @@ const MercadoTrabajos = () => {
 
             {/* Lista de Trabajos con Scroll */}
             <div className="mercado-job-list">
-              {activeTab === 'disponibles' ? (
+              {esPestanaRed ? (
                 /* ══════════════════════════════════════════
-                   PESTAÑA 1: SOLICITUDES DISPONIBLES EN MERCADO
+                   PESTAÑAS 1 y 2: EN MERCADO (sin cotizar) Y COTIZADOS (esperando al cliente)
                    ══════════════════════════════════════════ */
                 <>
-                  {filteredNetworkJobs.length === 0 && (
+                  {jobsPestanaRed.length === 0 && (
                     <div className="mercado-empty-state-card">
-                      <div className="empty-icon">⏳</div>
-                      <h4>No hay solicitudes disponibles</h4>
-                      <p>{searchQuery ? 'Ningún trabajo coincide con tu búsqueda.' : 'En cuanto los clientes publiquen solicitudes aparecerán aquí.'}</p>
+                      <div className="empty-icon">{activeTab === 'cotizados' ? <DollarSign size={26} /> : <Clock size={26} />}</div>
+                      <h4>{activeTab === 'cotizados' ? 'No tienes cotizaciones pendientes' : 'No hay solicitudes disponibles'}</h4>
+                      <p>
+                        {searchQuery
+                          ? 'Ningún trabajo coincide con tu búsqueda.'
+                          : activeTab === 'cotizados'
+                          ? 'Cuando envíes precio en un trabajo del Mercado aparecerá aquí hasta que el cliente responda.'
+                          : 'En cuanto los clientes publiquen solicitudes aparecerán aquí.'}
+                      </p>
                     </div>
                   )}
-                  {filteredNetworkJobs.map(job => {
+                  {jobsPestanaRed.map(job => {
                     const cat = getCategoryIcon(job.tipo, job.titulo, job.equipo);
                     const IconoCategoria = ICONOS_CATEGORIA[cat.label] || Wrench;
                     const desc = descripcionTarjeta(job.descripcion);
@@ -4471,12 +4554,19 @@ const MercadoTrabajos = () => {
                           </div>
                         )}
 
-                        {/* Pie: ofertas y fecha a la izquierda, acción a la derecha */}
+                        {/* Pie: estado de mi cotización y fecha a la izquierda, acción a la derecha.
+                            El número de ofertas es solo para el cliente */}
                         <div className="rj-footer">
                           <div className="rj-footer-info">
-                            <span className="rj-ofertas">
-                              <b>{job.cotizaciones}</b> {job.cotizaciones === 1 ? 'oferta' : 'ofertas'}
-                            </span>
+                            {yaCotice(job) && (() => {
+                              const porEditar = cotizacionPorEditar(job);
+                              const tono = porEditar ? 'alerta' : (job.myQuote.confirmacion_pedida_at ? 'aviso' : '');
+                              const texto = porEditar === 'rechazada' ? 'Rechazada: puedes mejorarla'
+                                : porEditar === 'vencida' ? 'Vencida: envía otro horario'
+                                : job.myQuote.confirmacion_pedida_at ? 'El cliente pregunta si sigues disponible'
+                                : 'Esperando al cliente';
+                              return <span className={`rj-mi-cotizacion ${tono}`}><DollarSign size={11} /> {texto}</span>;
+                            })()}
                             <span className="rj-fecha"><Clock size={11} /> {job.fecha}</span>
                           </div>
 
@@ -4617,7 +4707,9 @@ const MercadoTrabajos = () => {
                   <div className="mercado-map-overlay-badge">
                     <span className="mercado-map-live-dot" />
                     {activeTab === 'disponibles'
-                      ? `${filteredNetworkJobs.length} disponibles`
+                      ? `${jobsEnMercado.length} disponibles`
+                      : activeTab === 'cotizados'
+                      ? `${jobsCotizados.length} cotizados`
                       : `${filteredAcceptedJobs.length} aceptados`}
                   </div>
                 </div>
@@ -4718,7 +4810,7 @@ const MercadoTrabajos = () => {
                   }}
                 >
                   {/* PESTAÑA DISPONIBLES: Marcadores de Trabajos Disponibles */}
-                  {activeTab === 'disponibles' && filteredNetworkJobs.map(job => (
+                  {esPestanaRed && jobsPestanaRed.map(job => (
                     <React.Fragment key={job.id}>
                       <Circle
                         center={{ lat: job.lat, lng: job.lng }}
@@ -4919,9 +5011,9 @@ const MercadoTrabajos = () => {
 
                 {/* Leyenda de colores de los marcadores */}
                 <div className="red-map-legend">
-                  {activeTab === 'disponibles' ? (
+                  {esPestanaRed ? (
                     <>
-                      <span><i style={{ background: '#ff6600' }} /> Disponible</span>
+                      <span><i style={{ background: activeTab === 'cotizados' ? '#16a34a' : '#ff6600' }} /> {activeTab === 'cotizados' ? 'Cotizado' : 'Disponible'}</span>
                       <span><i style={{ background: '#ef4444' }} /> Urgente</span>
                       <span><i style={{ background: '#2563eb' }} /> Mensaje nuevo</span>
                     </>
@@ -5673,7 +5765,10 @@ const MercadoTrabajos = () => {
 
                             <div className="jm-pills">
                               <span className="jm-pill"><Clock size={13} /> Publicado {selectedJob.fecha}</span>
-                              <span className="jm-pill"><Users size={13} /> {selectedJob.cotizaciones} {Number(selectedJob.cotizaciones) === 1 ? 'oferta enviada' : 'ofertas enviadas'}</span>
+                              {/* El número de ofertas solo lo ve el cliente; el técnico ve si ya cotizó */}
+                              {yaCotice(selectedJob) && (
+                                <span className="jm-pill"><DollarSign size={13} /> Ya cotizaste ${Number(selectedJob.myQuote.price).toLocaleString('es-MX')}</span>
+                              )}
                             </div>
                             <div className="jm-pills jm-cliente-calif">
                               <span className="jm-kicker">Cliente</span>

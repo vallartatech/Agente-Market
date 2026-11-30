@@ -268,6 +268,55 @@
   color: #ffffff;
 }
 
+/* Foto de la propiedad a la izquierda de la tarjeta: distingue un trabajo de otro de un vistazo */
+.rt-card-cuerpo {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+}
+.rt-card-foto {
+  position: relative;
+  flex: 0 0 66px;
+  width: 66px;
+  height: 66px;
+  align-self: flex-start;
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #f26522;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+}
+.rt-card-foto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.rt-card-foto-cat {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 7px;
+  display: grid;
+  place-items: center;
+  background: #f26522;
+  color: #ffffff;
+  border: 1.5px solid #ffffff;
+}
+.rt-card-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .rt-card-titulo {
   flex: 1;
   min-width: 0;
@@ -4879,4 +4928,231 @@ body:has(.mercado-usuarios-mode)::-webkit-scrollbar,
   background: transparent;
   color: #94a3b8;
   cursor: pointer;
+}
+
+/* ══════════════════════════════════════════════════════════════
+   DETALLE EN CELULAR (≤1024px), ordenado de arriba abajo:
+   barra (regresar · folio · SOS) → ficha compacta → progreso sobre césped
+   → qué hacer ahora → accesos rápidos → lo demás del trabajo.
+   En escritorio nada de esto se ve (la ficha y los accesos están ocultos).
+   ══════════════════════════════════════════════════════════════ */
+.rt-ficha-movil,
+.rt-accesos-movil { display: none; }
+
+@media (max-width: 1024px) {
+  /* Barra superior: limpia, sin repetir el paso */
+  .mercado-container.mercado-tablero-mode .mercado-board-mobile-subnav {
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    margin-bottom: 0;
+  }
+  .mercado-container.mercado-tablero-mode .mercado-board-subnav-back-btn {
+    height: 36px;
+    padding: 0 14px 0 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    color: #c2410c;
+    font-size: 0.82rem;
+    font-weight: 800;
+  }
+  .mercado-container.mercado-tablero-mode .mercado-board-subnav-folio {
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: rgba(15, 23, 42, 0.08);
+    border: none;
+    color: #334155;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+  .rt-subnav-sos {
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 10px;
+    border-radius: 999px;
+    background: #fee2e2;
+    color: #b91c1c;
+    font-size: 0.75rem;
+    font-weight: 800;
+  }
+
+  /* Ficha compacta: foto de la fachada + qué, cuánto, quién, dónde y cuándo */
+  .rt-ficha-movil {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1.5px solid #ffffff;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+    box-sizing: border-box;
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .rt-ficha-foto {
+    position: relative;
+    flex: 0 0 92px;
+    width: 92px;
+    height: 92px;
+    padding: 0;
+    border: none;
+    border-radius: 16px;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: #f26522;
+    color: #ffffff;
+    cursor: pointer;
+  }
+  .rt-ficha-foto img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .rt-ficha-foto-cat {
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
+    width: 22px;
+    height: 22px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: #f26522;
+    border: 1.5px solid #ffffff;
+    color: #ffffff;
+  }
+  .rt-ficha-info {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .rt-ficha-titulo {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .rt-ficha-titulo h2 {
+    margin: 0;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    line-height: 1.15;
+    color: #0f172a;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .rt-ficha-titulo strong {
+    flex-shrink: 0;
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .rt-ficha-dato {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    min-width: 0;
+    color: #334155;
+    font-size: 0.8rem;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .rt-ficha-dato svg { flex-shrink: 0; margin-top: 1px; color: #f26522; }
+  .rt-ficha-hora {
+    align-self: flex-start;
+    margin-top: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #fff7ed;
+    border: 1px solid rgba(242, 101, 34, 0.25);
+    color: #c2410c;
+    font-size: 0.72rem;
+    font-weight: 800;
+  }
+  .rt-ficha-hora.en-curso { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+  .rt-ficha-hora.sin-hora { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
+
+  /* Progreso plegado sobre el césped: cada paso con su nombre debajo */
+  .rt-camino-movil-linea { align-items: flex-start; padding: 4px 0 2px; }
+  .rt-camino-movil-linea::before { top: 20px; transform: none; }
+  .rt-camino-movil-item {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .rt-camino-movil-nombre {
+    max-width: 100%;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #e2e8f0;
+    font-size: 0.58rem;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .rt-camino-movil-item.current .rt-camino-movil-nombre { background: #f26522; color: #ffffff; font-weight: 800; }
+  .rt-camino-movil-item.completed .rt-camino-movil-nombre { color: #ffffff; }
+
+  /* Finalizar aparece hasta que el trabajo comenzó */
+  .rt-camino-movil-botones .mercado-board-flow-btn.btn-finish.oculto-movil { display: none; }
+
+  /* La foto grande y el resumen de precio/dirección ya están en la ficha */
+  .mercado-container.mercado-tablero-mode .mercado-board-col-detail .rd-hero,
+  .mercado-container.mercado-tablero-mode .mercado-board-col-detail .rd-resumen { display: none; }
+
+  /* Accesos rápidos */
+  .rt-accesos-movil {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+    flex-shrink: 0;
+  }
+  .rt-accesos-movil button {
+    height: 44px;
+    min-width: 0;
+    padding: 0 6px;
+    border-radius: 14px;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.72);
+    color: #334155;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+  }
+  .rt-accesos-movil button svg { flex-shrink: 0; color: #f26522; }
 }
