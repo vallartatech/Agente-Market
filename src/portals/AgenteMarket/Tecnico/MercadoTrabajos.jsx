@@ -39,7 +39,8 @@ import EntradaMensaje from '../../../components/Shared/EntradaMensaje';
 import AccesoPropiedadTecnico from './AccesoPropiedadTecnico';
 import { retirarCotizacion, confirmarDisponibilidad, errorDeRed } from '../Shared/redCancelacionApi';
 import '../../../styles/AgenteMarket/Shared/AjusteCotizacion.css';
-import { mensajeCotizacionActualizada, limpiarPropuesta } from '../Shared/versionesCotizacionChat';
+import { limpiarPropuesta } from '../Shared/versionesCotizacionChat';
+import { validarCotizacion, enviarCotizacionRed } from '../Shared/cotizarRed';
 import { useCompartirUbicacionRuta } from '../Shared/seguimientoTecnicoApi';
 
 const mapContainerStyle = {
@@ -1217,7 +1218,34 @@ const MercadoTrabajos = () => {
         setMainView('tablero');
       }
     }
+    // Desde el chat flotante ("Ver en mapa"): abrir ese trabajo en cuanto carguen los trabajos
+    if (location.state?.abrirTrabajoId) {
+      trabajoDelChatRef.current = Number(location.state.abrirTrabajoId);
+      setPendienteDelChat(n => n + 1);
+    }
   }, [location.state]);
+
+  const trabajoDelChatRef = useRef(null);
+  const [pendienteDelChat, setPendienteDelChat] = useState(0);
+  useEffect(() => {
+    const id = trabajoDelChatRef.current;
+    if (!id) return;
+    const aceptado = acceptedJobs.find(j => j.id === id);
+    if (aceptado) {
+      trabajoDelChatRef.current = null;
+      setSelectedBoardJobId(id);
+      setActiveTab('aceptados');
+      setMainView('tablero');
+      return;
+    }
+    const disponible = networkJobs.find(j => j.id === id);
+    if (!disponible) return;
+    trabajoDelChatRef.current = null;
+    setMainView('mercado');
+    setActiveTab('disponibles');
+    openQuoteModalForJob(disponible);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [networkJobs, acceptedJobs, pendienteDelChat]);
 
   const fetchJobs = async () => {
     try {
@@ -1560,42 +1588,17 @@ const MercadoTrabajos = () => {
 
   const handleEnviarCotizacion = async () => {
     if (!selectedJob) return;
-    if (!(Number(quotePrice) > 0)) {
-      mostrarAviso("Por favor ingresa un precio mayor a cero.");
-      return;
-    }
-    if (selectedJob.flujo_horario && !leerFechaHora(quoteHorario)) {
-      mostrarAviso("Elige el día y la hora en que puedes hacer el trabajo.");
+    // Mismo flujo que el chat flotante (Shared/cotizarRed.js)
+    const datosCotizacion = { precio: quotePrice, mensaje: quoteMessage, horario: quoteHorario };
+    const faltante = validarCotizacion(selectedJob, datosCotizacion);
+    if (faltante) {
+      mostrarAviso(faltante);
       return;
     }
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${selectedJob.id}/cotizar`,
-        { price: quotePrice, message: quoteMessage, ...(selectedJob.flujo_horario ? { horario: quoteHorario } : {}) },
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      if (res.data.success) {
-        // Oferta modificada: dejar la versión anterior en el chat para que el cliente vea el historial
-        const anterior = selectedJob.myQuote;
-        const precioAnterior = Number(anterior?.price) || 0;
-        const mensajeAnterior = limpiarPropuesta(anterior?.message);
-        const cambio = precioAnterior > 0 && (
-          Math.abs(precioAnterior - Number(quotePrice)) >= 0.01 || mensajeAnterior !== String(quoteMessage || '').trim()
-        );
-        const quoteIdChat = res.data.quote?.id || res.data.data?.id || anterior?.id;
-        if (cambio && quoteIdChat) {
-          try {
-            await axios.post(
-              `${import.meta.env.VITE_API_BASE_URL}/network-quotes/${quoteIdChat}/chat`,
-              { message: mensajeCotizacionActualizada(precioAnterior, Number(quotePrice), mensajeAnterior) },
-              { headers: { Authorization: `Bearer ${token}` } }
-            );
-          } catch (errChat) {
-            console.error('No se pudo registrar la versión anterior en el chat', errChat);
-          }
-        }
-        mostrarAviso("✅ " + res.data.message);
+      const data = await enviarCotizacionRed(selectedJob, datosCotizacion);
+      if (data?.success) {
+        mostrarAviso("✅ " + data.message);
         setQuoteStep(1);
         setQuotePrice('');
         setQuoteMessage('');

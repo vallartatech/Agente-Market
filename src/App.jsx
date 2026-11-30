@@ -20,6 +20,7 @@ import InstallPrompt from "./components/Shared/InstallPrompt";
 import LocationSharing from "./components/Shared/LocationSharing";
 import IndicadorSubida from "./components/Shared/IndicadorSubida";
 import AsistenteAyuda from "./components/Shared/AsistenteAyuda";
+import ChatRedFlotante from "./portals/AgenteMarket/Shared/ChatRedFlotante";
 import TerminosMercado from "./components/Shared/TerminosMercado";
 import { instalarProgresoSubida } from "./components/Shared/progresoSubida";
 
@@ -418,6 +419,8 @@ function App() {
         <LocationSharing />
         <IndicadorSubida />
         <AsistenteAyuda />
+        {/* Agente Market: chat rápido de la Red (las mismas conversaciones de cada cotización) */}
+        <ChatRedFlotante />
         {/* Agente Market: técnicos y clientes aceptan la cláusula de intermediario antes de usar la app */}
         <TerminosMercado />
         {esTemporadaHalloween() && (
