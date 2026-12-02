@@ -14,6 +14,8 @@ import { useAuth } from "../../../context/AuthContext";
 import { esVideoUrl, validarVideoEvidencia, VIDEO_MAX_SEGUNDOS } from '../../../utils/evidencia';
 import GrabadorVideo, { puedeGrabarEnApp } from '../../../components/Shared/GrabadorVideo';
 import AjusteCotizacionTecnico from './AjusteCotizacionTecnico';
+import SegundaCotizacionTecnico from './SegundaCotizacionTecnico';
+import { esFaseDos } from '../Shared/segundaCotizacionApi';
 import { ETAPAS_EVIDENCIA, evidenciaDeEtapa, limpiarEtiqueta, esPorElemento, etapasDelTrabajo, evidenciasDelElemento, avanceDelElemento, trabajoEnviadoOValidado } from '../Shared/etapasEvidencia';
 import '../../../styles/AgenteSolutions/Admin/Mantenimiento.css';
 import CarruselEtapas from '../../AgenteSolutions/Shared/CarruselEtapas';
@@ -48,6 +50,8 @@ const GaleriaReportes = () => {
   const servicio = detalleTrabajo ? { ...detalleTrabajo, ...(location.state?.servicio || {}) } : location.state?.servicio;
 
   const [reportes, setReportes] = useState([]);
+  // Fotos del reporte 2 (segunda cotización): van aparte, debajo del reporte 1
+  const [reportesFaseDos, setReportesFaseDos] = useState([]);
   // Estado de la orden: viene del trabajo (técnico) o de la tarjeta del tablero (admin)
   const [estadoOrden, setEstadoOrden] = useState(servicio?.estado || servicio?.status || '');
   const [enviandoAprobacion, setEnviandoAprobacion] = useState(false);
@@ -100,7 +104,9 @@ const GaleriaReportes = () => {
       const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios/${trabajoId}/reportes`, { headers });
-      setReportes(response.data || []);
+      const todas = response.data || [];
+      setReportes(todas.filter(r => !esFaseDos(r)));
+      setReportesFaseDos(todas.filter(esFaseDos));
     } catch (error) {
       console.error("Error fetching reports:", error);
     } finally {
@@ -377,7 +383,7 @@ const GaleriaReportes = () => {
   const esOrdenDeTrabajo = !String(trabajoId || '').toLowerCase().includes('servicio');
   const puedeEnviar = countRequiredDone === totalRequeridas && !cargandoElementos && !ordenCerrada && esOrdenDeTrabajo;
   const soloLectura = esOrdenDeTrabajo && trabajoEnviadoOValidado(estadoOrden);
-  // Entró desde "Ajustar cotización" antes de comenzar: solo la cotización; las evidencias se
+  // Entró desde "Ver ajuste de cotización" antes de comenzar: solo el ajuste; las evidencias se
   // suben después de "Comenzar trabajo" en el tablero (ahí se valida la llegada y el horario)
   const soloAjuste = location.state?.modo === 'ajuste' && reportes.length === 0;
 
@@ -503,13 +509,12 @@ const GaleriaReportes = () => {
           </div>
           )}
 
-          {/* Segunda cotización: nuevo precio si el problema resultó más grande, con su historial.
-              El precio lo maneja el contratista: el técnico de cuadrilla no propone ajustes. */}
+          {/* Ajustes de cotización que ya existían (ya no se crean; los reemplazó la segunda cotización,
+              abajo): retirar el pendiente, decidir tras un rechazo e historial. Solo el titular, no la cuadrilla. */}
           {esOrdenDeTrabajo && !servicio?.es_cuadrilla && (
             <AjusteCotizacionTecnico
               key={trabajoId}
               job={{ id: String(trabajoId).match(/\d+/)?.[0] }}
-              completado={ordenCerrada}
               iniciado={reportes.length > 0 || /progreso/i.test(estadoOrden)}
               onCancelado={() => navigate('/mercado-trabajos')}
             />
@@ -704,6 +709,17 @@ const GaleriaReportes = () => {
               </CarruselEtapas>
             )}
           </div>
+          )}
+
+          {/* Segunda cotización y reporte 2: con el reporte 1 ya enviado al cliente (solo el titular, no la cuadrilla) */}
+          {esOrdenDeTrabajo && soloLectura && !servicio?.es_cuadrilla && (
+            <SegundaCotizacionTecnico
+              key={`segunda-${trabajoId}`}
+              workOrderId={String(trabajoId).match(/\d+/)?.[0]}
+              reportes={reportesFaseDos}
+              onRecargarReportes={fetchReportes}
+              onVerFoto={setImagenExpandida}
+            />
           )}
         </div>
 

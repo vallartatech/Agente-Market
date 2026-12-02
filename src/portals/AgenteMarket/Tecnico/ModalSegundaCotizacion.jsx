@@ -1,11 +1,12 @@
-// Red: el técnico arma la nueva cotización (ajuste) con el mismo formato que el cotizador de
-// Agente Solutions (CreateQuotationModal): registro manual de conceptos y materiales, o cargar archivo.
-// Copia propia de Market (no se importa nada de lo interno). El cliente debe aceptar el nuevo precio.
-import React, { useEffect, useMemo, useState } from 'react';
+// Mercado: el técnico arma la segunda cotización con el formato del cotizador (registro manual de
+// conceptos y materiales, o cargar archivo). Lo acordado con el cliente en persona: puede descontar
+// lo que ya cobró en la primera (p. ej. $1,600 − $300 = $1,300).
+import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { X, Plus, Trash2, Camera, Upload, Calculator, FileText, ArrowRight } from 'lucide-react';
-import { proponerAjuste, errorDeAjuste, dinero, totalFilas, IVA } from '../Shared/ajusteCotizacionApi';
+import { X, Plus, Trash2, Camera, Upload, Calculator, FileText } from 'lucide-react';
+import { enviarSegunda, errorDeSegunda, dinero, totalFilas, IVA } from '../Shared/segundaCotizacionApi';
 import '../../../styles/AgenteMarket/Tecnico/ModalAjusteCotizacion.css';
+import '../../../styles/AgenteMarket/Shared/SegundaCotizacion.css';
 
 const MAX_FOTOS = 4;
 const MAX_MB_FOTO = 12;
@@ -53,14 +54,20 @@ const SeccionFilas = ({ titulo, etiqueta, etiquetaPrecio, placeholder, textoAgre
   );
 };
 
-const ModalAjusteCotizacion = ({ workOrderId, precioVigente, version, onClose, onEnviado }) => {
+/** anterior: la versión rechazada que se corrige (para precargar la descripción). */
+const ModalSegundaCotizacion = ({ workOrderId, precioPrimera, version, anterior, onClose, onEnviado }) => {
   const [tab, setTab] = useState('manual'); // 'manual' | 'archivo'
-  const [conceptos, setConceptos] = useState([filaVacia()]);
-  const [materiales, setMateriales] = useState([filaVacia()]);
-  const [conIva, setConIva] = useState(false);
+  const [conceptos, setConceptos] = useState(() => (anterior?.desglose?.servicios?.length
+    ? anterior.desglose.servicios.map((f) => ({ ...filaVacia(), desc: f.descripcion, cant: f.cantidad, precio: f.precio }))
+    : [filaVacia()]));
+  const [materiales, setMateriales] = useState(() => (anterior?.desglose?.materiales?.length
+    ? anterior.desglose.materiales.map((f) => ({ ...filaVacia(), desc: f.descripcion, cant: f.cantidad, precio: f.precio }))
+    : [filaVacia()]));
+  const [conIva, setConIva] = useState(Boolean(anterior?.con_iva));
   const [archivo, setArchivo] = useState(null);
   const [precioArchivo, setPrecioArchivo] = useState('');
-  const [motivo, setMotivo] = useState('');
+  const [descuento, setDescuento] = useState(anterior ? String(anterior.descuento || '') : '');
+  const [descripcion, setDescripcion] = useState(anterior?.descripcion || '');
   const [fotos, setFotos] = useState([]); // { file, url }
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState('');
@@ -83,8 +90,9 @@ const ModalAjusteCotizacion = ({ workOrderId, precioVigente, version, onClose, o
 
   const subtotal = totalFilas(desglose?.servicios) + totalFilas(desglose?.materiales);
   const iva = conIva ? subtotal * IVA : 0;
-  const total = tab === 'manual' ? Math.round((subtotal + iva) * 100) / 100 : (Number(precioArchivo) || 0);
-  const diferencia = total - Number(precioVigente || 0);
+  const bruto = tab === 'manual' ? subtotal + iva : (Number(precioArchivo) || 0);
+  const montoDescuento = Math.max(0, Number(descuento) || 0);
+  const total = Math.round((bruto - montoDescuento) * 100) / 100;
 
   const agregarFotos = (e) => {
     const nuevas = Array.from(e.target.files || []);
@@ -113,36 +121,39 @@ const ModalAjusteCotizacion = ({ workOrderId, precioVigente, version, onClose, o
     setError('');
     if (tab === 'manual' && !desglose) return setError('Agrega al menos un concepto o material con su precio.');
     if (tab === 'archivo' && !archivo) return setError('Selecciona el archivo de la cotización.');
-    if (!(total > 0)) return setError(tab === 'manual' ? 'Escribe los precios de los conceptos o materiales.' : 'Escribe el total de la cotización.');
-    if (Math.abs(diferencia) < 0.01) return setError('El nuevo precio es igual al vigente.');
-    if (motivo.trim().length < 5) return setError('Explica al cliente por qué cambia el precio.');
+    if (!(bruto > 0)) return setError(tab === 'manual' ? 'Escribe los precios de los conceptos o materiales.' : 'Escribe el total de la cotización.');
+    if (!(total > 0)) return setError('El total con el descuento debe ser mayor a $0.');
+    if (descripcion.trim().length < 5) return setError('Describe qué incluye la segunda cotización.');
 
     setEnviando(true);
     try {
-      const res = await proponerAjuste(workOrderId, {
-        precio: total,
-        motivo: motivo.trim(),
+      const res = await enviarSegunda(workOrderId, {
+        descripcion: descripcion.trim(),
+        descuento: montoDescuento,
         desglose: tab === 'manual' ? desglose : null,
         archivo: tab === 'archivo' ? archivo : null,
+        precio: bruto,
         conIva: tab === 'manual' && conIva,
         fotos: fotos.map((f) => f.file),
       });
       onEnviado?.(res);
     } catch (e) {
-      setError(errorDeAjuste(e, 'No se pudo enviar la cotización. Inténtalo de nuevo.'));
+      setError(errorDeSegunda(e, 'No se pudo enviar la cotización. Inténtalo de nuevo.'));
       setEnviando(false);
     }
   };
 
+  const n = (i) => (tab === 'manual' ? i + 2 : i);
+
   return createPortal(
     <div className="ajc-overlay" onClick={() => !enviando && onClose()}>
-      <div className="ajc-card" role="dialog" aria-modal="true" aria-labelledby="ajc-titulo" onClick={(e) => e.stopPropagation()}>
+      <div className="ajc-card" role="dialog" aria-modal="true" aria-labelledby="sgc-titulo" onClick={(e) => e.stopPropagation()}>
         <div className="ajc-header">
           <div className="ajc-header-txt">
             <span className="ajc-header-icon"><Calculator size={20} strokeWidth={2.4} /></span>
             <div>
-              <h2 id="ajc-titulo">NUEVA COTIZACIÓN{version ? ` (V${version})` : ''}</h2>
-              <p>El cliente debe aceptar el nuevo precio. La cotización de {dinero(precioVigente)} queda en el historial.</p>
+              <h2 id="sgc-titulo">SEGUNDA COTIZACIÓN{version > 1 ? ` (V${version})` : ''}</h2>
+              <p>Lo que acordaste con el cliente. La primera cotización ({dinero(precioPrimera)}) no cambia; el cliente debe aceptar esta.</p>
             </div>
           </div>
           <button type="button" className="ajc-close" onClick={onClose} disabled={enviando} aria-label="Cerrar"><X size={20} strokeWidth={2.6} /></button>
@@ -183,25 +194,25 @@ const ModalAjusteCotizacion = ({ workOrderId, precioVigente, version, onClose, o
                   <input type="file" accept="application/pdf,image/png,image/jpeg,image/webp" hidden onChange={elegirArchivo} />
                 </label>
               </div>
-              <label className="ajc-label" htmlFor="ajc-total-archivo">Total de la cotización ($)</label>
+              <label className="ajc-label" htmlFor="sgc-total-archivo">Total de la cotización, antes del descuento ($)</label>
               <input
-                id="ajc-total-archivo" type="number" min="0" step="any" inputMode="decimal"
+                id="sgc-total-archivo" type="number" min="0" step="any" inputMode="decimal"
                 className="ajc-input right ajc-total-input" placeholder="0.00"
                 value={precioArchivo} onChange={(e) => setPrecioArchivo(e.target.value)}
               />
             </>
           )}
 
-          <h4 className="ajc-section-title">{tab === 'manual' ? '3.' : '1.'} MOTIVO DEL AJUSTE</h4>
+          <h4 className="ajc-section-title">{n(1)}. QUÉ INCLUYE</h4>
           <textarea
             className="ajc-input ajc-textarea"
             maxLength={1000}
-            placeholder="Explica al cliente por qué cambia el precio. Ej. Al revisar, el compresor está dañado; no basta con la recarga de gas."
-            value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
+            placeholder="Describe lo que acordaste con el cliente. Ej. Cambio del compresor y recarga de gas, con garantía de 3 meses."
+            value={descripcion}
+            onChange={(e) => setDescripcion(e.target.value)}
           />
 
-          <h4 className="ajc-section-title">{tab === 'manual' ? '4.' : '2.'} EVIDENCIA FOTOGRÁFICA <em>(opcional, hasta {MAX_FOTOS})</em></h4>
+          <h4 className="ajc-section-title">{n(2)}. EVIDENCIA FOTOGRÁFICA <em>(opcional, hasta {MAX_FOTOS})</em></h4>
           <div className="ajc-fotos">
             {fotos.map((f, i) => (
               <div key={f.url} className="ajc-foto">
@@ -220,38 +231,42 @@ const ModalAjusteCotizacion = ({ workOrderId, precioVigente, version, onClose, o
 
           {error && <p className="ajc-error" role="alert">{error}</p>}
 
-        {/* Totales al final del contenido (se desplazan con él, no quedan fijos) */}
-        <div className="ajc-summary">
-          {tab === 'manual' && (
-            <>
-              <div className="ajc-sum-line"><span>Subtotal (Servicios + Materiales)</span><strong>{dinero(subtotal)}</strong></div>
-              <label className="ajc-iva">
-                <input type="checkbox" checked={conIva} onChange={(e) => setConIva(e.target.checked)} />
-                <span>Agregar IVA (16%)</span>
-                <strong>{conIva ? dinero(iva) : '—'}</strong>
-              </label>
-            </>
-          )}
-          <div className="ajc-sum-total">
-            <div className="ajc-comparacion">
-              <span>Antes {dinero(precioVigente)}</span>
-              <ArrowRight size={14} />
-              {total > 0 && Math.abs(diferencia) >= 0.01 && (
-                <em className={diferencia > 0 ? 'sube' : 'baja'}>{diferencia > 0 ? '+' : '−'}{dinero(Math.abs(diferencia))}</em>
-              )}
+          {/* Totales al final del contenido (se desplazan con él, no quedan fijos) */}
+          <div className="ajc-summary">
+            {tab === 'manual' && (
+              <>
+                <div className="ajc-sum-line"><span>Subtotal (Servicios + Materiales)</span><strong>{dinero(subtotal)}</strong></div>
+                <label className="ajc-iva">
+                  <input type="checkbox" checked={conIva} onChange={(e) => setConIva(e.target.checked)} />
+                  <span>Agregar IVA (16%)</span>
+                  <strong>{conIva ? dinero(iva) : '—'}</strong>
+                </label>
+              </>
+            )}
+            <div className="ajc-sum-line sgc-descuento">
+              <label htmlFor="sgc-descuento">Descuento <small>(p. ej. lo que ya cobraste en la primera: {dinero(precioPrimera)})</small></label>
+              <input
+                id="sgc-descuento" type="number" min="0" step="any" inputMode="decimal"
+                className="ajc-input right" placeholder="0.00"
+                value={descuento} onChange={(e) => setDescuento(e.target.value)}
+              />
             </div>
-            <div className="ajc-total-wrap">
-              <span>TOTAL A COBRAR AL CLIENTE</span>
-              <h3 className="ajc-total">{dinero(total)}</h3>
+            <div className="ajc-sum-total">
+              <div className="ajc-comparacion">
+                <span>Con la primera, el trabajo queda en {dinero(Number(precioPrimera || 0) + Math.max(total, 0))}</span>
+              </div>
+              <div className="ajc-total-wrap">
+                <span>TOTAL DE ESTA COTIZACIÓN</span>
+                <h3 className="ajc-total">{dinero(total)}</h3>
+              </div>
+            </div>
+            <div className="ajc-footer-btns">
+              <button type="button" className="ajc-btn secondary" onClick={onClose} disabled={enviando}>CANCELAR</button>
+              <button type="button" className="ajc-btn primary" onClick={enviar} disabled={enviando}>
+                {enviando ? 'ENVIANDO…' : 'ENVIAR AL CLIENTE'}
+              </button>
             </div>
           </div>
-          <div className="ajc-footer-btns">
-            <button type="button" className="ajc-btn secondary" onClick={onClose} disabled={enviando}>CANCELAR</button>
-            <button type="button" className="ajc-btn primary" onClick={enviar} disabled={enviando}>
-              {enviando ? 'ENVIANDO…' : 'ENVIAR AL CLIENTE'}
-            </button>
-          </div>
-        </div>
         </div>
       </div>
     </div>,
@@ -259,4 +274,4 @@ const ModalAjusteCotizacion = ({ workOrderId, precioVigente, version, onClose, o
   );
 };
 
-export default ModalAjusteCotizacion;
+export default ModalSegundaCotizacion;

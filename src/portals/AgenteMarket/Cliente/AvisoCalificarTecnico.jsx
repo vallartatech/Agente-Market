@@ -2,6 +2,7 @@
 //  1. Al cliente le llega el aviso "Te llegó el reporte": lo lleva a revisarlo y confirmarlo.
 //     Si no lo confirma, el backend lo confirma solo a las 48 horas.
 //  2. Ya confirmado, el cliente califica al técnico: estrellas (calidad) y relojes (puntualidad).
+//  3. Segunda cotización: el aviso del segundo reporte y, ya confirmado, actualizar la misma calificación.
 // Se abre sola, una por trabajo. Se puede dejar para después: vuelve a aparecer en la siguiente sesión.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -14,6 +15,8 @@ const API = import.meta.env.VITE_API_BASE_URL;
 const CADA_MS = 30000;
 const CLAVE_DESPUES = 'red_calificar_despues_';
 const CLAVE_REPORTE_DESPUES = 'red_reporte_despues_';
+const CLAVE_REPORTE2_DESPUES = 'red_reporte2_despues_';
+const CLAVE_ACTUALIZAR_DESPUES = 'red_actualizar_calif_despues_';
 
 // Evita que dos pantallas montadas a la vez abran la ventana dos veces
 let ventanaAbierta = false;
@@ -34,14 +37,16 @@ const AvisoCalificarTecnico = ({ onCalificado }) => {
   const location = useLocation();
   const enReportes = location.pathname.toLowerCase().includes('/reportes-globales');
 
-  const avisarReporte = useCallback(async (reporte) => {
+  const avisarReporte = useCallback(async (reporte, segundo = false) => {
     ventanaAbierta = true;
     const fecha = fechaConfirmacionAuto(reporte.confirma_solo_at);
     const r = await Swal.fire({
       icon: 'info',
-      title: 'Te llegó un reporte',
-      html: `<b>${escapar(reporte.tecnico?.nombre || 'El técnico')}</b> terminó <b>"${escapar(reporte.titulo)}"</b> (folio #${Number(reporte.work_order_id)}).<br><br>`
-        + 'Revisa las evidencias y confirma que todo está correcto. Después podrás calificar al técnico.'
+      title: segundo ? 'Te llegó el segundo reporte' : 'Te llegó un reporte',
+      html: `<b>${escapar(reporte.tecnico?.nombre || 'El técnico')}</b> terminó ${segundo ? 'el trabajo de la segunda cotización de ' : ''}<b>"${escapar(reporte.titulo)}"</b> (folio #${Number(reporte.work_order_id)}).<br><br>`
+        + (segundo
+          ? 'Revisa las fotos y confirma que todo está correcto. Después podrás actualizar tu calificación.'
+          : 'Revisa las evidencias y confirma que todo está correcto. Después podrás calificar al técnico.')
         + (fecha ? `<br><br><small>Si no lo confirmas, se confirmará solo el ${fecha}.</small>` : ''),
       showCancelButton: true,
       confirmButtonText: 'Revisar reporte',
@@ -51,7 +56,7 @@ const AvisoCalificarTecnico = ({ onCalificado }) => {
     });
     ventanaAbierta = false;
     if (r.isConfirmed) navigate(`/reportes-globales?trabajo=${reporte.work_order_id}`);
-    else guardar(CLAVE_REPORTE_DESPUES + reporte.work_order_id);
+    else guardar((segundo ? CLAVE_REPORTE2_DESPUES : CLAVE_REPORTE_DESPUES) + reporte.work_order_id);
   }, [navigate]);
 
   const revisar = useCallback(async () => {
@@ -67,11 +72,19 @@ const AvisoCalificarTecnico = ({ onCalificado }) => {
         avisarReporte(reporte);
         return;
       }
+      const segundo = !enReportes && (res.data?.segunda_por_confirmar || []).find((p) => !leer(CLAVE_REPORTE2_DESPUES + p.work_order_id));
+      if (segundo) {
+        avisarReporte(segundo, true);
+        return;
+      }
       const primera = (res.data?.data || []).find((p) => p.tecnico?.id && !leer(CLAVE_DESPUES + p.work_order_id));
-      if (primera) {
+      // Segundo reporte confirmado: actualizar la calificación que ya dejó (la misma, no otra)
+      const actualizar = !primera && (res.data?.actualizar_calificacion || [])
+        .find((p) => p.tecnico?.id && !leer(CLAVE_ACTUALIZAR_DESPUES + p.work_order_id));
+      if (primera || actualizar) {
         ventanaAbierta = true;
         propia.current = true;
-        setPendiente(primera);
+        setPendiente(primera || { ...actualizar, actualizar: true });
       }
     } catch {
       // Sin conexión o sin la ruta todavía: se vuelve a intentar en la siguiente vuelta
@@ -92,7 +105,7 @@ const AvisoCalificarTecnico = ({ onCalificado }) => {
   const cerrar = (calificado) => {
     // El modal llama onSuccess y después onClose: solo cuenta la primera
     if (!propia.current) return;
-    if (!calificado) guardar(CLAVE_DESPUES + pendiente.work_order_id);
+    if (!calificado) guardar((pendiente.actualizar ? CLAVE_ACTUALIZAR_DESPUES : CLAVE_DESPUES) + pendiente.work_order_id);
     ventanaAbierta = false;
     propia.current = false;
     setPendiente(null);
@@ -110,7 +123,8 @@ const AvisoCalificarTecnico = ({ onCalificado }) => {
       workOrderId={pendiente.work_order_id}
       scheduledAt={pendiente.scheduled_at}
       arrivedAt={pendiente.arrived_at}
-      encabezado="El trabajo terminó"
+      encabezado={pendiente.actualizar ? 'Actualiza tu calificación' : 'El trabajo terminó'}
+      calificacionInicial={pendiente.actualizar ? pendiente.calificacion_actual : null}
     />
   );
 };

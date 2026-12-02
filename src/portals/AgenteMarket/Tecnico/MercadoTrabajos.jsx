@@ -2619,17 +2619,14 @@ const MercadoTrabajos = () => {
       const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
-      try {
-        await axios.put(
-          `${import.meta.env.VITE_API_BASE_URL}/work-orders/${selectedBoardJob.id}/status`,
-          { status: 'Listo' },
-          { headers }
-        );
-      } catch (err1) {
-        console.warn("Error updating status:", err1);
-      }
+      // Si el servidor lo rechaza (falta evidencia, ajuste sin resolver…) no se marca como terminado
+      await axios.put(
+        `${import.meta.env.VITE_API_BASE_URL}/work-orders/${selectedBoardJob.id}/status`,
+        { status: 'Listo' },
+        { headers }
+      );
 
-      // El aviso al admin (campanita + push) lo envía el backend al cambiar el estado a "Listo"
+      // El aviso al cliente y al técnico (campanita + push) lo envía el backend al cambiar el estado a "Listo"
 
       setAcceptedJobs(prev => prev.map(j => j.id === selectedBoardJob.id ? { ...j, status: 'Listo' } : j));
       handleSetStage(6);
@@ -2643,7 +2640,12 @@ const MercadoTrabajos = () => {
       });
     } catch (error) {
       console.error("Error finalizando trabajo:", error);
-      Swal.fire('Error', 'No se pudo finalizar el trabajo. Por favor intenta de nuevo.', 'error');
+      Swal.fire({
+        icon: 'error',
+        title: 'No se pudo finalizar',
+        text: error.response?.data?.error || 'No se pudo finalizar el trabajo. Por favor intenta de nuevo.',
+        confirmButtonColor: '#f26522',
+      });
     }
   };
 
@@ -3348,18 +3350,18 @@ const MercadoTrabajos = () => {
                       </button>
                     )}
 
-                    {/* Segunda cotización antes de comenzar: abre el reporte solo con el ajuste.
-                        También con un ajuste sin resolver, para retirarlo o decidir tras el rechazo. */}
+                    {/* Ajuste de cotización que quedó sin resolver (ya no se crean: los reemplazó la segunda
+                        cotización, que se envía tras confirmar el reporte). Abre el reporte para retirarlo o decidir. */}
                     {completedReportsCount === 0 && !isJobCompleted && !selectedBoardJob.es_cuadrilla
-                      && (selectedBoardJob.puede_ajustar || selectedBoardJob.ajuste_pendiente || selectedBoardJob.ajuste_por_decidir) && (
+                      && (selectedBoardJob.ajuste_pendiente || selectedBoardJob.ajuste_por_decidir) && (
                       <button
                         type="button"
                         className="mercado-board-flow-btn btn-continue"
                         onClick={() => handleOpenReportFlow('ajuste')}
-                        title="¿El problema es más grande? Propón un nuevo precio al cliente"
+                        title="Retira el ajuste o decide si continúas tras el rechazo"
                       >
                         <FilePenLine size={15} />
-                        {selectedBoardJob.ajuste_pendiente || selectedBoardJob.ajuste_por_decidir ? 'VER AJUSTE DE COTIZACIÓN' : 'AJUSTAR COTIZACIÓN'}
+                        VER AJUSTE DE COTIZACIÓN
                       </button>
                     )}
 

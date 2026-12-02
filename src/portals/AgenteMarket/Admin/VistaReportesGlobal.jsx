@@ -11,6 +11,8 @@ import { Search, MapPin, FileText, ChevronLeft, ChevronRight, Plus, Edit, Trash2
 import Swal from 'sweetalert2';
 import ModalCalificarTecnico from '../../../components/Shared/ModalCalificarTecnico';
 import { fechaConfirmacionAuto } from '../../../utils/confirmacionReporte';
+import ReporteDosLectura from '../Shared/ReporteDosLectura';
+import { esFaseDos } from '../Shared/segundaCotizacionApi';
 import '../../../styles/Shared/UniversalSearch.css';
 import '../../../styles/Shared/ToolbarAcciones.css';
 import '../../../styles/Shared/VistaRedUnificada.css';
@@ -89,7 +91,7 @@ const VistaReportesGlobal = () => {
   const sheetTouchStartY = useRef(0);
 
   // Cliente: reportes que debe confirmar y trabajos confirmados que falta calificar (por work_order_id)
-  const [pendientesCliente, setPendientesCliente] = useState({ porConfirmar: {}, calificar: {} });
+  const [pendientesCliente, setPendientesCliente] = useState({ porConfirmar: {}, calificar: {}, actualizar: {} });
   const [confirmando, setConfirmando] = useState(false);
   const [calificando, setCalificando] = useState(null);
 
@@ -98,10 +100,21 @@ const VistaReportesGlobal = () => {
     try {
       const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/red/calificaciones-tecnico/pendientes`, { headers: encabezadosToken() });
       const porId = (lista) => Object.fromEntries((lista || []).map(p => [String(p.work_order_id), p]));
-      setPendientesCliente({ porConfirmar: porId(res.data?.por_confirmar), calificar: porId(res.data?.data) });
+      const pendientes = { porConfirmar: porId(res.data?.por_confirmar), calificar: porId(res.data?.data), actualizar: porId(res.data?.actualizar_calificacion) };
+      setPendientesCliente(pendientes);
+      return pendientes;
     } catch {
       // Sin la lista no se muestran los botones; el aviso de la campanita sigue llegando
+      return null;
     }
+  };
+
+  // Segundo reporte confirmado: calificar al técnico o actualizar la calificación que ya dejó
+  const alConfirmarReporteDos = async (trabajo) => {
+    const pendientes = await fetchPendientesCliente();
+    const id = String(trabajo?.work_order_id || '');
+    if (pendientes?.actualizar[id]) setCalificando({ ...pendientes.actualizar[id], actualizar: true });
+    else if (pendientes?.calificar[id]) setCalificando(pendientes.calificar[id]);
   };
 
   useEffect(() => {
@@ -347,9 +360,12 @@ const VistaReportesGlobal = () => {
       acc[groupKey].push(r);
       return acc;
     }, {})
-  ).map(([groupKey, reports]) => {
+  ).map(([groupKey, todas]) => {
     const [nombre, curp, dueno, trabajoId, tipo, tituloTrabajo] = groupKey.split('|');
-    const first = reports[0];
+    // Las fotos del segundo reporte (segunda cotización) van aparte, debajo del primero
+    const reportesFaseDos = todas.filter(esFaseDos);
+    const reports = todas.filter(r => !esFaseDos(r));
+    const first = reports[0] || todas[0];
     const prop = first.service?.property || first.work_order?.property || first.workOrder?.property;
     const etapasRegistradas = STAGES.filter(st => getReportForStage(reports, st)).length;
     const foto = resolverFotoPropiedad(prop) || first.image_url || first.image_path || null;
@@ -363,7 +379,7 @@ const VistaReportesGlobal = () => {
     const fechaValida = fechaDate && !isNaN(fechaDate.getTime());
 
     return {
-      groupKey, nombre, curp, dueno, trabajoId, tipo, tituloTrabajo, reports, foto, etapasRegistradas,
+      groupKey, nombre, curp, dueno, trabajoId, tipo, tituloTrabajo, reports, reportesFaseDos, foto, etapasRegistradas,
       propKey: `${nombre}|${curp}|${dueno}`,
       fechaTs: fechaValida ? fechaDate.getTime() : 0,
       fechaTexto: fechaValida
@@ -766,6 +782,19 @@ const VistaReportesGlobal = () => {
                 );
               })}
             </div>
+
+            {/* Segundo reporte (segunda cotización del Mercado): el cliente lo confirma aquí */}
+            {grupoSeleccionado.tipo === 'work_order'
+              && grupoSeleccionado.reports?.concat(grupoSeleccionado.reportesFaseDos || []).some(r => Number((r.work_order || r.workOrder)?.publish_network) === 1) && (
+              <ReporteDosLectura
+                key={`rep2-${grupoSeleccionado.trabajoId}`}
+                workOrderId={grupoSeleccionado.trabajoId}
+                reportes={grupoSeleccionado.reportesFaseDos || []}
+                esTecnico={isTech}
+                onVerFoto={setZoomImage}
+                onConfirmado={alConfirmarReporteDos}
+              />
+            )}
             </>
             )}
           </div>
@@ -857,7 +886,8 @@ const VistaReportesGlobal = () => {
           workOrderId={calificando.work_order_id}
           scheduledAt={calificando.scheduled_at}
           arrivedAt={calificando.arrived_at}
-          encabezado="Reporte confirmado"
+          encabezado={calificando.actualizar ? 'Actualiza tu calificación' : 'Reporte confirmado'}
+          calificacionInicial={calificando.actualizar ? calificando.calificacion_actual : null}
         />
       )}
 

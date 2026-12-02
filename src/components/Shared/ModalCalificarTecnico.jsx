@@ -16,13 +16,15 @@ const ModalCalificarTecnico = ({
   isCancellation = false,
   cancellationReason = '',
   encabezado = '', // título propio (p. ej. "El trabajo terminó" al pedir la calificación)
+  // Calificación que ya dejó (Mercado: tras el segundo reporte la actualiza): { rating_stars, rating_time, comment }
+  calificacionInicial = null,
   onSuccess
 }) => {
-  const [ratingStars, setRatingStars] = useState(onlyTime || isCancellation ? null : 5);
+  const [ratingStars, setRatingStars] = useState(onlyTime || isCancellation ? null : (Math.round(Number(calificacionInicial?.rating_stars)) || 5));
   const [hoverStars, setHoverStars] = useState(0);
-  const [ratingTime, setRatingTime] = useState(isCancellation ? 1 : 5);
+  const [ratingTime, setRatingTime] = useState(isCancellation ? 1 : (Math.round(Number(calificacionInicial?.rating_time)) || 5));
   const [hoverTime, setHoverTime] = useState(0);
-  const [comment, setComment] = useState('');
+  const [comment, setComment] = useState(calificacionInicial?.comment || '');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
@@ -232,6 +234,8 @@ const ModalCalificarTecnico = ({
               <p className="calif-header-sub">
                 {isCancellation
                   ? 'El técnico canceló su asistencia. Califícalo para continuar: después eliges si reenvías tu solicitud al Mercado o cancelas el servicio.'
+                  : calificacionInicial
+                  ? 'Ya calificaste este trabajo. Con el segundo reporte puedes cambiar tu calificación: se actualiza la misma, no se suma otra.'
                   : (encabezado
                     ? 'Califica al técnico: la calidad del trabajo y su puntualidad ayudan a otros clientes a elegir.'
                     : 'Tu evaluación ayuda a reconocer el buen trabajo y la puntualidad')}
