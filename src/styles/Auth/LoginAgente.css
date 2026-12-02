@@ -1929,6 +1929,23 @@
     cursor: default;
   }
 
+  /* La tarjeta mide 390px fijos: espacios más juntos para que quepa la lista completa
+     (Cliente particular tiene 4 beneficios largos). En pantallas muy chicas la lista se desplaza en vez de cortarse */
+  .aiw-mobile-floating-carousel .aiw-coverflow-card {
+    gap: 8px;
+  }
+
+  .aiw-mobile-floating-carousel .aiw-cf-info {
+    gap: 7px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  }
+
+  .aiw-mobile-floating-carousel .aiw-cf-features {
+    gap: 5px;
+  }
+
 
   .aiw-hero-right {
     position: fixed;
@@ -2691,4 +2708,54 @@
 /* Recorta 1px por lado para que el borde propio del widget no se vea doble */
 .aiw-captcha-marco > div {
   margin: -1px;
+}
+
+/* Celulares de pantalla baja (iPhone SE, Android chicos): el selector de tipo de cuenta no cabía y la
+   hoja de abajo tapaba la tarjeta con su botón. Aquí se quita el logo (el título ya dice "Agente Market")
+   y la tarjeta usa el alto disponible; el botón queda siempre visible y solo la lista se desplaza si hace falta */
+@media (max-width: 820px) and (max-height: 650px) {
+  .aiw-page-container .aiw-hero-left:has(.aiw-mobile-floating-carousel) {
+    padding-top: calc(max(16px, env(safe-area-inset-top, 16px)) + 42px) !important;
+    justify-content: flex-start;
+  }
+
+  .aiw-hero-left:has(.aiw-mobile-floating-carousel) .aiw-hero-logo-box {
+    display: none;
+  }
+
+  .aiw-mobile-floating-carousel {
+    margin: 0;
+  }
+
+  .aiw-mcarousel-heading {
+    font-size: 0.98rem;
+    margin-bottom: 8px;
+  }
+
+  .aiw-mcarousel-cat-row {
+    margin-bottom: 10px;
+  }
+
+  .aiw-mcarousel-cat-btn {
+    padding: 8px 10px;
+  }
+
+  .aiw-mcarousel-track {
+    height: calc(100dvh - 212px);
+  }
+
+  .aiw-coverflow-stage {
+    width: min(310px, 88vw);
+    height: calc(100dvh - 214px);
+  }
+
+  .aiw-mobile-floating-carousel .aiw-coverflow-card {
+    width: min(300px, 86vw);
+    height: calc(100dvh - 218px);
+    padding: 14px 14px 12px;
+  }
+
+  .aiw-mcarousel-dots {
+    margin-top: 8px;
+  }
 }

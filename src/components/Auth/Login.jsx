@@ -99,11 +99,11 @@ const ROLES_PUBLICOS = [
     categoryLabel: "Clientes (1)",
     label: "CLIENTE PARTICULAR",
     shortLabel: "Cliente",
-    badge: "PROPIETARIO / RED",
+    badge: "PROPIETARIO / MERCADO",
     icon: "🏡",
     color: "#3b82f6",
-    tagline: "Publica necesidades y recibe cotizaciones tipo Uber",
-    description: "Ideal para propietarios que desean cotizaciones competitivas en tiempo real de técnicos y contratistas calificados de la red.",
+    tagline: "Pide ayuda para tu casa y elige entre varias cotizaciones",
+    description: "Ideal para propietarios que desean cotizaciones competitivas en tiempo real de técnicos y contratistas calificados del Mercado.",
     features: [
       "Publica necesidades y obtén propuestas, cotizaciones y tiempo compromiso de cumplimiento.",
       "Recepción de ofertas y chat directos con técnicos.",
@@ -125,8 +125,8 @@ const ROLES_PUBLICOS = [
     badge: "MARKETPLACE ABIERTO",
     icon: "🧑‍🔧",
     color: "#ec4899",
-    tagline: "Gana trabajos en el mapa en vivo tipo Uber",
-    description: "Profesionales y especialistas independientes que ofrecen sus servicios en la red abierta y cotizan trabajos disponibles.",
+    tagline: "Encuentra trabajos cerca de ti en el mapa en vivo",
+    description: "Profesionales y especialistas independientes que ofrecen sus servicios en el Mercado abierto y cotizan trabajos disponibles.",
     features: [
       "Acceso al mapa en vivo de trabajos disponibles",
       "Perfil público con calificaciones e insignias ⭐",
@@ -146,10 +146,10 @@ const ROLES_PUBLICOS = [
     icon: "🏗️",
     color: "#0d9488",
     tagline: "Maneja cuadrillas y asigna trabajos ganados",
-    description: "Contratistas y empresas con equipo de trabajo que cotizan en la red y asignan las órdenes ganadas a los miembros de su cuadrilla.",
+    description: "Contratistas y empresas con equipo de trabajo que cotizan en el Mercado y asignan las órdenes ganadas a los miembros de su cuadrilla.",
     features: [
       "Gestión y vinculación de técnicos de cuadrilla",
-      "Cotiza en la red y asigna trabajos a tu equipo",
+      "Cotiza en el Mercado y asigna trabajos a tu equipo",
       "Supervisión y control de ingresos de la cuadrilla"
     ],
     cta: "REGISTRARME COMO CONTRATISTA",
@@ -186,12 +186,12 @@ const WELCOME_SLIDES = [
   {
     badge: "GESTORÍA INMOBILIARIA & OBRAS",
     title: "GESTIONA TODO EN UN SOLO LUGAR:",
-    subtitle: "Convierte en proveedor de nuestro ecosistema y ten acceso sin límites a toda nuestra cartera de clientes que solicita trabajos en una red de necesidades. Encuentra un espacio para trabajar de manera independiente donde el límite de ingreso lo ponés tu.",
+    subtitle: "Convierte en proveedor de nuestro ecosistema y ten acceso sin límites a toda nuestra cartera de clientes que solicita trabajos en el Mercado. Encuentra un espacio para trabajar de manera independiente donde el límite de ingreso lo ponés tu.",
   },
   {
     badge: "MERCADO EN VIVO & CUADRILLAS",
     title: "IMPULSA TU CRECIMIENTO",
-    subtitle: "Gana trabajos en el mapa en vivo, gestiona tus ingresos y únete a nuestra red profesional.",
+    subtitle: "Gana trabajos en el mapa en vivo, gestiona tus ingresos y únete a nuestro Mercado de profesionales.",
   }
 ];
 
@@ -1186,7 +1186,7 @@ const LoginAgente = () => {
           {isSignUp && isSheetCollapsed && (
             <div className="aiw-mobile-floating-carousel">
               {/* Category selector buttons */}
-              <p className="aiw-mcarousel-heading">¿Cómo quieres usar la red?</p>
+              <p className="aiw-mcarousel-heading">¿Cómo quieres usar Agente Market?</p>
               <div className="aiw-mcarousel-cat-row">
                 <button
                   type="button"
@@ -1910,7 +1910,7 @@ const LoginAgente = () => {
               <div className="aiw-roles-header">
                 <div className="aiw-roles-header-left">
                   <span className="aiw-roles-eyebrow">Crear cuenta</span>
-                  <h2 className="aiw-roles-title">¿Cómo quieres usar la red?</h2>
+                  <h2 className="aiw-roles-title">¿Cómo quieres usar Agente Market?</h2>
                 </div>
               </div>
 

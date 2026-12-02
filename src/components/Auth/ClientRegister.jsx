@@ -90,16 +90,16 @@ const ROLES_PUBLICOS = [
     key: "market_client_personal",
     roleId: 4,
     category: "autonomo",
-    categoryLabel: "Agente Market (Red)",
+    categoryLabel: "Agente Market (Mercado)",
     label: "CLIENTE PARTICULAR",
-    shortLabel: "Cliente Red",
-    badge: "Propietario / Red",
+    shortLabel: "Cliente Mercado",
+    badge: "Propietario / Mercado",
     icon: "🏡",
     color: "#3B82F6",
-    tagline: "Publica necesidades y recibe cotizaciones tipo Uber",
-    description: "Ideal para propietarios que desean cotizaciones competitivas en tiempo real de técnicos y contratistas calificados de la red.",
+    tagline: "Pide ayuda para tu casa y elige entre varias cotizaciones",
+    description: "Ideal para propietarios que desean cotizaciones competitivas en tiempo real de técnicos y contratistas calificados del Mercado.",
     features: [
-      "n de problemas al mapa en vivo de la red",
+      "Publicación de problemas al mapa en vivo del Mercado",
       "Recepción de ofertas y chat directo con técnicos",
       "Opción de delegar administración a gestores inmobiliarios"
     ],
@@ -110,7 +110,7 @@ const ROLES_PUBLICOS = [
     key: "market_property_manager",
     roleId: 5,
     category: "autonomo",
-    categoryLabel: "Agente Market (Red)",
+    categoryLabel: "Agente Market (Mercado)",
     label: "GESTOR INMOBILIARIO",
     shortLabel: "Gestor Inmuebles",
     badge: "Administrador Pro",
@@ -120,7 +120,7 @@ const ROLES_PUBLICOS = [
     description: "Para gestores de inmuebles, condominios y administradores que manejan múltiples propiedades (propias y delegadas) y equipos de trabajo.",
     features: [
       "Gestión de propiedades propias y delegadas por clientes",
-      "Coordinación de técnicos internos y publicación a la red",
+      "Coordinación de técnicos internos y publicación al Mercado",
       "Tableros de control avanzados, cotizaciones y reportes"
     ],
     cta: "REGISTRARME",
@@ -130,14 +130,14 @@ const ROLES_PUBLICOS = [
     key: "market_tech_independent",
     roleId: 6,
     category: "autonomo",
-    categoryLabel: "Agente Market (Red)",
+    categoryLabel: "Agente Market (Mercado)",
     label: "TÉCNICO INDEPENDIENTE",
     shortLabel: "Técnico Freelance",
     badge: "Marketplace Abierto",
     icon: "🧑‍🔧",
     color: "#EC4899",
-    tagline: "Gana trabajos en el mapa en vivo tipo Uber",
-    description: "Profesionales y especialistas independientes que ofrecen sus servicios en la red abierta y cotizan trabajos disponibles.",
+    tagline: "Encuentra trabajos cerca de ti en el mapa en vivo",
+    description: "Profesionales y especialistas independientes que ofrecen sus servicios en el Mercado abierto y cotizan trabajos disponibles.",
     features: [
       "Acceso al mapa en vivo de trabajos disponibles",
       "Perfil público con calificaciones e insignias de verificación ⭐",
@@ -150,17 +150,17 @@ const ROLES_PUBLICOS = [
     key: "market_contractor",
     roleId: 7,
     category: "autonomo",
-    categoryLabel: "Agente Market (Red)",
+    categoryLabel: "Agente Market (Mercado)",
     label: "CONTRATISTA / LÍDER",
     shortLabel: "Contratista",
     badge: "Líder de Cuadrilla",
     icon: "🏗️",
     color: "#0D9488",
     tagline: "Maneja cuadrillas y asigna trabajos ganados",
-    description: "Contratistas y empresas con equipo de trabajo que cotizan en la red y asignan las órdenes ganadas a los miembros de su cuadrilla.",
+    description: "Contratistas y empresas con equipo de trabajo que cotizan en el Mercado y asignan las órdenes ganadas a los miembros de su cuadrilla.",
     features: [
       "Gestión y vinculación de técnicos de cuadrilla",
-      "Cotiza en la red y asigna trabajos a cualquier técnico de tu equipo",
+      "Cotiza en el Mercado y asigna trabajos a cualquier técnico de tu equipo",
       "Supervisión y control de ingresos de la cuadrilla"
     ],
     cta: "REGISTRARME",
@@ -170,7 +170,7 @@ const ROLES_PUBLICOS = [
     key: "market_crew_member",
     roleId: 8,
     category: "autonomo",
-    categoryLabel: "Agente Market (Red)",
+    categoryLabel: "Agente Market (Mercado)",
     label: "TÉCNICO DE CUADRILLA",
     shortLabel: "Técnico Cuadrilla",
     badge: "Equipo de trabajo",
@@ -181,7 +181,7 @@ const ROLES_PUBLICOS = [
     features: [
       "Vinculación directa a la cuadrilla de tu contratista",
       "Recepción de órdenes asignadas por tu líder de equipo",
-      "Opción de acceso a la red para cotizar también por tu cuenta (con costo extra)"
+      "Opción de acceso al Mercado para cotizar también por tu cuenta (con costo extra)"
     ],
     cta: "REGISTRARME",
     trialInfo: "Sujeto a vinculación y aprobación del contratista"
@@ -848,7 +848,7 @@ const ClientRegister = () => {
                 className={`side-cat-btn ${activeCategory === "autonomo" ? "active" : ""}`}
                 onClick={() => handleCategoryChange("autonomo")}
               >
-                <span>🔵 Autónomos & Red (5)</span>
+                <span>🔵 Autónomos & Mercado (5)</span>
               </button>
             </div>
 
