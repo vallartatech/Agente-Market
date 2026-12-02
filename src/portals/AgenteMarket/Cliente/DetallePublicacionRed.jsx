@@ -11,6 +11,7 @@ import ModalCalificarTecnico from '../../../components/Shared/ModalCalificarTecn
 import CurriculumTecnico from '../Shared/CurriculumTecnico';
 import ResumenTecnico, { FotoTecnico, InsigniaTecnico } from '../Shared/ResumenTecnico';
 import AjusteCotizacionCliente from './AjusteCotizacionCliente';
+import SegundaCotizacionCliente from './SegundaCotizacionCliente';
 import VersionesCotizacionRed from './VersionesCotizacionRed';
 import CancelacionServicioCliente from './CancelacionServicioCliente';
 import AccesoPropiedadCliente, { marcarSinAcceso } from './AccesoPropiedadCliente';
@@ -745,6 +746,10 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
       {/* El técnico propone un nuevo precio para la cotización aceptada */}
       {job.is_accepted && (
         <AjusteCotizacionCliente key={job.id} workOrderId={job.id} onCambio={refrescar} />
+      )}
+      {/* Segunda cotización (tras confirmar el reporte 1): aceptarla o rechazarla y el total del trabajo */}
+      {job.is_accepted && (
+        <SegundaCotizacionCliente key={`segunda-${job.id}`} workOrderId={job.id} onCambio={refrescar} />
       )}
     </>
   );

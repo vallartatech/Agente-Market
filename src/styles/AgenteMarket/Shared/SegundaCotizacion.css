@@ -1,0 +1,248 @@
+/* Mercado: segunda cotización y reporte 2 (galería del técnico, detalle del cliente y reportes) */
+
+.sgc-panel {
+  --sgc-naranja: #f26522;
+  --sgc-texto: #0f172a;
+  --sgc-suave: #64748b;
+  --sgc-borde: #e2e8f0;
+  --sgc-fondo: #ffffff;
+  --sgc-fondo-2: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-family: inherit;
+  color: var(--sgc-texto);
+  box-sizing: border-box;
+}
+.sgc-panel *, .sgc-panel *::before, .sgc-panel *::after { box-sizing: border-box; }
+
+/* En la galería del técnico: mismo vidrio que las tarjetas de la galería */
+.ge-container > .sgc-panel {
+  padding: 16px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.56) 50%, rgba(255, 255, 255, 0.7) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  border-radius: 22px;
+  backdrop-filter: blur(26px) saturate(190%);
+  -webkit-backdrop-filter: blur(26px) saturate(190%);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.1), 0 3px 10px rgba(0, 0, 0, 0.04), inset 0 2px 2px rgba(255, 255, 255, 0.95);
+}
+/* En el detalle del cliente y en reportes: tarjeta simple */
+.sgc-panel.tarjeta {
+  padding: 14px;
+  border: 1px solid var(--sgc-borde);
+  border-radius: 16px;
+  background: var(--sgc-fondo);
+  margin-bottom: 16px;
+}
+
+.sgc-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 900;
+}
+.sgc-titulo svg { color: var(--sgc-naranja); flex-shrink: 0; }
+.sgc-sub { margin: -6px 0 0; color: var(--sgc-suave); font-size: 0.8rem; line-height: 1.45; }
+
+/* ── Avisos ── */
+.sgc-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.sgc-aviso > svg { flex-shrink: 0; margin-top: 2px; }
+.sgc-aviso > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sgc-aviso strong { color: var(--sgc-texto); font-weight: 800; }
+.sgc-aviso.pendiente { background: #fffbeb; border-color: #fde68a; color: #92400e; }
+.sgc-aviso.rechazado { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+.sgc-aviso.aceptado { background: #ecfdf5; border-color: #a7f3d0; color: #047857; }
+.sgc-aviso.info { background: var(--sgc-fondo-2); border-color: var(--sgc-borde); color: var(--sgc-suave); }
+.sgc-aviso-acciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+/* ── Botones ── */
+.sgc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: filter 0.2s ease, background 0.2s ease;
+}
+.sgc-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.sgc-btn:not(:disabled):hover { filter: brightness(0.95); }
+.sgc-btn:focus-visible { outline: 2px solid var(--sgc-naranja); outline-offset: 2px; }
+.sgc-btn.primario { background: var(--sgc-naranja); color: #ffffff; }
+.sgc-btn.exito { background: #16a34a; color: #ffffff; }
+.sgc-btn.peligro { background: #ffffff; border-color: #fecaca; color: #dc2626; }
+.sgc-btn.secundario { background: var(--sgc-fondo); border-color: var(--sgc-borde); color: var(--sgc-texto); }
+.sgc-btn.ancho { width: 100%; }
+
+.sgc-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+  border: none;
+  background: none;
+  color: var(--sgc-naranja);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.sgc-link:disabled { opacity: 0.6; cursor: not-allowed; }
+
+/* Botón grande para enviar la segunda cotización */
+.sgc-btn-enviar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px dashed rgba(242, 101, 34, 0.55);
+  border-radius: 14px;
+  background: rgba(242, 101, 34, 0.06);
+  color: var(--sgc-naranja);
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.sgc-btn-enviar:hover { background: rgba(242, 101, 34, 0.12); border-color: var(--sgc-naranja); }
+.sgc-btn-enviar:focus-visible { outline: 2px solid var(--sgc-naranja); outline-offset: 2px; }
+.sgc-btn-enviar > svg { flex-shrink: 0; }
+.sgc-btn-enviar span { display: flex; flex-direction: column; gap: 2px; }
+.sgc-btn-enviar strong { font-size: 0.9rem; font-weight: 800; }
+.sgc-btn-enviar small { color: var(--sgc-suave); font-size: 0.76rem; font-weight: 600; }
+
+/* ── Totales: primera + segunda = total ── */
+.sgc-totales {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--sgc-fondo-2);
+  border: 1px solid var(--sgc-borde);
+}
+.sgc-totales > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sgc-totales span { color: var(--sgc-suave); font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; }
+.sgc-totales strong { font-size: 1.02rem; font-weight: 900; overflow-wrap: anywhere; }
+.sgc-totales .total strong { color: var(--sgc-naranja); }
+
+/* ── Detalle de una cotización ── */
+.sgc-detalle {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 14px;
+  border: 1.5px solid #fdba74;
+  background: #fff7ed;
+}
+.sgc-detalle.neutro { border-color: var(--sgc-borde); background: var(--sgc-fondo); }
+.sgc-detalle-cab { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.sgc-detalle-cab strong { font-size: 0.92rem; font-weight: 900; }
+.sgc-precio { color: var(--sgc-naranja); font-size: 1.15rem; font-weight: 900; }
+.sgc-descripcion { margin: 0; font-size: 0.85rem; line-height: 1.45; overflow-wrap: anywhere; }
+.sgc-tabla { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.sgc-tabla th { padding: 4px 0; color: var(--sgc-suave); font-size: 0.68rem; font-weight: 800; text-align: left; text-transform: uppercase; }
+.sgc-tabla td { padding: 4px 0; border-top: 1px solid var(--sgc-borde); vertical-align: top; }
+.sgc-tabla .num { text-align: right; white-space: nowrap; padding-left: 8px; }
+.sgc-linea { display: flex; justify-content: space-between; gap: 8px; font-size: 0.8rem; }
+.sgc-linea.descuento { color: #047857; font-weight: 700; }
+.sgc-archivo { display: inline-flex; align-items: center; gap: 6px; color: var(--sgc-naranja); font-size: 0.82rem; font-weight: 800; text-decoration: none; overflow-wrap: anywhere; }
+.sgc-fotos { display: flex; flex-wrap: wrap; gap: 6px; }
+.sgc-fotos button { width: 64px; height: 64px; padding: 0; border: 1px solid var(--sgc-borde); border-radius: 10px; overflow: hidden; background: none; cursor: zoom-in; }
+.sgc-fotos img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sgc-estado { padding: 3px 9px; border-radius: 999px; font-size: 0.7rem; font-weight: 800; }
+.sgc-estado.pendiente { background: #fef3c7; color: #92400e; }
+.sgc-estado.aceptado { background: #dcfce7; color: #166534; }
+.sgc-estado.rechazado { background: #fee2e2; color: #991b1b; }
+.sgc-estado.retirado { background: #f1f5f9; color: #475569; }
+
+.sgc-acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.sgc-acciones .sgc-btn { flex: 1 1 160px; }
+
+/* Historial de versiones */
+.sgc-historial summary { cursor: pointer; color: var(--sgc-suave); font-size: 0.8rem; font-weight: 800; }
+.sgc-historial[open] summary { margin-bottom: 8px; }
+.sgc-historial > div { display: flex; flex-direction: column; gap: 8px; }
+
+/* ── Reporte 2: antes y después ── */
+.sgc-etapas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.sgc-etapa {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--sgc-borde);
+  background: var(--sgc-fondo);
+  border-top: 4px solid var(--etapa, #7b8798);
+}
+.sgc-etapa-cab { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.sgc-etapa-cab strong { font-size: 0.82rem; font-weight: 900; letter-spacing: 0.02em; }
+.sgc-foto {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 1.5px dashed var(--sgc-borde);
+  border-radius: 12px;
+  background: var(--sgc-fondo-2);
+  color: var(--sgc-suave);
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  overflow: hidden;
+  cursor: pointer;
+}
+.sgc-foto.llena { border-style: solid; }
+.sgc-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sgc-foto:disabled { cursor: default; }
+.sgc-textarea {
+  width: 100%;
+  min-height: 70px;
+  padding: 8px 10px;
+  border: 1px solid var(--sgc-borde);
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  resize: vertical;
+}
+.sgc-textarea:focus { outline: 2px solid rgba(242, 101, 34, 0.35); border-color: var(--sgc-naranja); }
+.sgc-desc { margin: 0; font-size: 0.82rem; line-height: 1.45; color: var(--sgc-texto); overflow-wrap: anywhere; }
+
+.sgc-girar { animation: sgc-girar 0.9s linear infinite; }
+@keyframes sgc-girar { to { transform: rotate(360deg); } }
+
+/* Descuento dentro del modal del cotizador */
+.ajc-sum-line.sgc-descuento { align-items: center; gap: 12px; }
+.ajc-sum-line.sgc-descuento label { display: flex; flex-direction: column; gap: 2px; font-weight: 700; }
+.ajc-sum-line.sgc-descuento small { color: #64748b; font-weight: 600; }
+.ajc-sum-line.sgc-descuento input { max-width: 140px; }
+
+@media (max-width: 560px) {
+  .sgc-etapas { grid-template-columns: 1fr; }
+  .sgc-totales { grid-template-columns: 1fr; }
+}
