@@ -3350,18 +3350,18 @@ const MercadoTrabajos = () => {
                       </button>
                     )}
 
-                    {/* Segunda cotización antes de comenzar: abre el reporte solo con el ajuste.
-                        También con un ajuste sin resolver, para retirarlo o decidir tras el rechazo. */}
+                    {/* Ajuste de cotización que quedó sin resolver (ya no se crean: los reemplazó la segunda
+                        cotización, que se envía tras confirmar el reporte). Abre el reporte para retirarlo o decidir. */}
                     {completedReportsCount === 0 && !isJobCompleted && !selectedBoardJob.es_cuadrilla
-                      && (selectedBoardJob.puede_ajustar || selectedBoardJob.ajuste_pendiente || selectedBoardJob.ajuste_por_decidir) && (
+                      && (selectedBoardJob.ajuste_pendiente || selectedBoardJob.ajuste_por_decidir) && (
                       <button
                         type="button"
                         className="mercado-board-flow-btn btn-continue"
                         onClick={() => handleOpenReportFlow('ajuste')}
-                        title="¿El problema es más grande? Propón un nuevo precio al cliente"
+                        title="Retira el ajuste o decide si continúas tras el rechazo"
                       >
                         <FilePenLine size={15} />
-                        {selectedBoardJob.ajuste_pendiente || selectedBoardJob.ajuste_por_decidir ? 'VER AJUSTE DE COTIZACIÓN' : 'AJUSTAR COTIZACIÓN'}
+                        VER AJUSTE DE COTIZACIÓN
                       </button>
                     )}
 

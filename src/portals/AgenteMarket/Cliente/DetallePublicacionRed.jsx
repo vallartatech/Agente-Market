@@ -743,7 +743,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
 
   const seccionAjuste = (
     <>
-      {/* El técnico propone un nuevo precio para la cotización aceptada */}
+      {/* Ajuste de precio que ya existía (ya no se crean): el cliente todavía lo puede responder */}
       {job.is_accepted && (
         <AjusteCotizacionCliente key={job.id} workOrderId={job.id} onCambio={refrescar} />
       )}

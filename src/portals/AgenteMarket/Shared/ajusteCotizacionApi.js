@@ -1,4 +1,5 @@
-// Red: ajuste de una cotización ya aceptada (el técnico propone un nuevo precio, el dueño responde)
+// Red: ajustes de cotización que ya existían. Desde 2026-12-02 no se crean (los reemplazó la segunda
+// cotización, ver segundaCotizacionApi.js); se siguen respondiendo, retirando y mostrando como historial.
 import axios from 'axios';
 
 const API = import.meta.env.VITE_API_BASE_URL;
@@ -11,18 +12,6 @@ const headers = () => {
 // { ajustes, precio_original, precio_vigente, ajuste_pendiente, ajuste_por_decidir, puede_ajustar, puede_responder }
 export const obtenerAjustes = async (workOrderId) =>
   (await axios.get(`${API}/mercado-trabajos/${workOrderId}/ajustes`, { headers: headers() })).data;
-
-// datos: { precio, motivo, desglose: {servicios, materiales} | null, fotos: File[], archivo: File | null, conIva }
-export const proponerAjuste = async (workOrderId, { precio, motivo, desglose, fotos, archivo, conIva }) => {
-  const form = new FormData();
-  form.append('precio', String(precio));
-  form.append('motivo', motivo);
-  if (desglose) form.append('desglose', JSON.stringify(desglose));
-  if (archivo) form.append('archivo', archivo);
-  form.append('con_iva', conIva ? '1' : '0');
-  (fotos || []).forEach((f) => form.append('fotos[]', f));
-  return (await axios.post(`${API}/mercado-trabajos/${workOrderId}/ajustes`, form, { headers: headers() })).data;
-};
 
 export const responderAjuste = async (ajusteId, accion) =>
   (await axios.post(`${API}/ajustes-cotizacion/${ajusteId}/responder`, { accion }, { headers: headers() })).data;

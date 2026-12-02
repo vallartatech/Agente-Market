@@ -1,13 +1,12 @@
-// Red: panel del tablero del técnico para ajustar la cotización ya aceptada
-// (proponer, ver si el cliente respondió, decidir tras un rechazo e historial).
+// Red: ajustes de cotización que ya existían (desde 2026-12-02 no se crean: los reemplazó la
+// segunda cotización). El técnico retira uno pendiente, decide tras un rechazo y ve el historial.
 import React, { useCallback, useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
-import { FilePenLine, Hourglass, XCircle, CheckCircle2, Undo2 } from 'lucide-react';
+import { Hourglass, XCircle, CheckCircle2, Undo2 } from 'lucide-react';
 import {
   obtenerAjustes, retirarAjuste, decidirTrasRechazo, errorDeAjuste, dinero,
 } from '../Shared/ajusteCotizacionApi';
 import HistorialAjustes from '../Shared/HistorialAjustes';
-import ModalAjusteCotizacion from './ModalAjusteCotizacion';
 import '../../../styles/AgenteMarket/Shared/AjusteCotizacion.css';
 
 const confirmar = async (titulo, texto, boton) => (await Swal.fire({
@@ -25,9 +24,8 @@ const confirmar = async (titulo, texto, boton) => (await Swal.fire({
  * onCambio(resumen): para que el tablero actualice el precio y sepa si hay un ajuste pendiente.
  * onCancelado(): el técnico canceló sin penalización tras el rechazo.
  */
-const AjusteCotizacionTecnico = ({ job, completado, iniciado, onCambio, onCancelado }) => {
+const AjusteCotizacionTecnico = ({ job, iniciado, onCambio, onCancelado }) => {
   const [datos, setDatos] = useState(null);
-  const [abrirModal, setAbrirModal] = useState(false);
   const [ocupado, setOcupado] = useState(false);
 
   const aplicar = useCallback((res) => {
@@ -49,7 +47,8 @@ const AjusteCotizacionTecnico = ({ job, completado, iniciado, onCambio, onCancel
     cargar();
   }, [cargar]);
 
-  if (!datos || datos.precio_vigente === null || datos.precio_vigente === undefined) return null;
+  // Sin ajustes viejos no hay nada que mostrar
+  if (!datos?.ajustes?.length) return null;
 
   const pendiente = datos.ajuste_pendiente;
   const porDecidir = datos.ajuste_por_decidir;
@@ -134,31 +133,7 @@ const AjusteCotizacionTecnico = ({ job, completado, iniciado, onCambio, onCancel
         </div>
       )}
 
-      {datos.puede_ajustar && !completado && (
-        <button type="button" className="aj-btn-ajustar" onClick={() => setAbrirModal(true)}>
-          <FilePenLine size={16} />
-          <span>
-            <strong>Ajustar cotización</strong>
-            <small>¿El problema es más grande? Propón un nuevo precio al cliente.</small>
-          </span>
-        </button>
-      )}
-
       <HistorialAjustes ajustes={datos.ajustes} precioOriginal={datos.precio_original} />
-
-      {abrirModal && (
-        <ModalAjusteCotizacion
-          workOrderId={job.id}
-          precioVigente={datos.precio_vigente}
-          version={Math.max(1, ...(datos.ajustes || []).map((a) => a.version)) + 1}
-          onClose={() => setAbrirModal(false)}
-          onEnviado={(res) => {
-            setAbrirModal(false);
-            aplicar(res);
-            Swal.fire({ icon: 'success', title: 'Ajuste enviado', text: res.message, confirmButtonColor: '#f26522' });
-          }}
-        />
-      )}
     </div>
   );
 };
