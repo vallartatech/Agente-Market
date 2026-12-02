@@ -381,7 +381,9 @@ const GaleriaReportes = () => {
   // administrador). Una vez entregado, nadie puede modificar las evidencias.
   const ordenCerrada = ['Listo', 'Finalizado', 'Por Aprobar', 'done', 'review', 'rejected', 'Rechazado', 'Cancelado'].includes(estadoOrden);
   const esOrdenDeTrabajo = !String(trabajoId || '').toLowerCase().includes('servicio');
-  const puedeEnviar = countRequiredDone === totalRequeridas && !cargandoElementos && !ordenCerrada && esOrdenDeTrabajo;
+  // El técnico de cuadrilla sube evidencias, pero el reporte lo envía su contratista
+  const esCuadrilla = Boolean(servicio?.es_cuadrilla);
+  const puedeEnviar = countRequiredDone === totalRequeridas && !cargandoElementos && !ordenCerrada && esOrdenDeTrabajo && !esCuadrilla;
   const soloLectura = esOrdenDeTrabajo && trabajoEnviadoOValidado(estadoOrden);
   // Entró desde "Ver ajuste de cotización" antes de comenzar: solo el ajuste; las evidencias se
   // suben después de "Comenzar trabajo" en el tablero (ahí se valida la llegada y el horario)
@@ -487,6 +489,9 @@ const GaleriaReportes = () => {
                   {subiendoTodo ? <Loader2 className="ge-girar" size={17} /> : <Upload size={17} />}
                   {subiendoTodo ? 'Subiendo...' : `Subir todo (${pendientesSubir})`}
                 </button>
+              )}
+              {esCuadrilla && !soloLectura && countRequiredDone === totalRequeridas && (
+                <span className="ge-aviso"><Lock size={16} /> Tu contratista envía el reporte al cliente: avísale que ya terminaste</span>
               )}
               {puedeEnviar && (
                 <button type="button" className="ge-btn ge-btn-exito" onClick={enviarAprobacion} disabled={enviandoAprobacion}>
