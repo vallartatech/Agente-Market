@@ -68,7 +68,10 @@ const ReporteDosLectura = ({ workOrderId, reportes, esTecnico, onVerFoto, onConf
       {!esTecnico && reporte?.confirmado_at && (
         <div className="sgc-aviso aceptado"><CheckCircle2 size={16} /><div><strong>Confirmaste el segundo reporte</strong></div></div>
       )}
-      {!esTecnico && !reporte?.confirmado_at && (
+      {!esTecnico && !reporte?.confirmado_at && !datos.puede_confirmar && (
+        <div className="sgc-aviso info"><Hourglass size={16} /><div><strong>Esperando que el dueño confirme el segundo reporte</strong></div></div>
+      )}
+      {!esTecnico && !reporte?.confirmado_at && datos.puede_confirmar && (
         <div className="sgc-aviso pendiente">
           <ShieldCheck size={16} />
           <div>

@@ -3369,11 +3369,14 @@ const MercadoTrabajos = () => {
                     <button
                       type="button"
                       className={`mercado-board-flow-btn btn-finish ${completedReportsCount === 0 && !isJobCompleted ? 'oculto-movil' : ''}`}
-                      disabled={completedReportsCount < 3 || selectedBoardJob.status === 'Finalizado' || selectedBoardJob.status === 'Listo'}
+                      disabled={completedReportsCount < 3 || selectedBoardJob.status === 'Finalizado' || selectedBoardJob.status === 'Listo' || selectedBoardJob.es_cuadrilla}
                       onClick={handleFinishBoardJob}
-                      title={completedReportsCount < 3 ? 'Requiere al menos 3 fotos de evidencia con descripción (Antes, Durante y Después)' : 'Finalizar servicio'}
+                      title={selectedBoardJob.es_cuadrilla ? 'Tu contratista envía el reporte al cliente' : completedReportsCount < 3 ? 'Requiere al menos 3 fotos de evidencia con descripción (Antes, Durante y Después)' : 'Finalizar servicio'}
                     >
-                      {completedReportsCount < 3
+                      {/* El técnico de cuadrilla sube las fotos; el reporte lo envía su contratista */}
+                      {selectedBoardJob.es_cuadrilla && completedReportsCount >= 3
+                        ? <><Lock size={14} /> LO ENVÍA TU CONTRATISTA</>
+                        : completedReportsCount < 3
                         ? <><Lock size={14} /> {completedReportsCount === 0 ? 'FINALIZAR (MÍN. 3 FOTOS)' : `FINALIZAR · FALTAN ${3 - completedReportsCount} ${3 - completedReportsCount === 1 ? 'FOTO' : 'FOTOS'}`}</>
                         : <><CheckCircle2 size={15} /> FINALIZAR TRABAJO</>}
                     </button>
