@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import Swal from 'sweetalert2';
 import { ClipboardList, CheckCircle2, ShieldCheck, Hourglass } from 'lucide-react';
-import { obtenerSegunda, confirmarReporteDos, errorDeSegunda } from './segundaCotizacionApi';
+import { obtenerSegunda, confirmarReporteDos, errorDeSegunda, conPunto } from './segundaCotizacionApi';
 import { TotalesSegunda } from './DetalleSegundaCotizacion';
 import { limpiarEtiqueta } from './etapasEvidencia';
 import { fechaConfirmacionAuto } from '../../../utils/confirmacionReporte';
@@ -73,7 +73,7 @@ const ReporteDosLectura = ({ workOrderId, reportes, esTecnico, onVerFoto, onConf
           <ShieldCheck size={16} />
           <div>
             <strong>Revisa el segundo reporte</strong>
-            <span>Si las fotos y el trabajo están correctos, confírmalo.{fechaSolo && ` Si no lo confirmas, se confirmará solo el ${fechaSolo}.`}</span>
+            <span>Si las fotos y el trabajo están correctos, confírmalo.{fechaSolo && ` ${conPunto(`Si no lo confirmas, se confirmará solo el ${fechaSolo}`)}`}</span>
             <div className="sgc-aviso-acciones">
               <button type="button" className="sgc-btn exito" onClick={confirmar} disabled={confirmando}>
                 <CheckCircle2 size={15} /> {confirmando ? 'Confirmando…' : 'Confirmar segundo reporte'}

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { Check, X, ClipboardList, Hourglass, CheckCircle2, XCircle, FileText } from 'lucide-react';
-import { obtenerSegunda, responderSegunda, errorDeSegunda, dinero } from '../Shared/segundaCotizacionApi';
+import { obtenerSegunda, responderSegunda, errorDeSegunda, dinero, conPunto } from '../Shared/segundaCotizacionApi';
 import DetalleSegundaCotizacion, { TotalesSegunda } from '../Shared/DetalleSegundaCotizacion';
 import { fechaConfirmacionAuto } from '../../../utils/confirmacionReporte';
 import '../../../styles/AgenteMarket/Shared/SegundaCotizacion.css';
@@ -128,7 +128,7 @@ const SegundaCotizacionCliente = ({ workOrderId, onCambio, onVerFoto }) => {
               <Hourglass size={16} />
               <div>
                 <strong>Te llegó el segundo reporte</strong>
-                <span>Revísalo y confírmalo.{fechaSolo && ` Si no lo confirmas, se confirmará solo el ${fechaSolo}.`}</span>
+                <span>Revísalo y confírmalo.{fechaSolo && ` ${conPunto(`Si no lo confirmas, se confirmará solo el ${fechaSolo}`)}`}</span>
                 <div className="sgc-aviso-acciones">
                   <button type="button" className="sgc-btn exito" onClick={() => navigate(`/reportes-globales?trabajo=${workOrderId}`)}>
                     <FileText size={15} /> Revisar el segundo reporte

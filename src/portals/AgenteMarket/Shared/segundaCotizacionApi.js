@@ -85,6 +85,9 @@ export const ESTADO_SEGUNDA = {
   retirado: { texto: 'Retirada', tono: 'retirado' },
 };
 
+// Cierra la frase con punto sin duplicarlo cuando la fecha ya termina en "a.m." / "p.m."
+export const conPunto = (texto) => (/[.!?]$/.test(String(texto)) ? String(texto) : `${texto}.`);
+
 export const fechaCorta = (iso) => {
   if (!iso) return '';
   const d = new Date(iso);

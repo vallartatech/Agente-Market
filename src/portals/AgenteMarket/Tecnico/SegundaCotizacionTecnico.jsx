@@ -9,7 +9,7 @@ import {
 } from 'lucide-react';
 import {
   obtenerSegunda, retirarSegunda, enviarReporteDos, guardarFotoReporteDos, borrarFotoReporteDos,
-  errorDeSegunda, fechaCorta,
+  errorDeSegunda, fechaCorta, conPunto,
 } from '../Shared/segundaCotizacionApi';
 import DetalleSegundaCotizacion, { TotalesSegunda } from '../Shared/DetalleSegundaCotizacion';
 import ModalSegundaCotizacion from './ModalSegundaCotizacion';
@@ -216,7 +216,7 @@ const SegundaCotizacionTecnico = ({ workOrderId, reportes, onRecargarReportes, o
             <Hourglass size={16} />
             <div>
               <strong>Esperando que el cliente la acepte</strong>
-              <span>Enviada {fechaCorta(pendiente.created_at)}.</span>
+              <span>{conPunto(`Enviada ${fechaCorta(pendiente.created_at)}`)}</span>
             </div>
             <button type="button" className="sgc-link" onClick={retirar} disabled={ocupado}><Undo2 size={14} /> Retirar</button>
           </div>
@@ -263,7 +263,7 @@ const SegundaCotizacionTecnico = ({ workOrderId, reportes, onRecargarReportes, o
               <Hourglass size={16} />
               <div>
                 <strong>Segundo reporte enviado al cliente</strong>
-                {fechaConfirmacionAuto(reporte?.confirma_solo_at) && <span>Si no lo confirma, se confirmará solo el {fechaConfirmacionAuto(reporte.confirma_solo_at)}.</span>}
+                {fechaConfirmacionAuto(reporte?.confirma_solo_at) && <span>{conPunto(`Si no lo confirma, se confirmará solo el ${fechaConfirmacionAuto(reporte.confirma_solo_at)}`)}</span>}
               </div>
             </div>
           )}
