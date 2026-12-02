@@ -248,17 +248,13 @@
   max-height: 380px;
   overflow-y: auto;
   padding-right: 2px;
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 #f8fafc;
+  /* Scroll sin barra visible, igual que los chats (en PC se sigue desplazando con rueda o touchpad) */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 
 .nb-list-container::-webkit-scrollbar {
-  width: 5px;
-}
-
-.nb-list-container::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+  display: none;
 }
 
 /* ── NOTIFICATION ITEM CARD ── */

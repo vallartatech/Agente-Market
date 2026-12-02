@@ -16,13 +16,14 @@ import {
 import { useAuth } from '../../../context/AuthContext';
 import { usaSelectorRed, cotizaEnRed } from '../../../utils/entorno';
 import useBotonArrastrable from '../../../components/Shared/useBotonArrastrable';
+import useScrollHorizontal from '../../../components/Shared/useScrollHorizontal';
 import EntradaMensaje from '../../../components/Shared/EntradaMensaje';
 import CampoFechaHora from '../../../components/Shared/CampoFechaHora';
 import { mostrarAviso, confirmarAccion } from '../../../utils/dialogos';
 import {
   cargarConversaciones, cargarChat, enviarMensaje, conChat, leerVistos, guardarVistos, tieneNuevos,
   lineaDeTiempo, pasoActual, PASOS, esMio, dinero, encabezados,
-  etapaConversacion, pasaFiltro, FILTROS, EVENTO_ABRIR_CHAT,
+  etapaConversacion, pasaFiltro, FILTROS, EVENTO_ABRIR_CHAT, EVENTO_TRABAJO_CHAT, leerTrabajoDelChat,
 } from './chatRedDatos';
 import { validarCotizacion, enviarCotizacionRed } from './cotizarRed';
 import { pideConfirmacion } from './redCancelacionApi';
@@ -111,6 +112,8 @@ const ChatRedFlotante = () => {
   const visible = Boolean(rol) && !RUTAS_SIN_CHAT.includes(location.pathname) && !location.pathname.startsWith('/t/');
 
   const arrastre = useBotonArrastrable('chat_red_boton_posicion');
+  // Los filtros se mueven de lado en PC con la rueda o arrastrando (en celular, con el dedo)
+  const filtrosRef = useScrollHorizontal();
   const [abierto, setAbierto] = useState(false);
   const [convs, setConvs] = useState([]);
   const [cargado, setCargado] = useState(false);
@@ -121,11 +124,26 @@ const ChatRedFlotante = () => {
   const [enviando, setEnviando] = useState(false);
   const [cotizando, setCotizando] = useState(false);
   const [filtro, setFiltro] = useState('todos');
+  // Trabajo que se está viendo (detalle de la publicación): el chat se limita a ese trabajo
+  const [trabajoCtx, setTrabajoCtx] = useState(leerTrabajoDelChat);
   const finRef = useRef(null);
   // Conversación que pidió abrir otra pantalla ({ quoteId, jobId }); se abre en cuanto aparezca
   const destinoRef = useRef(null);
 
   useEffect(() => { setVistos(leerVistos(user)); }, [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    const alCambiar = (ev) => {
+      setTrabajoCtx(ev.detail ?? null);
+      // Al entrar o salir de un trabajo, el panel abierto ya no corresponde
+      setAbierto(false);
+      setCotizando(false);
+    };
+    window.addEventListener(EVENTO_TRABAJO_CHAT, alCambiar);
+    return () => window.removeEventListener(EVENTO_TRABAJO_CHAT, alCambiar);
+  }, []);
+  const enTrabajo = trabajoCtx != null;
+  const mismoTrabajo = useCallback((c) => String(c.jobId) === String(trabajoCtx), [trabajoCtx]);
 
   // ── Carga de conversaciones ──
   const refrescar = useCallback(async () => {
@@ -192,7 +210,8 @@ const ChatRedFlotante = () => {
 
   // ── Agrupaciones ──
   const nuevosDe = useCallback((lista) => lista.filter((c) => tieneNuevos(c, user, rol, vistos)).length, [user, rol, vistos]);
-  const totalNuevos = useMemo(() => nuevosDe(convs), [convs, nuevosDe]);
+  // Dentro de un trabajo, el contador del botón es solo de ese trabajo
+  const totalNuevos = useMemo(() => nuevosDe(enTrabajo ? convs.filter(mismoTrabajo) : convs), [convs, nuevosDe, enTrabajo, mismoTrabajo]);
 
   const propiedades = useMemo(() => {
     const m = new Map();
@@ -247,14 +266,31 @@ const ChatRedFlotante = () => {
     return { vista: 'trabajos', propiedadId: rol === 'cliente' ? convsVista[0]?.propiedadId : undefined };
   }, [rol, numPropiedades, convsVista]);
 
+  // Dentro de un trabajo: su única conversación, o la lista de técnicos que le escribieron
+  const inicioTrabajo = useCallback(() => {
+    const delTrabajo = convsVista.filter(mismoTrabajo);
+    if (delTrabajo.length === 1) {
+      const c = delTrabajo[0];
+      return { vista: 'chat', convId: c.id, jobId: c.jobId, propiedadId: c.propiedadId };
+    }
+    return { vista: 'tecnicos', jobId: delTrabajo[0]?.jobId ?? trabajoCtx, propiedadId: delTrabajo[0]?.propiedadId };
+  }, [convsVista, mismoTrabajo, trabajoCtx]);
+
   const abrir = () => {
-    setNivel(inicio());
+    setFiltro('todos');
+    setTexto('');
+    setNivel(enTrabajo ? inicioTrabajo() : inicio());
     setCotizando(false);
     setAbierto(true);
   };
   // Si al abrir todavía no cargaban las propiedades, se acomoda al primer resultado
   useEffect(() => {
-    if (abierto && cargado && !destinoRef.current && rol === 'cliente' && nivel.vista === 'trabajos' && !nivel.propiedadId && numPropiedades) {
+    if (!abierto || !cargado || destinoRef.current) return;
+    if (enTrabajo) {
+      if (nivel.vista === 'tecnicos') setNivel(inicioTrabajo());
+      return;
+    }
+    if (rol === 'cliente' && nivel.vista === 'trabajos' && !nivel.propiedadId && numPropiedades) {
       setNivel(inicio());
     }
   }, [abierto, cargado]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -293,9 +329,12 @@ const ChatRedFlotante = () => {
     if (t.convs.length === 1) abrirChat(t.convs[0]);
     else setNivel((n) => ({ ...n, vista: 'tecnicos', jobId: t.jobId }));
   };
+  const tecnicosDelTrabajo = convsFiltradas.filter((c) => String(c.jobId) === String(nivel.jobId)).length;
   const regresar = () => {
     setCotizando(false);
     setNivel((n) => {
+      // Dentro de un trabajo no se sale de él: solo de la conversación a sus técnicos
+      if (enTrabajo) return n.vista === 'chat' && tecnicosDelTrabajo > 1 ? { ...n, vista: 'tecnicos' } : n;
       if (n.vista === 'chat') {
         if (rol === 'cliente' && convsFiltradas.filter((c) => c.jobId === n.jobId).length > 1) return { ...n, vista: 'tecnicos' };
         if (rol === 'cliente' && !n.propiedadId && numPropiedades > 1) return { vista: 'propiedades' };
@@ -306,7 +345,7 @@ const ChatRedFlotante = () => {
       return n;
     });
   };
-  const puedeRegresar = nivel.vista === 'chat' || nivel.vista === 'tecnicos' || (nivel.vista === 'trabajos' && rol === 'cliente' && numPropiedades > 1);
+  const puedeRegresar = enTrabajo ? (nivel.vista === 'chat' && tecnicosDelTrabajo > 1) : nivel.vista === 'chat' || nivel.vista === 'tecnicos' || (nivel.vista === 'trabajos' && rol === 'cliente' && numPropiedades > 1);
 
   const irA = (ruta, state) => {
     setAbierto(false);
@@ -484,15 +523,17 @@ const ChatRedFlotante = () => {
 
   const renderTecnicos = () => (
     <Secciones
-      items={convsFiltradas.filter((c) => c.jobId === nivel.jobId)}
-      vacio={vacioCon('Sin técnicos en este trabajo.')}
+      items={convsFiltradas.filter((c) => String(c.jobId) === String(nivel.jobId))}
+      vacio={vacioCon(enTrabajo
+        ? 'Aún no hay técnicos conversando en este trabajo. Cuando un técnico cotice o te escriba, aparecerá aquí.'
+        : 'Sin técnicos en este trabajo.')}
       render={(c) => renderConvItem(c, false)}
     />
   );
 
   // Chips de filtro (en las listas): cuántos trabajos hay en cada uno
   const renderFiltros = () => (
-    <div className="chr-filtros" role="tablist" aria-label="Filtrar conversaciones">
+    <div className="chr-filtros" ref={filtrosRef} role="tablist" aria-label="Filtrar conversaciones">
       {FILTROS.map((f) => (
         <button
           key={f.id}
@@ -515,7 +556,7 @@ const ChatRedFlotante = () => {
       if (rol === 'cliente') return [convsVista.find((c) => c.propiedadId === nivel.propiedadId)?.propiedadNombre || 'Chats de la Red', 'Tus trabajos'];
       return ['Chats de la Red', 'Tus trabajos'];
     }
-    if (nivel.vista === 'tecnicos') return [convsVista.find((c) => c.jobId === nivel.jobId)?.titulo || 'Trabajo', 'Técnicos que cotizaron'];
+    if (nivel.vista === 'tecnicos') return [convsVista.find((c) => String(c.jobId) === String(nivel.jobId))?.titulo || 'Chats del trabajo', 'Técnicos que cotizaron'];
     if (convAbierta) return [convAbierta.contraparte, convAbierta.titulo];
     return ['Chats de la Red', ''];
   };
@@ -527,13 +568,13 @@ const ChatRedFlotante = () => {
         <button
           type="button"
           ref={arrastre.ref}
-          className={`chr-boton ${arrastre.moviendo ? 'is-moviendo' : ''}`}
+          className={`chr-boton ${arrastre.moviendo ? 'is-moviendo' : ''} ${enTrabajo ? 'en-trabajo' : ''}`}
           style={arrastre.style}
           onPointerDown={arrastre.onPointerDown}
           onClickCapture={arrastre.onClickCapture}
           onClick={abrir}
           aria-label={totalNuevos ? `Chats: ${totalNuevos} con mensajes nuevos` : 'Chats de la Red'}
-          title="Chats de la Red"
+          title={enTrabajo ? 'Chats de este trabajo' : 'Chats de la Red'}
         >
           <MessageCircle size={22} strokeWidth={2.3} />
           {totalNuevos > 0 && <span className="chr-boton-badge">{totalNuevos > 9 ? '9+' : totalNuevos}</span>}
@@ -541,7 +582,7 @@ const ChatRedFlotante = () => {
       )}
 
       {abierto && (
-        <div className="chr-panel" role="dialog" aria-label="Chats de la Red">
+        <div className={`chr-panel ${enTrabajo ? 'en-trabajo' : ''}`} role="dialog" aria-label={enTrabajo ? 'Chats de este trabajo' : 'Chats de la Red'}>
           <div className="chr-encabezado">
             {puedeRegresar ? (
               <button type="button" className="chr-icono-btn" onClick={regresar} aria-label="Regresar" title="Regresar"><ChevronLeft size={19} /></button>
@@ -574,7 +615,7 @@ const ChatRedFlotante = () => {
             />
           ) : (
             <>
-            {cargado && convsVista.length > 0 && renderFiltros()}
+            {cargado && convsVista.length > 0 && !enTrabajo && renderFiltros()}
             <div className="chr-lista">
               {!cargado ? <p className="chr-vacio">Cargando conversaciones…</p> : (
                 nivel.vista === 'propiedades' ? renderPropiedades()
@@ -595,6 +636,7 @@ const Conversacion = ({ conv, user, rol, finRef, texto, setTexto, enviando, onEn
   const items = useMemo(() => lineaDeTiempo(conv, user, rol), [conv, user, rol]);
   const paso = pasoActual(conv);
   const cancelada = conv.estado === 'cancelada';
+  const accionesRef = useScrollHorizontal();
 
   const acciones = [];
   if (rol === 'tecnico') {
@@ -634,7 +676,7 @@ const Conversacion = ({ conv, user, rol, finRef, texto, setTexto, enviando, onEn
         <div className="chr-aviso">{rol === 'cliente' ? 'Este trabajo se asignó a otro técnico.' : 'El cliente eligió otra cotización.'}</div>
       ) : conv.etapa && ['accion', 'espera', 'alerta'].includes(conv.etapa.tono) && (
         <div className={`chr-etapa-aviso t-${conv.etapa.tono}`}>
-          <strong>{conv.etapa.tono === 'espera' ? 'En espera' : 'Te toca'}</strong> {conv.etapa.texto}
+          <strong>{conv.etapa.tono === 'espera' ? 'En espera' : 'Pendiente'}</strong> {conv.etapa.texto}
         </div>
       )}
 
@@ -671,7 +713,7 @@ const Conversacion = ({ conv, user, rol, finRef, texto, setTexto, enviando, onEn
       </div>
 
       {acciones.length > 0 && !cotizando && (
-        <div className="chr-acciones">
+        <div className="chr-acciones" ref={accionesRef}>
           {acciones.map(({ id, Icono, texto: t, fn, principal, peligro }) => (
             <button key={id} type="button" className={`chr-accion ${principal ? 'principal' : ''} ${peligro ? 'peligro' : ''}`} onClick={fn}>
               <Icono size={14} strokeWidth={2.4} /> {t}

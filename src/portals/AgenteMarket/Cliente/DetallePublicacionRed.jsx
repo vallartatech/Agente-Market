@@ -18,6 +18,8 @@ import EstadoCotizacionRed, { cotizacionAceptable } from './EstadoCotizacionRed'
 import { pideConfirmacion } from '../Shared/redCancelacionApi';
 import { mostrarAviso, confirmarAccion, pedirTexto } from '../../../utils/dialogos';
 import { useNavigate } from 'react-router-dom';
+import { usaSelectorRed } from '../../../utils/entorno';
+import { abrirChatDeLaRed, fijarTrabajoDelChat } from '../Shared/chatRedDatos';
 import '../../../styles/AgenteMarket/Admin/VistaRedAutonomo.css';
 import '../../../styles/AgenteMarket/Tecnico/MercadoTrabajos.css';
 
@@ -137,6 +139,20 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
   const alternarPerfil = (id) => setPerfilesAbiertos(prev => ({ ...prev, [id]: !prev[id] }));
   const chatEndRef = useRef(null);
   const navigate = useNavigate();
+
+  // Cliente de la Red: el chat es el botón flotante, limitado a este trabajo mientras se ve el detalle
+  // (sin la pestaña lateral). Otros roles conservan el panel lateral de siempre.
+  const chatFlotante = usaSelectorRed(user);
+  const jobId = job?.id;
+  useEffect(() => {
+    if (!chatFlotante || !jobId || showTechModal || isPhotoZoomed) return undefined;
+    fijarTrabajoDelChat(jobId);
+    return () => fijarTrabajoDelChat(null);
+  }, [chatFlotante, jobId, showTechModal, isPhotoZoomed]);
+  const abrirChat = (quote) => {
+    if (chatFlotante) abrirChatDeLaRed({ quoteId: quote.id, jobId: job.id });
+    else { setActiveChatQuote(quote); setChatAbierto(true); }
+  };
   // Reloj para los avisos que dependen de la hora (técnico 15 min tarde)
   const [ahora, setAhora] = useState(() => Date.now());
   useEffect(() => {
@@ -934,7 +950,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
                 <Check size={15} /> Aceptar oferta
               </button>
             )}
-            <button type="button" className="red-btn-contact" onClick={() => { setActiveChatQuote(quote); setChatAbierto(true); }}>
+            <button type="button" className="red-btn-contact" onClick={() => abrirChat(quote)}>
               <MessageCircle size={15} /> Chat ({quote.chat_history?.length || 0})
             </button>
             {!isAcceptedQuote && quote.status !== 'rejected' && !job.is_accepted && (
@@ -998,7 +1014,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
   const seccionChat = (
     <>
       {/* Conversaciones: panel lateral izquierdo que se muestra y oculta con su pestaña */}
-      {!showTechModal && !isPhotoZoomed && (
+      {!chatFlotante && !showTechModal && !isPhotoZoomed && (
         <PanelChatLateral
           abierto={chatAbierto}
           onToggle={() => setChatAbierto(v => !v)}
@@ -1210,7 +1226,6 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
   // "[URGENCIA]: Atención urgente" → "Urgencia: Atención urgente"
   const problema = String(job.descripcion || 'Sin descripción adicional')
     .replace(/\[([^\]]+)\]:\s*/g, (_, t) => `${t.charAt(0)}${t.slice(1).toLowerCase()}: `);
-  const abrirChat = (quote) => { setActiveChatQuote(quote); setChatAbierto(true); };
 
   const paso = (hecho, titulo, detalle, extra = null) => (
     <li className={`dtm-paso ${hecho ? 'hecho' : ''}`}>

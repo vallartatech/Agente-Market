@@ -73,12 +73,14 @@
   max-width: calc(100vw - 32px);
   height: min(640px, calc(100vh - 110px));
   color: var(--chr-texto);
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.9) 100%);
+  /* Fondo azul grisáceo claro, de la misma familia que el azul marino de la app */
+  background: linear-gradient(180deg, #eef2f8 0%, #e3e9f3 100%);
   backdrop-filter: blur(28px) saturate(180%);
   -webkit-backdrop-filter: blur(28px) saturate(180%);
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  /* Sin borde: el claro del fondo se veía como un marco blanco */
+  border: none;
   border-radius: 26px;
-  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.28), 0 4px 14px rgba(15, 23, 42, 0.08), inset 0 1px 1px #fff;
+  box-shadow: 0 28px 70px rgba(15, 23, 42, 0.28), 0 4px 14px rgba(15, 23, 42, 0.08);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -86,6 +88,10 @@
   animation: chr-entra 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   transform-origin: bottom right;
 }
+/* Dentro del detalle de un trabajo (ventana con velo en 1000005): el chat queda encima */
+.chr-boton.en-trabajo { z-index: 1000007; }
+.chr-panel.en-trabajo { z-index: 1000008; }
+
 @keyframes chr-entra {
   from { opacity: 0; transform: translateY(12px) scale(0.97); }
   to { opacity: 1; transform: none; }
@@ -96,9 +102,19 @@
   align-items: center;
   gap: 10px;
   padding: 12px 12px 11px 12px;
-  border-bottom: 1px solid var(--chr-linea);
-  background: rgba(255, 255, 255, 0.65);
+  /* Encabezado en el azul marino de la app */
+  background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+  color: #fff;
+  border-bottom: none;
+  flex-shrink: 0;
 }
+.chr-encabezado .chr-subtitulo { color: #cbd5e1; }
+.chr-encabezado .chr-icono-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+.chr-encabezado .chr-icono-btn:hover { background: rgba(255, 255, 255, 0.2); color: #fff; }
 .chr-titulos { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .chr-titulo {
   font-family: 'Outfit', sans-serif;
@@ -152,6 +168,16 @@
   padding: 8px 10px 14px;
   overscroll-behavior: contain;
 }
+/* Scroll sin barra visible (en PC se sigue desplazando con rueda o touchpad) */
+.chr-lista,
+.chr-mensajes,
+.chr-cotizar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.chr-lista::-webkit-scrollbar,
+.chr-mensajes::-webkit-scrollbar,
+.chr-cotizar::-webkit-scrollbar { display: none; }
 .chr-seccion {
   font-size: 0.7rem;
   font-weight: 800;
@@ -169,14 +195,14 @@
   margin-bottom: 6px;
   border: 1px solid var(--chr-linea);
   border-radius: 16px;
-  background: rgba(255, 255, 255, 0.8);
+  background: #fff;
   text-align: left;
   cursor: pointer;
   color: inherit;
   font: inherit;
   transition: background 0.15s ease, transform 0.15s ease;
 }
-.chr-item:hover { background: #fff; transform: translateY(-1px); }
+.chr-item:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08); }
 .chr-item-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .chr-item-texto strong {
   font-size: 0.9rem;
@@ -490,9 +516,10 @@
     height: 100dvh;
     border-radius: 0;
     border: none;
-    padding-top: env(safe-area-inset-top, 0px);
     transform-origin: bottom center;
   }
+  /* En celular el azul llega hasta arriba, detrás de la hora y la batería */
+  .chr-encabezado { padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {

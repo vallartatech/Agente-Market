@@ -196,12 +196,25 @@ export const EVENTO_ABRIR_CHAT = 'abrir-chat-red';
 /** { quoteId?, jobId? }: abre el chat flotante en esa conversación. */
 export const abrirChatDeLaRed = (destino = {}) => window.dispatchEvent(new CustomEvent(EVENTO_ABRIR_CHAT, { detail: destino }));
 
+// ── Trabajo que se está viendo (p. ej. el detalle de la publicación del cliente) ──
+// Mientras haya uno, el botón flotante abre solo los chats de ese trabajo; fuera, el chat "global".
+export const EVENTO_TRABAJO_CHAT = 'trabajo-chat-red';
+let trabajoDelChat = null;
+export const leerTrabajoDelChat = () => trabajoDelChat;
+/** jobId del trabajo en pantalla, o null al salir de él. */
+export const fijarTrabajoDelChat = (jobId) => {
+  const nuevo = jobId ?? null;
+  if (nuevo === trabajoDelChat) return;
+  trabajoDelChat = nuevo;
+  window.dispatchEvent(new CustomEvent(EVENTO_TRABAJO_CHAT, { detail: nuevo }));
+};
+
 // ── En qué paso se quedó cada conversación (etiqueta de la lista y filtros) ──
 // tono: accion (te toca: naranja) · espera (esperas a la otra persona: azul) · trabajo · ok · alerta · neutro
 // grupo (filtro): tetoca · esperando · trabajo · terminados
 export const FILTROS = [
   { id: 'todos', texto: 'Todos' },
-  { id: 'tetoca', texto: 'Te toca' },
+  { id: 'tetoca', texto: 'Pendientes' },
   { id: 'esperando', texto: 'Esperando' },
   { id: 'trabajo', texto: 'En trabajo' },
   { id: 'terminados', texto: 'Terminados' },

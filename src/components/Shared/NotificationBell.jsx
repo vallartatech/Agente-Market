@@ -20,6 +20,7 @@ import { ROLES_TECNICO, ROLES_CLIENTE_RED } from "../../utils/entorno";
 import Swal from 'sweetalert2';
 import { suscribirPushOneSignal, estaSuscritoOneSignal } from './oneSignalPush';
 import { esNativo } from '../../plataforma';
+import useScrollHorizontal from './useScrollHorizontal';
 import "../../styles/Shared/NotificationBell.css";
 
 // Agente Market, horario en la cotización: estos avisos ya traen su enlace
@@ -128,6 +129,8 @@ const NotificationBell = ({ triggerClassName = '' }) => {
   const [notifications, setNotifications] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('all');
+  // Los filtros se mueven de lado en PC con la rueda o arrastrando (en celular, con el dedo)
+  const tabsRef = useScrollHorizontal();
   const [popoverStyle, setPopoverStyle] = useState({});
   const navigate = useNavigate();
   const triggerBtnRef = useRef(null);
@@ -602,7 +605,7 @@ const NotificationBell = ({ triggerClassName = '' }) => {
             )}
 
             {/* Filter Tabs Row */}
-            <div className="nb-tabs-row">
+            <div className="nb-tabs-row" ref={tabsRef}>
               <button
                 type="button"
                 className={`nb-tab-pill ${activeTab === 'all' ? 'active' : ''}`}
