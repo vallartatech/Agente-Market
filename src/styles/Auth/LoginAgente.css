@@ -2684,6 +2684,7 @@
   display: flex;
   justify-content: center;
   width: 100%;
+  container-type: inline-size;
 }
 
 .aiw-captcha-marco {
@@ -2695,13 +2696,20 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
   background: #222;
   transform-origin: center top;
+  flex-shrink: 0;
 }
 
-/* En pantallas angostas el widget no cabe a 302px: se escala para no desbordar */
-@media (max-width: 380px) {
+/* El widget de Google mide 302px fijos: si el formulario es más angosto, se escala en vez de recortarse */
+@container (max-width: 301px) {
   .aiw-captcha-marco {
-    transform: scale(0.88);
-    margin-bottom: -9px;
+    transform: scale(0.86);
+    margin-bottom: -11px;
+  }
+}
+@container (max-width: 262px) {
+  .aiw-captcha-marco {
+    transform: scale(0.78);
+    margin-bottom: -17px;
   }
 }
 
