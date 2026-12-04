@@ -1,5 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useRef } from 'react';
-import { createPortal } from 'react-dom';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { usaSelectorRed, esTecnicoRed, esContratista, cotizaEnRed } from '../../utils/entorno';
 import { useAuth } from '../../context/AuthContext';
@@ -9,17 +8,11 @@ import {
   HardHat,
   Briefcase,
   Building2,
-  ClipboardList,
   FileText,
   Receipt,
   Wrench,
   Globe,
-  Navigation,
-  ReceiptText,
-  CalendarClock,
-  LayoutGrid,
   Layers,
-  X
 } from 'lucide-react';
 import '../../styles/Shared/MobileBottomNav.css';
 import '../../styles/Shared/EncabezadoMovil.css';
@@ -102,22 +95,13 @@ const MobileBottomNav = ({ activeModule, onTabChange }) => {
 
   const currentPath = (location.pathname || '').toLowerCase();
   const currentView = location.state?.view;
-  const role = Number(user?.role_id ?? 1);
-  const userId = Number(user?.id ?? 0);
+  const role = Number(user?.role_id);
   const isRoot = role === 0;
-  const isAdminRole1 = role === 1;
-
-  const isMapaActive = activeModule === 'mapa' || currentPath.includes('/mapa-equipo');
-
-  // Panel "Más" de la barra del admin (Comprobantes, mapas, Mercado...): se cierra al navegar
-  const [masAbierto, setMasAbierto] = useState(false);
-  useEffect(() => { setMasAbierto(false); }, [location.pathname]);
 
   const irAlInicio = () => {
     if (!user) return navigate('/');
-    if (role === 0 || role === 1) navigate('/VistaRoot');
-    else if (role === 4 || role === 5 || role === 3) navigate('/VistaMarket');
-    else if (role === 2) navigate('/VistaTecnico');
+    // En Agente Market el inicio de Root es el Mercado
+    if (isRoot) navigate('/red-autonomos');
     else if (esTecnicoRed(user)) {
       // El técnico de cuadrilla (8) no ve la red: su inicio es el tablero
       const vista = cotizaEnRed(user) ? 'mercado' : 'tablero';
@@ -141,11 +125,8 @@ const MobileBottomNav = ({ activeModule, onTabChange }) => {
   const isInicioActive = !isPerfilActive && (
     activeModule === 'inicio' || 
     currentPath === '/' || 
-    currentPath === '/vistaroot' || 
-    currentPath === '/vistaadmin' ||
     currentPath === '/vistamarket' ||
-    currentPath === '/vistaclienteparticular' || 
-    currentPath === '/vistatecnico'
+    currentPath === '/vistaclienteparticular'
   );
 
   // En /mercado-trabajos la pestaña la decide una sola fuente: la que manda la pantalla (cambia al tocar
@@ -217,93 +198,17 @@ const MobileBottomNav = ({ activeModule, onTabChange }) => {
     currentPath.includes('/trabajos-tecnico')
   );
 
-  // Determinar si es técnico (Rol 2 Oficial, técnicos de la red 6, 7 y 8, o pantallas de técnico)
+  // Técnicos del Mercado (6-9) o pantallas de técnico
   const isTechnician = Boolean(
-    role === 2 || 
     esTecnicoRed(user) ||
     currentPath.includes('/mercado-trabajos') ||
-    currentPath.includes('/trabajos-tecnico') ||
-    currentPath === '/vistatecnico'
+    currentPath.includes('/trabajos-tecnico')
   );
 
-  // Ocultar casita para los técnicos de la red, que no tienen portal de inicio propio (ID 5 / Roles 6, 7 y 8)
+  // Los técnicos del Mercado no tienen pantalla de inicio propia
   const ocultarInicioCasita = Boolean(
-    userId === 5 || 
     esTecnicoRed(user)
   );
-
-  // 1. CASO TÉCNICO OFICIAL AGENTE (ROL 2):
-  // Opciones sincronizadas con las 3 tarjetas de su portal (Trabajos, Levantamientos, Cotizaciones)
-  if (role === 2) {
-    const isTrabajosActive = !isPerfilActive && !isInicioActive && (activeModule === 'trabajos' || currentPath.includes('/trabajos-tecnico'));
-    const isLevantamientosActive = !isPerfilActive && !isInicioActive && (activeModule === 'levantamientos' || currentPath.includes('/trabajos-asignados') || currentPath.includes('/registrozonas') || currentPath.includes('/detallehabitacion'));
-    const isCotizacionesActive = !isPerfilActive && !isInicioActive && (activeModule === 'cotizaciones' || currentPath.includes('/vista-cotizaciones') || currentPath.includes('/cotizacion'));
-
-    return (
-      <nav ref={navRef} className="vcp-mobile-bottom-nav" aria-label="Navegación Móvil Técnico Oficial">
-        <span className="vcp-nav-pill" aria-hidden="true" />
-        {/* 1. INICIO */}
-        <button 
-          type="button" 
-          className={`vcp-mobile-nav-item ${isInicioActive ? 'active' : ''}`} 
-          onClick={irAlInicio} 
-          title="Inicio"
-          aria-label="Inicio"
-        >
-          <Home size={22} className="vcp-mobile-nav-icon" />
-          <span className="vcp-mobile-nav-text">Inicio</span>
-        </button>
-
-        {/* 2. TRABAJOS */}
-        <button 
-          type="button" 
-          className={`vcp-mobile-nav-item ${isTrabajosActive ? 'active' : ''}`} 
-          onClick={() => navigate('/trabajos-tecnico')} 
-          title="Trabajos"
-          aria-label="Trabajos"
-        >
-          <Wrench size={22} className="vcp-mobile-nav-icon" />
-          <span className="vcp-mobile-nav-text">Trabajos</span>
-        </button>
-
-        {/* 3. LEVANTAMIENTOS */}
-        <button 
-          type="button" 
-          className={`vcp-mobile-nav-item ${isLevantamientosActive ? 'active' : ''}`} 
-          onClick={() => navigate('/trabajos-asignados')} 
-          title="Levantamientos"
-          aria-label="Levantamientos"
-        >
-          <ClipboardList size={22} className="vcp-mobile-nav-icon" />
-          <span className="vcp-mobile-nav-text">Levantamientos</span>
-        </button>
-
-        {/* 4. COTIZACIONES */}
-        <button 
-          type="button" 
-          className={`vcp-mobile-nav-item ${isCotizacionesActive ? 'active' : ''}`} 
-          onClick={() => navigate('/vista-cotizaciones')} 
-          title="Cotizaciones"
-          aria-label="Cotizaciones"
-        >
-          <Receipt size={22} className="vcp-mobile-nav-icon" />
-          <span className="vcp-mobile-nav-text">Cotizaciones</span>
-        </button>
-
-        {/* 5. COMPROBANTES */}
-        <button
-          type="button"
-          className={`vcp-mobile-nav-item ${currentPath.includes('/comprobantes') ? 'active' : ''}`}
-          onClick={() => navigate('/comprobantes')}
-          title="Comprobantes"
-          aria-label="Comprobantes"
-        >
-          <ReceiptText size={22} className="vcp-mobile-nav-icon" />
-          <span className="vcp-mobile-nav-text">Comprobantes</span>
-        </button>
-      </nav>
-    );
-  }
 
   // CASO TÉCNICOS DE LA RED (ROLES 6, 7 Y 8); el contratista (7) además ve su cuadrilla:
   if (isTechnician) {
@@ -365,27 +270,20 @@ const MobileBottomNav = ({ activeModule, onTabChange }) => {
     );
   }
 
-  // 2. CASO ADMINISTRADOR (ROL 1) O ROOT (ROL 0):
-  // Módulos del header superior de administrador
-  if (isAdminRole1 || isRoot) {
-    // Mismas opciones que "MÁS ▾" del encabezado en computadora
-    // (en celular "Usuarios" también vive aquí para que la barra respire)
-    const masItemsAdmin = [
-      { key: 'usuarios', label: 'Usuarios', Icon: Users, path: '/usuarios', active: isUsuariosActive },
-      { key: 'mantenimiento', label: 'Mantenimiento', Icon: CalendarClock, path: '/mantenimiento', active: currentPath.includes('/mantenimiento') },
-      { key: 'mapa', label: 'Mapa en vivo', Icon: Navigation, path: '/mapa-equipo', active: isMapaActive },
-      { key: 'comprobantes', label: 'Comprobantes', Icon: ReceiptText, path: '/comprobantes', active: currentPath.includes('/comprobantes') },
-      ...(isRoot ? [{ key: 'mercado', label: 'Mercado', Icon: Globe, path: '/red-autonomos', active: isMercadoActive }] : []),
-    ];
+  // CASO ROOT: administra el Mercado (mismas opciones que su encabezado en computadora)
+  if (isRoot) {
+    const isMercadoRootActive = currentPath.includes('/red-autonomos');
+    const isUsuariosRootActive = currentPath.includes('/usuarios') || currentPath.includes('/sala-espera-tecnicos');
+    const isAutonomosActive = currentPath.includes('/gestion-autonomos');
+    const isPropiedadesRootActive = !isMercadoRootActive && (isPropiedadesActive || isLevantamientosActive || isCotizacionesActive || isReportesActive);
 
     return (
-      <>
-      <nav ref={navRef} className="vcp-mobile-bottom-nav" aria-label="Navegación Móvil Administrador">
+      <nav ref={navRef} className="vcp-mobile-bottom-nav" aria-label="Navegación Móvil Root">
         <span className="vcp-nav-pill" aria-hidden="true" />
-        <button 
-          type="button" 
-          className={`vcp-mobile-nav-item ${isInicioActive ? 'active' : ''}`} 
-          onClick={irAlInicio} 
+        <button
+          type="button"
+          className={`vcp-mobile-nav-item ${isMercadoRootActive ? 'active' : ''}`}
+          onClick={irAlInicio}
           title="Inicio"
           aria-label="Inicio"
         >
@@ -393,12 +291,23 @@ const MobileBottomNav = ({ activeModule, onTabChange }) => {
           <span className="vcp-mobile-nav-text">Inicio</span>
         </button>
 
+        <button
+          type="button"
+          className={`vcp-mobile-nav-item ${isUsuariosRootActive ? 'active' : ''}`}
+          onClick={() => navigate('/usuarios')}
+          title="Usuarios"
+          aria-label="Usuarios"
+        >
+          <Users size={22} className="vcp-mobile-nav-icon" />
+          <span className="vcp-mobile-nav-text">Usuarios</span>
+        </button>
+
         {/* Detalles de propiedades: Propiedades, Levantamientos, Cotizaciones y Reportes
             en un solo botón (dentro se cambia con el selector) */}
-        <button 
-          type="button" 
-          className={`vcp-mobile-nav-item con-alerta-validacion ${isPropiedadesActive || isLevantamientosActive || isCotizacionesActive || isReportesActive ? 'active' : ''}`} 
-          onClick={() => navigate('/propiedades')} 
+        <button
+          type="button"
+          className={`vcp-mobile-nav-item con-alerta-validacion ${isPropiedadesRootActive ? 'active' : ''}`}
+          onClick={() => navigate('/propiedades')}
           title="Detalles de propiedades"
           aria-label="Detalles de propiedades"
         >
@@ -407,74 +316,17 @@ const MobileBottomNav = ({ activeModule, onTabChange }) => {
           <MascotaAlerta variante="barra" />
         </button>
 
-        <button 
-          type="button" 
-          className={`vcp-mobile-nav-item ${isServiciosActive ? 'active' : ''}`} 
-          onClick={() => navigate('/tablero-servicios')} 
-          title="Servicios"
-          aria-label="Servicios"
-        >
-          <Wrench size={22} className="vcp-mobile-nav-icon" />
-          <span className="vcp-mobile-nav-text">Servicios</span>
-        </button>
-
-        {/* Lo demás (igual que "MÁS ▾" en computadora): así siempre cabe la barra.
-            Si solo hay una opción (Admin), el botón lleva directo a ella */}
-        {masItemsAdmin.length === 1 ? (() => {
-          const { label, Icon, path, active } = masItemsAdmin[0];
-          return (
-            <button
-              type="button"
-              className={`vcp-mobile-nav-item ${active ? 'active' : ''}`}
-              onClick={() => navigate(path)}
-              title={label}
-              aria-label={label}
-            >
-              <Icon size={22} className="vcp-mobile-nav-icon" />
-          <span className="vcp-mobile-nav-text">{label}</span>
-            </button>
-          );
-        })() : (
         <button
           type="button"
-          className={`vcp-mobile-nav-item ${masItemsAdmin.some(i => i.active) || masAbierto ? 'active' : ''}`}
-          onClick={() => setMasAbierto(v => !v)}
-          title="Más opciones"
-          aria-label="Más opciones"
-          aria-expanded={masAbierto}
+          className={`vcp-mobile-nav-item ${isAutonomosActive ? 'active' : ''}`}
+          onClick={() => navigate('/gestion-autonomos')}
+          title="Autónomos"
+          aria-label="Autónomos"
         >
-          <LayoutGrid size={22} className="vcp-mobile-nav-icon" />
-          <span className="vcp-mobile-nav-text">Más</span>
+          <Briefcase size={22} className="vcp-mobile-nav-icon" />
+          <span className="vcp-mobile-nav-text">Autónomos</span>
         </button>
-        )}
       </nav>
-      {masAbierto && createPortal(
-        <div className="vcp-mas-overlay" onClick={() => setMasAbierto(false)}>
-          <div className="vcp-mas-sheet" onClick={e => e.stopPropagation()} role="menu" aria-label="Más opciones">
-            <div className="vcp-mas-grabber" />
-            <div className="vcp-mas-head">
-              <strong>Más opciones</strong>
-              <button type="button" className="vcp-mas-cerrar" onClick={() => setMasAbierto(false)} aria-label="Cerrar"><X size={18} /></button>
-            </div>
-            <div className="vcp-mas-grid">
-              {masItemsAdmin.map(({ key, label, Icon, path, active }) => (
-                <button
-                  type="button"
-                  key={key}
-                  role="menuitem"
-                  className={`vcp-mas-item ${active ? 'active' : ''}`}
-                  onClick={() => { setMasAbierto(false); navigate(path); }}
-                >
-                  <span className="vcp-mas-icono"><Icon size={22} /></span>
-                  <span>{label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
-      </>
     );
   }
 

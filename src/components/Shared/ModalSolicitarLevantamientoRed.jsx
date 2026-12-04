@@ -5,8 +5,8 @@ import { X, Home, User, AlertCircle, CalendarClock } from 'lucide-react';
 import { mostrarAviso } from '../../utils/dialogos';
 import CampoFechaHora from './CampoFechaHora';
 import { fechaPreferidaLegible } from '../../utils/fechaPreferida';
-import '../../styles/AgenteSolutions/Admin/VistaPropiedades.css';
-import '../../styles/AgenteSolutions/Admin/ExpedientePropiedad.css';
+import '../../styles/AgenteMarket/Admin/VistaPropiedades.css';
+import '../../styles/AgenteMarket/Admin/ExpedientePropiedad.css';
 import '../../styles/AgenteMarket/Shared/SelectorFechaRed.css';
 
 /**

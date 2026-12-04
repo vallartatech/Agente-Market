@@ -25,7 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from "../../../context/AuthContext";
 import UniversalSearch from "../../../components/Shared/UniversalSearch"; 
-import ModalCalendarioCliente from "../../AgenteMarket/Cliente/ModalCalendarioCliente";
+import ModalCalendarioCliente from "../Cliente/ModalCalendarioCliente";
 import NotificationBell from "../../../components/Shared/NotificationBell";
 import Header from "../../../components/Shared/Header";
 import SelectorVistas from "../../../components/Shared/SelectorVistas";

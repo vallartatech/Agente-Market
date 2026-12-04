@@ -20,7 +20,6 @@ import {
 import logo from '../../assets/Logo4.png'; 
 import NotificationBell from './NotificationBell';
 import ModalCalendarioCliente from '../../portals/AgenteMarket/Cliente/ModalCalendarioCliente';
-import ModalCalendarioSolutions from '../../portals/AgenteSolutions/Shared/ModalCalendarioSolutions';
 import MobileBottomNav from './MobileBottomNav';
 import { usaSelectorRed, esTecnicoRed } from '../../utils/entorno';
 import axios from 'axios';
@@ -84,9 +83,8 @@ const ClienteHeader = ({ activeModule }) => {
   const irAlInicio = () => {
     if (!user) return navigate('/');
     const role = Number(user.role_id);
-    if (role === 0 || role === 1) navigate('/VistaRoot');
-    else if (role === 4 || role === 5 || role === 3) navigate('/VistaMarket');
-    else if (role === 2) navigate('/VistaTecnico');
+    if (role === 0) navigate('/red-autonomos');
+    else if (role === 4 || role === 5) navigate('/VistaMarket');
     else if (esTecnicoRed(user)) navigate('/mercado-trabajos');
     else navigate('/');
   };
@@ -271,18 +269,11 @@ const ClienteHeader = ({ activeModule }) => {
         </div>
       </header>
 
-      {/* MODAL GLOBAL DE CALENDARIO: 0-3 Solutions vs 4+ Market */}
-      {Number(user?.role_id) <= 3 ? (
-        <ModalCalendarioSolutions
-          isOpen={mostrarCalendario}
-          onClose={() => setMostrarCalendario(false)}
-        />
-      ) : (
-        <ModalCalendarioCliente
-          isOpen={mostrarCalendario}
-          onClose={() => setMostrarCalendario(false)}
-        />
-      )}
+      {/* MODAL GLOBAL DE CALENDARIO */}
+      <ModalCalendarioCliente
+        isOpen={mostrarCalendario}
+        onClose={() => setMostrarCalendario(false)}
+      />
 
       {/* PORTAL DE PERFIL FLOTANTE */}
       {profileDropdownOpen && createPortal(

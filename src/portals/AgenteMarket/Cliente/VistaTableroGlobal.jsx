@@ -10,7 +10,7 @@ import GruposPorMes from '../../../components/Shared/GruposPorMes';
 import { folioVisible } from './folioTrabajo';
 import {
   API, authHeaders, esFinalizado, esCancelado, etiquetaEstado, etiquetaTipo, nombreTecnicos, visitaLocal
-} from '../../AgenteSolutions/Admin/Expediente/flujoTrabajo';
+} from '../Admin/Expediente/flujoTrabajo';
 import '../../../styles/AgenteMarket/Cliente/VistaTableroGlobal.css';
 
 // Pide los expedientes de pocos en pocos

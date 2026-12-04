@@ -2,11 +2,10 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { CalendarDays, Shield, User, LogOut, Navigation, Globe, ChevronDown, ArrowLeft } from 'lucide-react';
+import { CalendarDays, Shield, User, LogOut, ArrowLeft } from 'lucide-react';
 import defaultLogo from '../../assets/Logo4.png'; 
 import NotificationBell from './NotificationBell';
-import BotonChats from './BotonChats';
-import ModalCalendarioSolutions from '../../portals/AgenteSolutions/Shared/ModalCalendarioSolutions';
+import ModalCalendarioCliente from '../../portals/AgenteMarket/Cliente/ModalCalendarioCliente';
 import MobileBottomNav from './MobileBottomNav';
 import { AlertaReportesFlotante, MascotaAlerta } from './AlertaValidacion';
 import axios from 'axios';
@@ -25,23 +24,6 @@ const AdminHeader = ({ activeModule, navTabs, navBack }) => {
   const [mostrarCalendario, setMostrarCalendario] = useState(false);
   const [appLogo, setAppLogo] = useState(defaultLogo);
   const dropdownRef = useRef(null);
-  const masBtnRef = useRef(null);
-  const [masAbierto, setMasAbierto] = useState(false);
-  const [masPos, setMasPos] = useState(null);
-
-  // El menú "Más" se cierra al navegar, con Escape o si la ventana cambia de tamaño
-  useEffect(() => { setMasAbierto(false); }, [location.pathname]);
-  useEffect(() => {
-    if (!masAbierto) return;
-    const cerrar = () => setMasAbierto(false);
-    const onKey = (e) => { if (e.key === 'Escape') cerrar(); };
-    window.addEventListener('resize', cerrar);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      window.removeEventListener('resize', cerrar);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [masAbierto]);
 
   // Logo dinámico
   useEffect(() => {
@@ -87,8 +69,9 @@ const AdminHeader = ({ activeModule, navTabs, navBack }) => {
     navigate("/", { replace: true });
   };
 
+  // En Agente Market el inicio de Root es el Mercado
   const irAlInicio = () => {
-    navigate('/VistaRoot');
+    navigate('/red-autonomos');
   };
 
   const userFullName = useMemo(() => {
@@ -106,32 +89,13 @@ const AdminHeader = ({ activeModule, navTabs, navBack }) => {
 
   const currentPath = (location.pathname || '').toLowerCase();
 
-  const isRoot = Number(user?.role_id) === 0;
-
-  const isInicioActive = activeModule === 'inicio' || currentPath === '/vistaroot' || currentPath === '/vistaadmin';
-  const isUsuariosActive = activeModule === 'usuarios' || currentPath.includes('/usuarios');
+  const isInicioActive = ['inicio', 'mercado'].includes(activeModule) || currentPath.includes('/red-autonomos');
+  const isUsuariosActive = activeModule === 'usuarios' || currentPath.includes('/usuarios') || currentPath.includes('/sala-espera-tecnicos');
   // "Detalles de propiedades" agrupa Propiedades, Levantamientos, Cotizaciones y Reportes;
   // dentro se cambia con el selector de la vista
   const isDetallesPropActive = ['propiedades', 'levantamientos', 'reportes', 'cotizaciones'].includes(activeModule)
     || ['/propiedad', '/levantamientos', '/reporte', '/cotizacion'].some((r) => currentPath.includes(r));
-  const isServiciosActive = activeModule === 'servicios' || currentPath.includes('/tablero-servicios') || currentPath.includes('/servicios');
-  const isMantenimientoActive = activeModule === 'mantenimiento' || currentPath.includes('/mantenimiento');
-  const isMercadoActive = activeModule === 'mercado' || currentPath.includes('/red-autonomos');
-  const isMapaActive = activeModule === 'mapa' || currentPath.includes('/mapa-equipo');
-  const isComprobantesActive = activeModule === 'comprobantes' || currentPath.includes('/comprobantes');
-
-  const masItems = [
-    // Mapa en vivo: propiedades para Root/Admin y, con permiso de ubicación, el equipo
-    { key: 'mapa', label: 'Mapa en vivo', Icon: Navigation, path: '/mapa-equipo', active: isMapaActive },
-    ...(isRoot ? [{ key: 'mercado', label: 'Mercado', Icon: Globe, path: '/red-autonomos', active: isMercadoActive }] : [])
-  ];
-  const masActivo = masItems.find(i => i.active);
-
-  const toggleMas = () => {
-    const r = masBtnRef.current?.getBoundingClientRect();
-    if (r) setMasPos({ top: r.bottom + 8, left: Math.min(r.left, window.innerWidth - 240) });
-    setMasAbierto(v => !v);
-  };
+  const isAutonomosActive = activeModule === 'autonomos' || currentPath.includes('/gestion-autonomos');
 
   return (
     <>
@@ -166,7 +130,7 @@ const AdminHeader = ({ activeModule, navTabs, navBack }) => {
             ))}
           </nav>
         ) : (
-        /* NAVEGACIÓN PRINCIPAL DEL ADMIN (ROL 1 / ROL 0) */
+        /* NAVEGACIÓN DE ROOT: administra el Mercado */
         <nav className="vcp-header-nav con-alerta-validacion">
           <button
             type="button"
@@ -196,56 +160,11 @@ const AdminHeader = ({ activeModule, navTabs, navBack }) => {
 
           <button
             type="button"
-            className={`vcp-nav-btn ${isServiciosActive ? 'active' : ''}`}
-            onClick={() => navigate('/tablero-servicios')}
+            className={`vcp-nav-btn ${isAutonomosActive ? 'active' : ''}`}
+            onClick={() => navigate('/gestion-autonomos')}
           >
-            SERVICIOS
+            AUTÓNOMOS
           </button>
-
-          <button
-            type="button"
-            className={`vcp-nav-btn ${isMantenimientoActive ? 'active' : ''}`}
-            onClick={() => navigate('/mantenimiento')}
-          >
-            MANTENIMIENTO
-          </button>
-
-          <button
-            type="button"
-            className={`vcp-nav-btn ${isComprobantesActive ? 'active' : ''}`}
-            onClick={() => navigate('/comprobantes')}
-          >
-            COMPROBANTES
-          </button>
-
-          {/* Apartados secundarios agrupados para que el menú no se amontone.
-              Si solo hay uno (Admin), va directo: un menú con una sola opción no aporta nada */}
-          {masItems.length === 1 ? (
-            <button
-              type="button"
-              className={`vcp-nav-btn ${masItems[0].active ? 'active' : ''}`}
-              onClick={() => navigate(masItems[0].path)}
-            >
-              {masItems[0].label.toUpperCase()}
-            </button>
-          ) : (
-          <button
-            type="button"
-            ref={masBtnRef}
-            className={`vcp-nav-btn vcp-more-trigger ${masActivo ? 'active' : ''} ${masAbierto ? 'open' : ''}`}
-            onClick={toggleMas}
-            aria-haspopup="menu"
-            aria-expanded={masAbierto}
-          >
-            {masActivo ? (
-              <>
-                <span className="vcp-more-label-full">{masActivo.label.toUpperCase()}</span>
-                <span className="vcp-more-label-short">MÁS</span>
-              </>
-            ) : 'MÁS'}
-            <ChevronDown size={14} strokeWidth={2.6} className="vcp-more-chevron" />
-          </button>
-          )}
         </nav>
         )}
 
@@ -260,8 +179,6 @@ const AdminHeader = ({ activeModule, navTabs, navBack }) => {
             >
               <CalendarDays size={18} strokeWidth={2.2} />
             </button>
-
-            <BotonChats />
 
             <NotificationBell />
           </div>
@@ -282,29 +199,8 @@ const AdminHeader = ({ activeModule, navTabs, navBack }) => {
         </div>
       </header>
 
-      {/* MENÚ "MÁS" (en portal: la barra de navegación recorta lo que se sale de ella) */}
-      {masAbierto && masPos && createPortal(
-        <div className="vcp-more-root">
-          <div className="vcp-more-backdrop" onClick={() => setMasAbierto(false)} />
-          <div className="vcp-more-menu" role="menu" style={{ top: masPos.top, left: masPos.left }}>
-            {masItems.map(({ key, label, Icon, path, active }) => (
-              <button
-                key={key}
-                type="button"
-                role="menuitem"
-                className={`vcp-more-item ${active ? 'active' : ''}`}
-                onClick={() => { setMasAbierto(false); navigate(path); }}
-              >
-                <Icon size={17} /> {label}
-              </button>
-            ))}
-          </div>
-        </div>,
-        document.body
-      )}
-
       {/* MODAL GLOBAL DE CALENDARIO */}
-      <ModalCalendarioSolutions 
+      <ModalCalendarioCliente 
         isOpen={mostrarCalendario} 
         onClose={() => setMostrarCalendario(false)} 
       />

@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import { Activity, Building2, ChevronDown, ChevronRight, Globe, Hammer, ClipboardList, UserRound, RefreshCw, ChevronUp, FileText } from 'lucide-react';
-import { API, authHeaders, esActivo, esFinalizado, calcularFlujo, etiquetaEstado, nombreTecnicos } from '../../portals/AgenteSolutions/Admin/Expediente/flujoTrabajo';
+import { API, authHeaders, esActivo, esFinalizado, calcularFlujo, etiquetaEstado, nombreTecnicos } from '../../portals/AgenteMarket/Admin/Expediente/flujoTrabajo';
 import '../../styles/Shared/TrabajosEnCurso.css';
 
 // Cada vez que se vuelve al inicio se monta de nuevo: se guarda lo último cargado para mostrarlo al instante

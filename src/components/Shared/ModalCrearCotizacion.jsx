@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import axios from 'axios';
 import { X, Plus, Trash2, Camera, FileText, Upload, Pencil } from 'lucide-react';
-import '../../styles/AgenteSolutions/Tecnico/TrabajoPropiedad.css';
+import '../../styles/AgenteMarket/Base/Tecnico/TrabajoPropiedad.css';
 import '../../styles/Shared/ModalCrearCotizacion.css';
 import { mostrarAviso } from '../../utils/dialogos';
 import SelectorOrigenFoto from './SelectorOrigenFoto';

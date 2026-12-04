@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Printer, X, FileText, Home, User, Wrench, Clock, MapPin, CheckCircle, Eye, Maximize2 } from 'lucide-react';
 import axios from 'axios';
 import logo from '../../../assets/Logo3.png';
-import '../../../styles/AgenteSolutions/Admin/ReporteTrabajo.css';
+import '../../../styles/AgenteMarket/Base/Admin/ReporteTrabajo.css';
 
 const ModalReportePdfTecnico = ({ isOpen, onClose, job, boardJobReports = [], boardPhotos = [] }) => {
   const componentRef = useRef();

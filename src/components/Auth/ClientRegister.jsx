@@ -41,51 +41,8 @@ const ESPECIALIDADES_CATALOGO = [
   { id: 12, name: "Redes y CCTV", icon: "🖥️" }
 ];
 
-// Los 7 roles públicos clasificados exactamente en 2 categorías
+// Roles públicos de Agente Market (Agente Solutions no tiene registro público)
 const ROLES_PUBLICOS = [
-  // ── CATEGORÍA 1: AGENTE SOLUTIONS (DIRECTOS / MATRIZ) ──
-  {
-    key: "client",
-    roleId: 3,
-    category: "agente",
-    categoryLabel: "Agente Solutions",
-    label: "CLIENTE",
-    shortLabel: "Cliente",
-    badge: "Matriz Oficial",
-    icon: "👤",
-    color: "#10B981",
-    tagline: "Contrata servicios para tu hogar o negocio",
-    description: "Solicita servicios de mantenimiento, reparaciones y soporte técnico directo con la garantía oficial de Agente Solutions.",
-    features: [
-      "Solicitud de servicios programados y emergencias SOS",
-      "Seguimiento en tiempo real con reportes de avance",
-      "Aprobación de cotizaciones y pagos seguros"
-    ],
-    cta: "REGISTRARME",
-    trialInfo: "Acceso inmediato sin costo de suscripción"
-  },
-  {
-    key: "technician",
-    roleId: 2,
-    category: "agente",
-    categoryLabel: "Agente Solutions",
-    label: "TÉCNICO",
-    shortLabel: "Técnico Agente",
-    badge: "Técnico Interno",
-    icon: "🛠️",
-    color: "#0284C7",
-    tagline: "Presta servicios oficiales en Agente Solutions",
-    description: "Forma parte del equipo técnico oficial asignado a las órdenes de trabajo y levantamientos de la matriz Agente Solutions.",
-    features: [
-      "Recepción de órdenes de trabajo directas",
-      "Checklists inteligentes y reportes de evidencia",
-      "Registro de venta cruzada y comisiones por trabajo"
-    ],
-    cta: "REGISTRARME",
-    trialInfo: "1 año de suscripción gratuita de bienvenida"
-  },
-
-  // ── CATEGORÍA 2: AGENTE MARKET (RED Y MARKETPLACE) ──
   {
     key: "market_client_personal",
     roleId: 4,
@@ -205,9 +162,9 @@ const ClientRegister = () => {
   const [estadoCodigoCuadrilla, setEstadoCodigoCuadrilla] = useState("vacio");
   const [selectedSpecialties, setSelectedSpecialties] = useState(["Electricidad"]);
 
-  // Estado de categorías (SOLO 2: 'agente' | 'autonomo')
-  const [activeCategory, setActiveCategory] = useState("agente");
-  const [selectedRoleKey, setSelectedRoleKey] = useState("client");
+  // Una sola categoría: Agente Market
+  const [activeCategory, setActiveCategory] = useState("autonomo");
+  const [selectedRoleKey, setSelectedRoleKey] = useState(ROLES_PUBLICOS[0].key);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Estados de validación y respuesta
@@ -254,16 +211,6 @@ const ClientRegister = () => {
   // Filtrar roles según la categoría activa ('agente' o 'autonomo')
   const rolesFiltrados = ROLES_PUBLICOS.filter(r => r.category === activeCategory);
   const rolActual = ROLES_PUBLICOS.find(r => r.key === selectedRoleKey) || rolesFiltrados[0] || ROLES_PUBLICOS[0];
-
-  // Cambiar categoría activa
-  const handleCategoryChange = (cat) => {
-    setActiveCategory(cat);
-    setMessage("");
-    const matches = ROLES_PUBLICOS.filter(r => r.category === cat);
-    if (matches.length > 0 && !matches.some(m => m.key === selectedRoleKey)) {
-      setSelectedRoleKey(matches[0].key);
-    }
-  };
 
   // Abrir modal con el rol seleccionado
   const handleOpenRegisterModal = (roleKey) => {
@@ -354,7 +301,7 @@ const ClientRegister = () => {
         company_name: (roleId === 5 || roleId === 7)
           ? (companyName.trim() || `${firstName.trim()} ${lastName.trim()}`)
           : (roleId === 4 ? `${firstName.trim()} ${lastName.trim()}` : null),
-        specialties: [2, 6, 7, 8].includes(roleId) ? selectedSpecialties : [],
+        specialties: [6, 7, 8].includes(roleId) ? selectedSpecialties : [],
         // En localhost el backend (APP_ENV local) no valida el captcha
         captcha_token: captchaToken || null,
         acepta_privacidad: aceptaPrivacidad
@@ -367,7 +314,7 @@ const ClientRegister = () => {
 
       if (res.data.status === 'pending_payment') {
         navigate(`/activacion-cuenta?tenant_id=${res.data.tenant_id}`);
-      } else if (res.data.status === 'pending_approval' || roleId === 2 || roleId === 8) {
+      } else if (res.data.status === 'pending_approval' || roleId === 8) {
         setIsPendingApproval(true);
         setMessage('⏳ ¡Registro completado con éxito! Tu perfil ha sido enviado a revisión para su activación. Redirigiendo al login...');
         setTimeout(() => navigate('/'), 3500);
@@ -834,24 +781,6 @@ const ClientRegister = () => {
           </div>
         ) : (
           <>
-            {/* ── PESTAÑAS: EXACTAMENTE 2 CATEGORÍAS ── */}
-            <div className="side-category-pills">
-              <button
-                type="button"
-                className={`side-cat-btn ${activeCategory === "agente" ? "active" : ""}`}
-                onClick={() => handleCategoryChange("agente")}
-              >
-                <span>🟠 Agente Solutions (2)</span>
-              </button>
-              <button
-                type="button"
-                className={`side-cat-btn ${activeCategory === "autonomo" ? "active" : ""}`}
-                onClick={() => handleCategoryChange("autonomo")}
-              >
-                <span>🔵 Autónomos & Mercado (5)</span>
-              </button>
-            </div>
-
             {/* ── CARRUSEL CON FLECHAS Y TARJETA DEL USUARIO ── */}
             <div className="role-carousel-wrapper">
               {/* FLECHA ANTERIOR */}
@@ -1107,8 +1036,8 @@ const ClientRegister = () => {
                 />
               )}
 
-              {/* CONDICIONAL: CÓDIGO DE EMPRESA OPCIONAL (CLIENTE 3, TÉCNICO AGENTE 2, GESTOR 5, CONTRATISTA 7) */}
-              {(rolActual.roleId === 3 || rolActual.roleId === 2 || rolActual.roleId === 5 || rolActual.roleId === 7) && (
+              {/* CONDICIONAL: CÓDIGO PERSONALIZADO OPCIONAL (GESTOR 5, CONTRATISTA 7) */}
+              {(rolActual.roleId === 5 || rolActual.roleId === 7) && (
                 <div className="input-group">
                   <Key size={20} strokeWidth={2.5} className="input-icon" />
                   <input
@@ -1126,8 +1055,8 @@ const ClientRegister = () => {
                 </div>
               )}
 
-              {/* CONDICIONAL: ESPECIALIDADES TÉCNICAS (TÉCNICOS 2, 6, 8 Y CONTRATISTAS 7) */}
-              {[2, 6, 7, 8].includes(rolActual.roleId) && (
+              {/* CONDICIONAL: ESPECIALIDADES TÉCNICAS (TÉCNICOS 6, 8 Y CONTRATISTAS 7) */}
+              {[6, 7, 8].includes(rolActual.roleId) && (
                 <div className="modal-specialties-box">
                   <div className="modal-specialties-title">
                     <Wrench size={16} color="#f26522" />

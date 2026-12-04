@@ -236,7 +236,7 @@ const RegistroZonas = () => {
         {
           label: nombreRuta,
           onClick: idPropiedadReal
-            ? () => navigate(isClient ? `/DetallePropiedad/${idPropiedadReal}` : `/detalle-propiedad/${idPropiedadReal}`)
+            ? () => navigate(`/detalle-propiedad/${idPropiedadReal}`)
             : undefined,
         },
       ];

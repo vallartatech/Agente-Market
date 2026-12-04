@@ -21,7 +21,7 @@ const RegisterModal = ({ isOpen = true, onClose, onSuccess }) => {
     phone_number: '',
     password: '',
     confirmPassword: '',
-    role_id: 2 // TÉCNICO AGENTE
+    role_id: 8 // se reemplaza por rolAlta al enviar
   });
 
   const [mensaje, setMensaje] = useState('');
@@ -60,15 +60,14 @@ const RegisterModal = ({ isOpen = true, onClose, onSuccess }) => {
     touchStartY.current = 0;
   };
 
-  // Rol permitido según requerimiento: Técnico asignado
-  const isRoot = user?.role_id === 0 || user?.role_id === 1;
-  // El contratista (rol 7) solo agrega técnicos de cuadrilla (rol 8) a su equipo
-  const esContratista = Number(user?.role_id) === 7;
-  const rolAlta = esContratista ? 8 : 2;
+  // Qué técnico da de alta cada quien en Agente Market (el rol 2 es de Agente Solutions):
+  // Root, un técnico independiente (6); el contratista (7), uno de su cuadrilla (8)
+  const isRoot = Number(user?.role_id) === 0;
+  const rolAlta = isRoot ? 6 : 8;
   const rolTecnico = {
     id: rolAlta,
-    label: isRoot ? 'TÉCNICO AGENTE' : (esContratista ? 'TÉCNICO DE MI CUADRILLA' : 'TÉCNICO DE MI EQUIPO'),
-    desc: isRoot ? 'Técnico directo de Agente Solutions' : (esContratista ? 'Técnico que trabaja para ti en tu cuadrilla' : 'Técnico vinculado a tu cuenta y servicios directos'),
+    label: isRoot ? 'TÉCNICO INDEPENDIENTE' : 'TÉCNICO DE MI CUADRILLA',
+    desc: isRoot ? 'Técnico del Mercado que cotiza por su cuenta' : 'Técnico que trabaja para ti en tu cuadrilla',
     color: '#F26522'
   };
 
@@ -119,7 +118,7 @@ const RegisterModal = ({ isOpen = true, onClose, onSuccess }) => {
           phone_number: '',
           password: '',
           confirmPassword: '',
-          role_id: 2
+          role_id: 8
         });
         setIsLoading(false);
         if (onSuccess) onSuccess();
