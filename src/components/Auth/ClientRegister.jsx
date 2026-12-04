@@ -1114,7 +1114,7 @@ const ClientRegister = () => {
                     background: '#222'
                   }}>
                     <ReCAPTCHA
-                      sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LccVsstAAAAAMDX_aSNIi1Hj93EpCr6-4p9Q9Yk"}
+                      sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
                       onChange={handleCaptchaChange}
                       theme="dark"
                       size="normal"
