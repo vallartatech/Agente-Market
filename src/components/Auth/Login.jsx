@@ -520,12 +520,11 @@ const LoginAgente = () => {
       if (estaSinCuadrilla(user)) navigate("/sin-cuadrilla", { replace: true });
       else if (volverA) navigate(volverA, { replace: true });
       else if (user.perfil_profesional?.bloqueado) navigate("/completar-perfil");
-      else if (role === 0 || role === 1) navigate("/VistaRoot");
+      // Root administra el Mercado desde su inicio
+      else if (role === 0) navigate("/red-autonomos");
       else if (role === 4 || role === 5) navigate("/VistaMarket");
-      else if (role === 2) navigate("/VistaTecnico");
       // El técnico de cuadrilla (8) no ve la red: entra a su tablero
       else if (esTecnicoRed(user)) navigate("/mercado-trabajos", cotizaEnRed(user) ? undefined : { state: { view: "tablero" } });
-      else if (role === 3) navigate("/propiedades");
     }
   }, [user, navigate]);
 
@@ -758,17 +757,8 @@ const LoginAgente = () => {
         setMensaje(`¡Hola ${first_name}! Antes de empezar, completa tu perfil profesional...`);
         setTimeout(() => navigate("/completar-perfil"), 1000);
       } else if (roleNum === 0) {
-        setMensaje(`¡Bienvenido ROOT ${first_name}! Entrando al panel principal...`);
-        setTimeout(() => navigate("/VistaRoot"), 1000);
-      } else if (roleNum === 1) {
-        setMensaje(`¡Bienvenido ADMIN ${first_name}! Entrando al panel...`);
-        setTimeout(() => navigate("/VistaRoot"), 1000);
-      } else if (roleNum === 2) {
-        setMensaje(`¡Bienvenido TÉCNICO INTERNO ${first_name}! Abriendo tu panel de trabajo...`);
-        setTimeout(() => navigate("/VistaTecnico"), 1000);
-      } else if (roleNum === 3) {
-        setMensaje(`¡Bienvenido CLIENTE ${first_name}! Abriendo tu portal...`);
-        setTimeout(() => navigate("/propiedades"), 1000);
+        setMensaje(`¡Bienvenido ROOT ${first_name}! Entrando al Mercado...`);
+        setTimeout(() => navigate("/red-autonomos"), 1000);
       } else if (roleNum === 4) {
         const volverA = tomarVolverA();
         setMensaje(`¡Bienvenido CLIENTE PARTICULAR ${first_name}! ${volverA ? "Abriendo el perfil del técnico..." : "Entrando a Agente Market..."}`);
@@ -1761,7 +1751,7 @@ const LoginAgente = () => {
                       <div className="aiw-captcha">
                         <div className="aiw-captcha-marco">
                           <ReCAPTCHA
-                            sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY || "6LccVsstAAAAAMDX_aSNIi1Hj93EpCr6-4p9Q9Yk"}
+                            sitekey={import.meta.env.VITE_RECAPTCHA_SITE_KEY}
                             onChange={setRegCaptchaToken}
                             onExpired={() => setRegCaptchaToken(null)}
                             theme="dark"

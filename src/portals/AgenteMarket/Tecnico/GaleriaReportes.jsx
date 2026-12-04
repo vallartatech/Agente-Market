@@ -2,7 +2,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
 import axios from 'axios';
-import "../../../styles/AgenteSolutions/Tecnico/GaleriaReportes.css";
+import "../../../styles/AgenteMarket/Tecnico/GaleriaReportes.css";
 import {
   FileText, Camera, CheckCircle2, Trash2, Edit3, Loader2, Upload, Video, Images,
   Hash, UserRound, Building2, Wrench, Send, AlertCircle, Circle, Maximize2, Receipt, Lock, ImageOff, ChevronDown, ChevronUp
@@ -17,11 +17,11 @@ import AjusteCotizacionTecnico from './AjusteCotizacionTecnico';
 import SegundaCotizacionTecnico from './SegundaCotizacionTecnico';
 import { esFaseDos } from '../Shared/segundaCotizacionApi';
 import { ETAPAS_EVIDENCIA, evidenciaDeEtapa, limpiarEtiqueta, esPorElemento, etapasDelTrabajo, evidenciasDelElemento, avanceDelElemento, trabajoEnviadoOValidado } from '../Shared/etapasEvidencia';
-import '../../../styles/AgenteSolutions/Admin/Mantenimiento.css';
-import CarruselEtapas from '../../AgenteSolutions/Shared/CarruselEtapas';
-import { VisorFotos } from '../../AgenteSolutions/Admin/Expediente/ExpedienteUI';
-import '../../../styles/AgenteSolutions/Admin/ExpedientePropiedad.css';
-import '../../../styles/AgenteSolutions/Tecnico/EvidenciasTrabajo.css';
+import '../../../styles/AgenteMarket/Admin/Mantenimiento.css';
+import CarruselEtapas from '../Shared/CarruselEtapas';
+import { VisorFotos } from '../Admin/Expediente/ExpedienteUI';
+import '../../../styles/AgenteMarket/Admin/ExpedientePropiedad.css';
+import '../../../styles/AgenteMarket/Base/Tecnico/EvidenciasTrabajo.css';
 import '../../../styles/AgenteMarket/Tecnico/GaleriaReportesRed.css';
 
 // Tonos apagados por etapa (los de ETAPAS_EVIDENCIA son para insignias sólidas y resultan chillones aquí)

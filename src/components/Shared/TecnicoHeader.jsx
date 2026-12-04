@@ -1,13 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { CalendarDays, ShieldCheck, User, Users, Calendar, LogOut, HardHat, UserPlus, Globe } from 'lucide-react';
+import { CalendarDays, ShieldCheck, User, Users, LogOut, HardHat, UserPlus, Globe } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import defaultLogo from '../../assets/Logo4.png';
 import ModalCalendarioCliente from '../../portals/AgenteMarket/Cliente/ModalCalendarioCliente';
-import ModalCalendarioSolutions from '../../portals/AgenteSolutions/Shared/ModalCalendarioSolutions';
 import NotificationBell from './NotificationBell';
-import BotonChats from './BotonChats';
 import MobileBottomNav from './MobileBottomNav';
 import axios from 'axios';
 import { NOMBRES_ROLES } from '../../utils/roles';
@@ -79,10 +77,7 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
 
   const irAlInicio = () => {
     if (!authUser) return navigate('/');
-    const role = Number(authUser.role_id);
-    if (role === 2) {
-      navigate('/VistaTecnico');
-    } else if (esTecnicoRed(authUser)) {
+    if (esTecnicoRed(authUser)) {
       // El técnico de cuadrilla (8) no ve la red: su inicio es el tablero
       const vista = cotizaEnRed(authUser) ? 'mercado' : 'tablero';
       if (onTabChange) {
@@ -95,7 +90,6 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
     }
   };
 
-  const isRol2 = Number(authUser?.role_id) === 2;
   const rolTecnico = Number(authUser?.role_id);
 
   // Técnico independiente (6): pide unirse a una cuadrilla con el código del contratista
@@ -127,9 +121,6 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
 
   const isPerfilActive = currentPath === '/mi-perfil' || currentPath === '/profile';
   const isInicioActive = !isPerfilActive && (activeTab === 'inicio' || currentPath === '/vistatecnico');
-  const isTrabajosActive = !isPerfilActive && !isInicioActive && (activeTab === 'trabajos' || currentPath.includes('/trabajos-tecnico'));
-  const isLevantamientosActive = !isPerfilActive && !isInicioActive && (activeTab === 'levantamientos' || currentPath.includes('/trabajos-asignados') || currentPath.includes('/registrozonas') || currentPath.includes('/detallehabitacion'));
-  const isCotizacionesActive = !isPerfilActive && !isInicioActive && (activeTab === 'cotizaciones' || currentPath.includes('/vista-cotizaciones') || currentPath.includes('/cotizacion'));
 
   // Dentro del Mercado la vista real la indica la pantalla (onTabChange); la ruta siempre es la misma
   const isMercadoActive = !isPerfilActive && !isInicioActive && (onTabChange ? activeTab === 'mercado' : (activeTab === 'mercado' || currentView === 'mercado' || (currentPath.includes('/mercado-trabajos') && currentView !== 'tablero' && currentView !== 'usuarios')));
@@ -157,60 +148,7 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
 
         {/* Center Nav Links */}
         <nav className="vcp-header-nav">
-          {isRol2 ? (
-            /* Menú para Técnico Oficial Rol 2 (Coincide con sus 3 tarjetas operativas) */
-            <>
-              <button 
-                type="button" 
-                className={`vcp-nav-btn ${isInicioActive ? 'active' : ''}`}
-                onClick={() => navigate('/VistaTecnico')}
-                title="Inicio"
-              >
-                <span className="vcp-tab-full">INICIO</span>
-                <span className="vcp-tab-short">INICIO</span>
-              </button>
-
-              <button 
-                type="button" 
-                className={`vcp-nav-btn ${isTrabajosActive ? 'active' : ''}`}
-                onClick={() => navigate('/trabajos-tecnico')}
-                title="Trabajos"
-              >
-                <span className="vcp-tab-full">TRABAJOS</span>
-                <span className="vcp-tab-short">TRABAJOS</span>
-              </button>
-
-              <button 
-                type="button" 
-                className={`vcp-nav-btn ${isLevantamientosActive ? 'active' : ''}`}
-                onClick={() => navigate('/trabajos-asignados')}
-                title="Levantamientos"
-              >
-                <span className="vcp-tab-full">LEVANTAMIENTOS</span>
-                <span className="vcp-tab-short">LEVANTAMIENTOS</span>
-              </button>
-
-              <button 
-                type="button" 
-                className={`vcp-nav-btn ${isCotizacionesActive ? 'active' : ''}`}
-                onClick={() => navigate('/vista-cotizaciones')}
-                title="Cotizaciones"
-              >
-                <span className="vcp-tab-full">COTIZACIONES</span>
-                <span className="vcp-tab-short">COTIZACIONES</span>
-              </button>
-
-              <button
-                type="button"
-                className={`vcp-nav-btn ${currentPath.includes('/comprobantes') ? 'active' : ''}`}
-                onClick={() => navigate('/comprobantes')}
-                title="Comprobantes"
-              >
-                <span className="vcp-tab-full">COMPROBANTES</span>
-                <span className="vcp-tab-short">COMPROBANTES</span>
-              </button>
-            </>
-          ) : (
+          {(
             /* Menú para los Técnicos de la Red (Roles 6, 7 y 8): no tienen pantalla de inicio */
             <>
               {/* El técnico de cuadrilla (8) no ve la red */}
@@ -263,8 +201,6 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
               <CalendarDays size={18} color="#ffffff" strokeWidth={2.2} />
             </button>
 
-            <BotonChats className="vcp-header-icon-btn vcp-nav-icon-btn" />
-
             <NotificationBell triggerClassName="vcp-header-icon-btn vcp-nav-icon-btn" />
           </div>
 
@@ -312,18 +248,6 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
             </div>
 
             {/* Técnico de la red: solo Mi perfil, Mis clientes y Cerrar sesión (inicio y calendario ya están en la barra) */}
-            {isRol2 && (
-              <button
-                type="button"
-                className="tecnico-dropdown-item"
-                onClick={() => {
-                  setProfileDropdownOpen(false);
-                  irAlInicio();
-                }}
-              >
-                <User size={16} /> Ir a Inicio
-              </button>
-            )}
             <button
               type="button"
               className="tecnico-dropdown-item"
@@ -335,7 +259,7 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
               <User size={16} /> Mi Perfil
             </button>
             {/* El técnico de cuadrilla (8) no tiene clientes propios: son de su contratista */}
-            {!isRol2 && rolTecnico !== 8 && (
+            {rolTecnico !== 8 && (
               <button
                 type="button"
                 className={`tecnico-dropdown-item ${isUsuariosActive ? 'active' : ''}`}
@@ -395,18 +319,6 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
                 <Globe size={16} /> Quiero acceso al Mercado
               </button>
             )}
-            {isRol2 && (
-              <button
-                type="button"
-                className="tecnico-dropdown-item"
-                onClick={() => {
-                  setProfileDropdownOpen(false);
-                  setShowModalCalendario(true);
-                }}
-              >
-                <Calendar size={16} /> Ver Calendario
-              </button>
-            )}
             <div className="tecnico-dropdown-divider" />
             <button 
               type="button"
@@ -424,18 +336,11 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
         document.body
       )}
 
-      {/* Global Calendar Modal: 0-3 Solutions vs 4+ Market */}
-      {Number(authUser?.role_id) <= 3 ? (
-        <ModalCalendarioSolutions 
-          isOpen={showModalCalendario} 
-          onClose={() => setShowModalCalendario(false)} 
-        />
-      ) : (
-        <ModalCalendarioCliente 
-          isOpen={showModalCalendario} 
-          onClose={() => setShowModalCalendario(false)} 
-        />
-      )}
+      {/* Calendario del Mercado */}
+      <ModalCalendarioCliente
+        isOpen={showModalCalendario}
+        onClose={() => setShowModalCalendario(false)}
+      />
 
       {/* Responsive Bottom Dock Navigation (Only Icons) */}
       <MobileBottomNav activeModule={activeTab} onTabChange={onTabChange} />

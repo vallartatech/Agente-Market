@@ -252,7 +252,7 @@ const VistaDetalleCliente = () => {
                       if (role === 0 || role === 1) {
                         navigate(`/detalle-propiedad/${prop.id}`);
                       } else {
-                        navigate(`/propiedad/${prop.id}`);
+                        navigate(`/detalle-propiedad/${prop.id}`);
                       }
                     }}
                   >

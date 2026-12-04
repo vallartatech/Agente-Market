@@ -81,6 +81,11 @@ export const AuthProvider = ({ children }) => {
             return actualizado;
           });
         }
+        // Cuenta de Agente Solutions (roles 1-3) con una sesión vieja: esta app no es para ella
+        if (error.response?.status === 403 && error.response.data?.reason === 'cuenta_interna') {
+          logoutGlobal();
+          window.location.href = "/";
+        }
         if (error.response && error.response.status === 401) {
           const url = error.config?.url || '';
           // Si el 401 viene del login o rutas públicas, no forzar recarga de página para permitir mostrar el mensaje de error

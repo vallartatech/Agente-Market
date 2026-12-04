@@ -6,18 +6,14 @@ import { AuthProvider, useAuth } from "./context/AuthContext";
 import ProtectedRoute from "./context/ProtectedRoute";
 import LoginAgente from "./components/Auth/Login";
 import RegisterProperties from "./components/RegisterProperties";
-import VistaInicioAdmin from "./portals/AgenteSolutions/Admin/VistaInicioAdmin";
 import Profile from "./components/Shared/Profile";
-import Map from "./components/Map";
 import RegistroCliente from "./components/Auth/ClientRegister";
 import ActivacionCuenta from "./components/Auth/ActivacionCuenta";
 import CustomizeLogin from "./components/Auth/CustomizeLogin";
-import AssignServiceForm from "./components/AssignServiceForm";
 import VistaNotificaciones from "./components/Shared/VistaNotificaciones";
 import UpdateModal from "./components/Shared/UpdateModal";
 import { esNativo } from "./plataforma";
 import InstallPrompt from "./components/Shared/InstallPrompt";
-import LocationSharing from "./components/Shared/LocationSharing";
 import IndicadorSubida from "./components/Shared/IndicadorSubida";
 import AsistenteAyuda from "./components/Shared/AsistenteAyuda";
 import ChatRedFlotante from "./portals/AgenteMarket/Shared/ChatRedFlotante";
@@ -32,11 +28,6 @@ const esTemporadaHalloween = () => {
   const dia = hoy.getDate();
   return (mes === 9 && dia >= 15) || (mes === 10 && dia <= 2);
 };
-import VistaMapaEquipo from "./portals/AgenteSolutions/Admin/VistaMapaEquipo";
-import VistaMantenimiento from "./portals/AgenteSolutions/Admin/Mantenimiento/VistaMantenimiento";
-import VistaComprobantes from "./portals/AgenteSolutions/Shared/VistaComprobantes";
-import VistaChats from "./portals/AgenteSolutions/Shared/VistaChats";
-import RegistroZonas from "./portals/AgenteSolutions/Tecnico/RegistroZonas";
 import CheckEmail from "./components/Auth/CheckEmail";
 import VerifyEmail from "./components/Auth/VerifyEmail";
 import ResetPassword from "./components/Auth/ResetPassword";
@@ -44,28 +35,14 @@ import PoliticaPrivacidad from "./components/Legal/PoliticaPrivacidad";
 import Soporte from "./components/Legal/Soporte";
 import EliminarCuenta from "./components/Legal/EliminarCuenta";
 
-///Cliente
-import MainLayoutCliente from "./portals/AgenteSolutions/Cliente/MainLayoutCliente";
-import VistaInicioCliente from "./portals/AgenteSolutions/Cliente/VistaInicioCliente";
 
-/* ------RUTAS DE LA VISTA DEL ADMIN ------*/
-import DetalleReporte from "./portals/AgenteSolutions/Admin/DetalleReporte";
-import ProductoDetalleView from "./portals/AgenteSolutions/Admin/ProductoDetalleView";
-import ProductosView from "./portals/AgenteSolutions/Admin/ProductosView";
-import VistaCotizaciones from "./portals/AgenteSolutions/Admin/VistaCotizaciones";
-import VistaDashboard from "./portals/AgenteSolutions/Admin/VistaDashboard";
-import VistaDetalleCliente from "./portals/AgenteSolutions/Admin/VistaDetalleCliente";
-import VistaDetallePropiedadAdmin from "./portals/AgenteSolutions/Admin/VistaDetallePropiedad";
-import VistaTrabajoPropiedad from "./portals/AgenteSolutions/Admin/Expediente/VistaTrabajoPropiedad";
-import VistaLevantamientos from "./portals/AgenteSolutions/Admin/VistaLevantamientos";
-import VistaPropiedadesAdmin from "./portals/AgenteSolutions/Admin/VistaPropiedades";
-import VistaUsuarios from "./portals/AgenteSolutions/Admin/VistaUsuarios";
-import VistaBodeguero from "./portals/AgenteSolutions/Admin/VistaBodeguero";
-import VistaServiciosAdmin from "./portals/AgenteSolutions/Admin/VistaServiciosAdmin";
-import VistaReportesGlobal from "./portals/AgenteSolutions/Admin/VistaReportesGlobal";
-import ReporteTrabajoAdmin from "./portals/AgenteSolutions/Admin/ReporteTrabajo";
-import VistaGestionAutonomos from "./portals/AgenteSolutions/Admin/VistaGestionAutonomos";
-import VistaSalaEsperaTecnicos from "./portals/AgenteSolutions/Admin/VistaSalaEsperaTecnicos";
+/* ------PANTALLAS DE ROOT PARA ADMINISTRAR EL MERCADO ------*/
+import VistaDetallePropiedadAdmin from "./portals/AgenteMarket/Admin/VistaDetallePropiedad";
+import VistaTrabajoPropiedad from "./portals/AgenteMarket/Admin/Expediente/VistaTrabajoPropiedad";
+import VistaPropiedadesAdmin from "./portals/AgenteMarket/Admin/VistaPropiedades";
+import VistaUsuarios from "./portals/AgenteMarket/Root/VistaUsuarios";
+import VistaGestionAutonomos from "./portals/AgenteMarket/Root/VistaGestionAutonomos";
+import VistaSalaEsperaTecnicos from "./portals/AgenteMarket/Root/VistaSalaEsperaTecnicos";
 import VistaCodigoAutonomo from "./portals/AgenteMarket/Admin/VistaCodigoAutonomo";
 import VistaApoyoAutonomo from "./portals/AgenteMarket/Admin/VistaApoyoAutonomo";
 import VistaRedAutonomo from "./portals/AgenteMarket/Admin/VistaRedAutonomo";
@@ -73,40 +50,16 @@ import MisTecnicos from "./portals/AgenteMarket/Cliente/MisTecnicos";
 import PerfilTecnicoRed from "./portals/AgenteMarket/Admin/PerfilTecnicoRed";
 import VistaInicioMarket from "./portals/AgenteMarket/Admin/VistaInicioMarket";
 import CalendarioCliente from "./portals/AgenteMarket/Cliente/CalendarioCliente";
-import CalendarioSolutions from "./portals/AgenteSolutions/Shared/CalendarioSolutions";
 
-/* ------RUTAS DE LA VISTA DEL TECNICO ------*/
-import VistaInicioTecnico from "./portals/AgenteSolutions/Tecnico/VistaInicioTecnico";
 import MercadoTrabajos from "./portals/AgenteMarket/Tecnico/MercadoTrabajos";
-import TrabajosTecnico from "./portals/AgenteSolutions/Tecnico/TrabajosTecnico";
-import CheckList from "./portals/AgenteSolutions/Tecnico/Checklist";
-import DetalleTrabajo from "./portals/AgenteSolutions/Tecnico/DetalleTrabajo";
-import GaleriaReportes from "./portals/AgenteSolutions/Tecnico/GaleriaReportes";
-import ReporteIndividual from "./portals/AgenteSolutions/Tecnico/ReporteIndividual";
-import NuevoReporte from "./portals/AgenteSolutions/Tecnico/NuevoReporte";
-import TrabajoInicio from "./portals/AgenteSolutions/Tecnico/TrabajoInicio";
-import TrabajoPropiedad from "./portals/AgenteSolutions/Tecnico/TrabajosPropiedad";
-import VentaCruzada from "./portals/AgenteSolutions/Tecnico/VentaCruzada";
-import RegistrarVentaCruzada from "./portals/AgenteSolutions/Tecnico/RegistrarVentaCruzada";
-import LevantamientoPropiedad from "./portals/AgenteSolutions/Tecnico/LevantamientoPropiedad";
-import VistaDetalleTecnico from "./portals/AgenteSolutions/Admin/VistaDetalleTecnico";
 
 
 // 👇 1. IMPORTAMOS AXIOS Y CONFIGURAMOS EL TOKEN GLOBAL 👇
 import axios from "axios";
-import TrabajosAsignados from "./portals/AgenteSolutions/Tecnico/TrabajosAsignados";
-import Cotizaciones from "./portals/AgenteSolutions/Cliente/Cotizaciones";
-import CotizacionesPendientes from "./portals/AgenteSolutions/Cliente/CotizacionesPendientes";
 
-import Pago from "./portals/AgenteSolutions/Cliente/Pago";
-import SOSView from "./portals/AgenteSolutions/Cliente/SOSView";
-import ReporteTrabajo from "./portals/AgenteSolutions/Cliente/ReporteTrabajo";
-import DetallePropiedadadmin from "./portals/AgenteSolutions/Admin/DetallePropiedad";
-import VistaDetallePropiedadCliente from "./portals/AgenteSolutions/Cliente/VistaDetallePropiedad";
 
-import VistaCotizacionPrint from "./portals/AgenteSolutions/Admin/VistaCotizacionPrint";
 import CasaLoader from "./components/Shared/CasaLoader";
-import { esRed, esInterno, usaSelectorRed, estaSinCuadrilla } from "./utils/entorno";
+import { esRed, esRoot, usaSelectorRed, estaSinCuadrilla } from "./utils/entorno";
 
 /* ------PANTALLAS PROPIAS DE LA RED (AgenteMarket) ------*/
 // Copias de las pantallas internas que también usa la red: se editan sin afectar al uso interno.
@@ -158,17 +111,10 @@ axios.defaults.headers.common["Accept"] = "application/json";
 // "Subiendo… 45%" en cualquier pantalla que suba fotos, videos o archivos
 instalarProgresoSubida();
 
-// Interno y red usan la misma vista de propiedades (diseño de vidrio); dentro se ajusta por rol
-const PropiedadesWrapper = () => <VistaPropiedadesAdmin />;
-
-// Interno y red usan el mismo expediente de la propiedad; dentro se ocultan las piezas internas
-const DetallePropiedadWrapper = () => <VistaDetallePropiedadAdmin />;
-
-// Detalle de un trabajo dentro del expediente de la propiedad: Root (0), Admin (1) y la red
+// Detalle de un trabajo dentro del expediente de la propiedad: Root y los roles del Mercado
 const TrabajoPropiedadWrapper = () => {
   const { user } = useAuth();
-  const roleId = Number(user?.role_id);
-  if (roleId === 0 || roleId === 1 || esRed(user)) return <VistaTrabajoPropiedad />;
+  if (esRoot(user) || esRed(user)) return <VistaTrabajoPropiedad />;
   return <Navigate to="/propiedades" replace />;
 };
 
@@ -179,32 +125,20 @@ const TrabajoMercadoWrapper = () => {
   return <Suspense fallback={<CasaLoader />}><DetalleTrabajoMercado /></Suspense>;
 };
 
-// Mantenimiento de Agente Solutions: solo Root (0) y Admin (1)
-const MantenimientoWrapper = () => {
+// Pantallas del Mercado con carga diferida
+const Diferida = ({ children }) => <Suspense fallback={<CasaLoader />}>{children}</Suspense>;
+
+// Root administra el Mercado con sus propias pantallas; los roles del Mercado usan las suyas
+const RootOMercado = ({ root, red }) => {
   const { user } = useAuth();
-  const roleId = Number(user?.role_id);
-  if (roleId === 0 || roleId === 1) return <VistaMantenimiento />;
-  return <Navigate to="/propiedades" replace />;
+  if (esRoot(user)) return root;
+  return <Diferida>{red}</Diferida>;
 };
 
-// Misma URL para los dos entornos: la red (roles 4-8) recibe su propia copia de la pantalla
-const PorEntorno = ({ interno, red }) => {
-  const { user } = useAuth();
-  if (!esRed(user)) return interno;
-  return <Suspense fallback={<CasaLoader />}>{red}</Suspense>;
-};
-
-// El mercado de trabajos es solo de la red: los roles internos (0-3) que lleguen aquí
-// (enlace, botón o notificación) regresan a su inicio de Agente Solutions.
-const inicioInterno = (user) => {
-  const roleId = Number(user?.role_id);
-  if (roleId === 0 || roleId === 1) return '/VistaRoot';
-  if (roleId === 2) return '/VistaTecnico';
-  return '/propiedades';
-};
+// El mercado de trabajos es de técnicos y clientes: Root lo administra desde su inicio
 const SoloRed = ({ children }) => {
   const { user } = useAuth();
-  if (user && esInterno(user)) return <Navigate to={inicioInterno(user)} replace />;
+  if (esRoot(user)) return <Navigate to="/red-autonomos" replace />;
   return children;
 };
 
@@ -213,14 +147,7 @@ const SoloRed = ({ children }) => {
 const TableroServicios = () => {
   const { user } = useAuth();
   if (usaSelectorRed(user)) return <Navigate to="/red-autonomos" replace />;
-  return <PorEntorno interno={<VistaServiciosAdmin />} red={<RedServiciosAdmin />} />;
-};
-
-const CalendarioWrapper = () => {
-  const { user } = useAuth();
-  const roleId = Number(user?.role_id);
-  if (roleId <= 3) return <CalendarioSolutions />;
-  return <CalendarioCliente />;
+  return <Diferida><RedServiciosAdmin /></Diferida>;
 };
 
 const AppRoutes = () => {
@@ -288,72 +215,49 @@ const AppRoutes = () => {
       <Route path="/soporte" element={<Soporte />} />
 
       {/* RUTA COMPARTIDA PROPIEDADES */}
-      <Route path="/propiedades" element={
-        user?.role_id === 3 ? <MainLayoutCliente><VistaPropiedadesAdmin /></MainLayoutCliente> : <PropiedadesWrapper />
-      } />
+      <Route path="/propiedades" element={<VistaPropiedadesAdmin />} />
 
       {/* RUTA COMPARTIDA DETALLE REPORTE */}
-      <Route path="/detalle-reporte/:id" element={
-        user?.role_id === 3
-          ? <MainLayoutCliente><DetalleReporte /></MainLayoutCliente>
-          : <PorEntorno interno={<DetalleReporte />} red={<RedDetalleReporte />} />
-      } />
+      <Route path="/detalle-reporte/:id" element={<Diferida><RedDetalleReporte /></Diferida>} />
 
-      <Route path="/VistaRoot" element={<VistaInicioAdmin />} />
-      <Route path="/VistaAdmin" element={<VistaInicioAdmin />} />
+      {/* Inicio de Root en el Mercado */}
+      <Route path="/VistaRoot" element={<Navigate to="/red-autonomos" replace />} />
       <Route path="/VistaMarket" element={<VistaInicioMarket />} />
-      <Route path="/VistaTecnico" element={<VistaInicioTecnico />} />
 
-      <Route
-        path="/registro-propiedades"
-        element={
-          user?.role_id === 3 ? <MainLayoutCliente><RegisterProperties /></MainLayoutCliente> : <RegisterProperties />
-        }
-      />
+      <Route path="/registro-propiedades" element={<RegisterProperties />} />
 
-      {/* ------RUTAS DE LA VISTA DEL TECNICO (LIBERADAS) ------*/}
-      <Route path="/trabajos-tecnico" element={<PorEntorno interno={<TrabajosTecnico />} red={<RedTrabajosTecnico />} />} />
-      <Route path="/Checklist/:id" element={<PorEntorno interno={<CheckList />} red={<RedCheckList />} />} />
-      <Route path="/detalleTrabajo/:id" element={<PorEntorno interno={<DetalleTrabajo />} red={<RedDetalleTrabajo />} />} />
-      <Route path="/galeria-reportes/:id?" element={<PorEntorno interno={<GaleriaReportes />} red={<RedGaleriaReportes />} />} />
-      <Route path="/reporte-individual/:id?" element={<PorEntorno interno={<ReporteIndividual />} red={<RedReporteIndividual />} />} />
-      <Route path="/nuevo-reporte" element={<PorEntorno interno={<NuevoReporte />} red={<RedNuevoReporte />} />} />
-      <Route path="/trabajo-inicio/:id" element={<PorEntorno interno={<TrabajoInicio />} red={<RedTrabajoInicio />} />} />
-      <Route path="/trabajo-propiedad/:id" element={<PorEntorno interno={<TrabajoPropiedad />} red={<RedTrabajoPropiedad />} />} />
-      <Route path="/trabajo_propiedad/:id" element={<PorEntorno interno={<TrabajoPropiedad />} red={<RedTrabajoPropiedad />} />} />
-      <Route path="/venta-cruzada" element={<VentaCruzada />} />
-      <Route path="/registrar-venta-cruzada" element={<RegistrarVentaCruzada />} />
-      <Route path="/levantamiento-propiedad" element={<PorEntorno interno={<LevantamientoPropiedad />} red={<RedLevantamientoPropiedad />} />} />
-      <Route path="/RegistroZonas/:curp" element={<PorEntorno interno={<RegistroZonas />} red={<RedRegistroZonas />} />} />
+      {/* ------TÉCNICOS DEL MERCADO ------*/}
+      <Route path="/trabajos-tecnico" element={<Diferida><RedTrabajosTecnico /></Diferida>} />
+      <Route path="/Checklist/:id" element={<Diferida><RedCheckList /></Diferida>} />
+      <Route path="/detalleTrabajo/:id" element={<Diferida><RedDetalleTrabajo /></Diferida>} />
+      <Route path="/galeria-reportes/:id?" element={<Diferida><RedGaleriaReportes /></Diferida>} />
+      <Route path="/reporte-individual/:id?" element={<Diferida><RedReporteIndividual /></Diferida>} />
+      <Route path="/nuevo-reporte" element={<Diferida><RedNuevoReporte /></Diferida>} />
+      <Route path="/trabajo-inicio/:id" element={<Diferida><RedTrabajoInicio /></Diferida>} />
+      <Route path="/trabajo-propiedad/:id" element={<Diferida><RedTrabajoPropiedad /></Diferida>} />
+      <Route path="/trabajo_propiedad/:id" element={<Diferida><RedTrabajoPropiedad /></Diferida>} />
+      <Route path="/levantamiento-propiedad" element={<Diferida><RedLevantamientoPropiedad /></Diferida>} />
+      <Route path="/RegistroZonas/:curp" element={<Diferida><RedRegistroZonas /></Diferida>} />
 
-      {/* ------RUTAS DE LA VISTA DEL ADMIN (LIBERADAS) ------*/}
-      <Route path="/vista-cotizaciones" element={
-        user?.role_id === 3
-          ? <MainLayoutCliente><VistaCotizaciones /></MainLayoutCliente>
-          : <PorEntorno interno={<VistaCotizaciones />} red={<RedCotizaciones />} />
-      } />
-      <Route path="/levantamientos" element={
-        user?.role_id === 3
-          ? <MainLayoutCliente><VistaLevantamientos /></MainLayoutCliente>
-          : <PorEntorno interno={<VistaLevantamientos />} red={<RedLevantamientos />} />
-      } />
+      {/* ------CLIENTES, AUTÓNOMOS Y ROOT ------*/}
+      <Route path="/vista-cotizaciones" element={<Diferida><RedCotizaciones /></Diferida>} />
+      <Route path="/levantamientos" element={<Diferida><RedLevantamientos /></Diferida>} />
       <Route path="/mi-perfil" element={<Profile />} />
       <Route path="/profile" element={<Profile />} />
 
-
-      <Route path="/detalle-producto" element={<PorEntorno interno={<ProductoDetalleView />} red={<RedProductoDetalle />} />} />
-      <Route path="/vista-producto" element={<PorEntorno interno={<ProductosView />} red={<RedProductos />} />} />
-      <Route path="/dashboard" element={<PorEntorno interno={<VistaDashboard />} red={<RedDashboard />} />} />
-      <Route path="/detalle-cliente" element={<PorEntorno interno={<VistaDetalleCliente />} red={<RedDetalleCliente />} />} />
-      <Route path="/usuarios" element={<PorEntorno interno={<VistaUsuarios />} red={<RedUsuarios />} />} />
+      <Route path="/detalle-producto" element={<Diferida><RedProductoDetalle /></Diferida>} />
+      <Route path="/vista-producto" element={<Diferida><RedProductos /></Diferida>} />
+      <Route path="/dashboard" element={<Diferida><RedDashboard /></Diferida>} />
+      <Route path="/detalle-cliente" element={<Diferida><RedDetalleCliente /></Diferida>} />
+      <Route path="/usuarios" element={<RootOMercado root={<VistaUsuarios />} red={<RedUsuarios />} />} />
       <Route path="/gestion-autonomos" element={<VistaGestionAutonomos />} />
-      <Route path="/sala-espera-tecnicos" element={<PorEntorno interno={<VistaSalaEsperaTecnicos />} red={<RedSalaEsperaTecnicos />} />} />
+      <Route path="/sala-espera-tecnicos" element={<RootOMercado root={<VistaSalaEsperaTecnicos />} red={<RedSalaEsperaTecnicos />} />} />
       <Route path="/mi-cuadrilla" element={<ProtectedRoute><Suspense fallback={<CasaLoader />}><MiCuadrilla /></Suspense></ProtectedRoute>} />
       <Route path="/mi-codigo-autonomo" element={<VistaCodigoAutonomo />} />
       <Route path="/apoyo-autonomo" element={<VistaApoyoAutonomo />} />
       <Route path="/red-autonomos" element={<VistaRedAutonomo />} />
-      <Route path="/calendario-cliente" element={<CalendarioWrapper />} />
-      <Route path="/calendario" element={<CalendarioWrapper />} />
+      <Route path="/calendario-cliente" element={<CalendarioCliente />} />
+      <Route path="/calendario" element={<CalendarioCliente />} />
       <Route path="/mis-tecnicos" element={<MisTecnicos />} />
       {/* Red: tablero global de todas las propiedades del cliente (filtros de trabajos y fechas) */}
       <Route path="/tablero-global" element={<ProtectedRoute><Suspense fallback={<CasaLoader />}><VistaTableroGlobal /></Suspense></ProtectedRoute>} />
@@ -363,45 +267,20 @@ const AppRoutes = () => {
       <Route path="/mercado-trabajos" element={<SoloRed><MercadoTrabajos /></SoloRed>} />
       <Route path="/mercado_trabajos" element={<SoloRed><MercadoTrabajos /></SoloRed>} />
 
-
-      <Route path="/map" element={<Map />} />
       <Route path="/customize-login" element={<CustomizeLogin />} />
-      <Route path="/assign-service" element={<AssignServiceForm />} />
-      <Route path="/bodeguero" element={<PorEntorno interno={<VistaBodeguero />} red={<RedBodeguero />} />} />
-      <Route path="/detalle-propiedad/:id" element={<DetallePropiedadWrapper />} />
+      <Route path="/bodeguero" element={<Diferida><RedBodeguero /></Diferida>} />
+      <Route path="/detalle-propiedad/:id" element={<VistaDetallePropiedadAdmin />} />
       <Route path="/detalle-propiedad/:id/trabajo/:uid" element={<TrabajoPropiedadWrapper />} />
       <Route path="/tablero-servicios" element={<TableroServicios />} />
-      <Route path="/detalle-tecnico" element={<PorEntorno interno={<VistaDetalleTecnico />} red={<RedDetalleTecnico />} />} />
-      <Route path="/reportes-globales" element={<PorEntorno interno={<VistaReportesGlobal />} red={<RedReportesGlobal />} />} />
-      <Route path="/reporte-trabajo-admin/:id?" element={<PorEntorno interno={<ReporteTrabajoAdmin />} red={<RedReporteTrabajoAdmin />} />} />
+      <Route path="/detalle-tecnico" element={<Diferida><RedDetalleTecnico /></Diferida>} />
+      <Route path="/reportes-globales" element={<Diferida><RedReportesGlobal /></Diferida>} />
+      <Route path="/reporte-trabajo-admin/:id?" element={<Diferida><RedReporteTrabajoAdmin /></Diferida>} />
 
       <Route path="/notificaciones" element={<VistaNotificaciones />} />
-      <Route path="/mapa-equipo" element={<VistaMapaEquipo />} />
-      <Route path="/mantenimiento" element={<MantenimientoWrapper />} />
-      {/* El mapa de propiedades se unió al Mapa en vivo */}
-      <Route path="/mapa-propiedades" element={<Navigate to="/mapa-equipo?capa=propiedades" replace />} />
-      <Route path="/comprobantes" element={<ProtectedRoute><VistaComprobantes /></ProtectedRoute>} />
-      <Route path="/chats" element={<ProtectedRoute><VistaChats /></ProtectedRoute>} />
-      <Route path="/chats/:id" element={<ProtectedRoute><VistaChats /></ProtectedRoute>} />
-      <Route path="/trabajos-asignados" element={<PorEntorno interno={<TrabajosAsignados />} red={<RedTrabajosAsignados />} />} />
-
-      {/* Vista de inicio del cliente sin Sidebar */}
-      <Route path="/VistaInicioCliente" element={<VistaInicioCliente />} />
-
-      {/* Rutas del cliente con Sidebar */}
-      <Route path="/Cotizaciones" element={<MainLayoutCliente><Cotizaciones /></MainLayoutCliente>} />
-      <Route path="/cotizaciones-pendientes" element={<MainLayoutCliente><CotizacionesPendientes /></MainLayoutCliente>} />
-      <Route path="/Pago" element={<MainLayoutCliente><Pago /></MainLayoutCliente>} />
-      <Route path="/SOSView" element={<MainLayoutCliente><SOSView /></MainLayoutCliente>} />
-      <Route path="/propiedad/:id/tablero" element={<DetallePropiedadadmin />} />
-      <Route path="/DetallePropiedad/:id" element={<MainLayoutCliente><VistaDetallePropiedadCliente /></MainLayoutCliente>} />
-      <Route path="/ReporteTrabajo" element={<MainLayoutCliente><ReporteTrabajo /></MainLayoutCliente>} />
-      <Route path="/VistaDetallePropiedad" element={<MainLayoutCliente><VistaDetallePropiedadCliente /></MainLayoutCliente>} />
-      <Route path="/propiedad/:id" element={<MainLayoutCliente><VistaDetallePropiedadCliente /></MainLayoutCliente>} />
-
+      <Route path="/trabajos-asignados" element={<Diferida><RedTrabajosAsignados /></Diferida>} />
 
       <Route path="/registro" element={<RegistroCliente />} />
-      <Route path="/imprimir-cotizacion" element={<PorEntorno interno={<VistaCotizacionPrint />} red={<RedCotizacionPrint />} />} />
+      <Route path="/imprimir-cotizacion" element={<Diferida><RedCotizacionPrint /></Diferida>} />
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
@@ -416,7 +295,6 @@ function App() {
         {/* En la app nativa no hay service worker ni PWA que instalar */}
         {!esNativo && <UpdateModal />}
         {!esNativo && <InstallPrompt />}
-        <LocationSharing />
         <IndicadorSubida />
         <AsistenteAyuda />
         {/* Agente Market: chat rápido de la Red (las mismas conversaciones de cada cotización) */}

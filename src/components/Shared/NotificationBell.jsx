@@ -451,7 +451,7 @@ const NotificationBell = ({ triggerClassName = '' }) => {
         const woId = notification.data?.work_order_id || notification.work_order_id;
         url = woId ? `/red-autonomos?trabajo=${woId}` : '/red-autonomos';
       } else if (type === 'technician_arrived') {
-        url = (user?.role_id === 0 || user?.role_id === 1) ? (workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/map') : (workOrderId ? `/trabajo-propiedad/work_order-${workOrderId}` : '/trabajos-tecnico');
+        url = Number(user?.role_id) === 0 ? (workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/tablero-servicios') : (workOrderId ? `/trabajo-propiedad/work_order-${workOrderId}` : '/trabajos-tecnico');
       } else if (type === 'work_order_finished' || type === 'new_report') {
         url = isTecnico ? '/trabajos-tecnico' : '/reportes-globales';
       } else if (type === 'recotizacion_lista' || titleLower.includes('recotización está lista')) {
@@ -475,7 +475,7 @@ const NotificationBell = ({ triggerClassName = '' }) => {
         url = isTecnico ? '/trabajos-tecnico' : '/levantamientos';
       } else if (type === 'work_order_cancelled_client') { 
         const propId = notification.data?.property_id || notification.property_id; 
-        url = propId ? `/propiedad/${propId}/tablero` : '/propiedades'; 
+        url = propId ? `/detalle-propiedad/${propId}` : '/propiedades'; 
       } else if (type === 'user_account_deleted') {
         url = notification.data?.url || notification.url || ((notification.data?.role_id || notification.role_id) === 2 ? '/vista-tecnicos' : '/usuarios');
       } else if (type === 'second_visit_requested' || type === 'second_visit_agreed' || type === 'second_visit_reprogrammed' || type === 'second_visit_admin_scheduled' || titleLower.includes('segunda visita')) {
@@ -483,7 +483,7 @@ const NotificationBell = ({ triggerClassName = '' }) => {
         if (isTecnico) {
           url = workOrderId ? `/trabajo-propiedad/work_order-${workOrderId}` : '/trabajos-tecnico';
         } else if (user?.role_id === 3) {
-          url = propId ? `/propiedad/${propId}/tablero` : '/propiedades';
+          url = propId ? `/detalle-propiedad/${propId}` : '/propiedades';
         } else {
           url = workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/tablero-servicios';
         }

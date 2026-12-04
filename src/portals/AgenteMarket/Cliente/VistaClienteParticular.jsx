@@ -16,7 +16,7 @@ import ModalServicioAutonomo from '../Admin/ModalServicioAutonomo';
 import NotificationBell from '../../../components/Shared/NotificationBell';
 import Header from '../../../components/Shared/Header';
 import { PildoraTrabajosEnCurso } from '../../../components/Shared/TrabajosEnCurso';
-import { API, authHeaders, etiquetaEstado } from '../../AgenteSolutions/Admin/Expediente/flujoTrabajo';
+import { API, authHeaders, etiquetaEstado } from '../Admin/Expediente/flujoTrabajo';
 import '../../../styles/AgenteMarket/Cliente/VistaClienteParticular.css';
 
 import {

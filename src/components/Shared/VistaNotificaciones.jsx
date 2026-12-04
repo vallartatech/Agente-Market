@@ -264,7 +264,7 @@ const VistaNotificaciones = () => {
         url = qId ? `/vista-cotizaciones?quoteId=${qId}&filtro=Por Pagar` : '/vista-cotizaciones?filtro=Por Pagar';
       } else if (type?.includes('service') || type?.includes('work_order') || type === 'new_work_order' || type === 'work_order_scheduled' || type === 'work_order_cancelled_client' || type === 'visit_rescheduled') {
         const propId = n.data?.property_id || n.property_id;
-        url = propId ? `/propiedad/${propId}/tablero` : '/propiedades';
+        url = propId ? `/detalle-propiedad/${propId}` : '/propiedades';
       } else {
         url = '/propiedades';
       }
@@ -273,7 +273,7 @@ const VistaNotificaciones = () => {
       const titleLower2 = (n.data?.title || n.title || n.titulo || '').toLowerCase();
 
       if (type === 'technician_arrived') {
-        url = (user?.role_id === 0 || user?.role_id === 1) ? (workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/map') : (workOrderId ? `/trabajo-propiedad/work_order-${workOrderId}` : '/trabajos-tecnico');
+        url = Number(user?.role_id) === 0 ? (workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/tablero-servicios') : (workOrderId ? `/trabajo-propiedad/work_order-${workOrderId}` : '/trabajos-tecnico');
       } else if (type === 'work_order_finished' || type === 'new_report') {
         url = isTecnico ? '/trabajos-tecnico' : '/reportes-globales';
       } else if (type === 'solicitud_recotizacion_tecnico' || type === 'solicitud_recotizacion' || titleLower2.includes('recotiz') || type === 'new_quote' || type === 'quote_approved' || type === 'quote_rejected' || type === 'payment_received' || type === 'payment_validated' || type?.includes('quote')) {
@@ -295,7 +295,7 @@ const VistaNotificaciones = () => {
           url = workOrderId ? `/trabajo-propiedad/work_order-${workOrderId}` : '/trabajos-tecnico';
         } else if (user?.role_id === 3) {
           const propId = n.data?.property_id || n.property_id;
-          url = propId ? `/propiedad/${propId}/tablero` : '/propiedades';
+          url = propId ? `/detalle-propiedad/${propId}` : '/propiedades';
         } else {
           url = workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/tablero-servicios';
         }

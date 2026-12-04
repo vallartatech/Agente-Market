@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import '../../styles/AgenteSolutions/Admin/VistaCotizaciones.css'; // Reusing styles
+import '../../styles/AgenteMarket/Base/Admin/VistaCotizaciones.css'; // Reusing styles
 import CampoFechaHora from '../Shared/CampoFechaHora';
 
 const AssignWorkModal = ({ cotizacion, onClose, onAssign }) => {
