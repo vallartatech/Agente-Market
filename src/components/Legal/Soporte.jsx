@@ -2,54 +2,12 @@
 // Página pública de soporte: es la "URL de soporte" de la ficha en App Store (y sirve para Google Play).
 // IMPORTANTE: esta ruta debe abrir SIN iniciar sesión (fuera de cualquier ruta protegida).
 
+import { Link } from "react-router-dom";
+import { Mail, Phone, Clock, Send, ChevronDown, HelpCircle, UserCog } from "lucide-react";
+import LegalLayout from "./LegalLayout";
+
 const CORREO = "contacto@agentesolutions.com.mx";
 const TELEFONO = "999 242 6030";
-
-const C = {
-  bg: "#111111",
-  texto: "#f3f4f6",
-  suave: "#9ca3af",
-  naranja: "#FF6600",
-  borde: "#2a2a2a",
-};
-
-const s = {
-  wrap: { background: C.bg, minHeight: "100vh", width: "100%" },
-  page: {
-    maxWidth: 860,
-    margin: "0 auto",
-    padding: "40px 16px 80px",
-    fontFamily: "system-ui, -apple-system, Segoe UI, Roboto, sans-serif",
-    lineHeight: 1.7,
-    color: C.texto,
-    fontSize: 16,
-  },
-  h1: { fontSize: "clamp(26px, 5.5vw, 40px)", fontWeight: 900, margin: "0 0 4px", letterSpacing: 1 },
-  sub: { color: C.suave, fontWeight: 600, margin: "0 0 24px" },
-  h2: { color: C.naranja, fontSize: 22, fontWeight: 800, margin: "36px 0 10px" },
-  ul: { paddingLeft: 22, margin: "8px 0" },
-  li: { marginBottom: 8 },
-  a: { color: C.naranja, textDecoration: "none", fontWeight: 700 },
-  caja: {
-    border: `1px solid ${C.borde}`,
-    borderRadius: 12,
-    padding: "14px 18px",
-    margin: "12px 0",
-    background: "#181818",
-  },
-  boton: {
-    display: "inline-block",
-    marginTop: 12,
-    marginRight: 12,
-    padding: "12px 22px",
-    borderRadius: 999,
-    background: C.naranja,
-    color: "#fff",
-    fontWeight: 800,
-    textDecoration: "none",
-  },
-  volver: { display: "inline-block", marginTop: 40, color: C.suave, textDecoration: "none" },
-};
 
 const PREGUNTAS = [
   {
@@ -79,69 +37,113 @@ export default function Soporte() {
   const cuerpo = encodeURIComponent(
     "Nombre:\nCorreo de la cuenta:\nTeléfono:\nDispositivo (iPhone / Android / web):\n\nDescriba el problema:\n"
   );
-  const mail = (
-    <a style={s.a} href={`mailto:${CORREO}`}>
-      {CORREO}
-    </a>
-  );
 
   return (
-    <div style={s.wrap}>
-      <main style={s.page}>
-        <h1 style={s.h1}>SOPORTE</h1>
-        <p style={s.sub}>Agente Solutions · Jorge Ernesto Vallarta Sosa</p>
+    <LegalLayout
+      eyebrow="Centro de ayuda"
+      titulo="Soporte"
+      meta="Agente Solutions · Jorge Ernesto Vallarta Sosa"
+      subtitulo={
+        <>
+          ¿Necesita ayuda con la aplicación Agente Solutions (iPhone, Android o app.agentesolutions.com.mx)?
+          Estamos para apoyarle.
+        </>
+      }
+    >
+      <div className="lg-stack">
+        <section className="lg-card">
+          <h2 className="lg-h2">
+            <span className="lg-ico">
+              <Mail size={18} />
+            </span>
+            Contacto
+          </h2>
 
-        <p>
-          ¿Necesita ayuda con la aplicación <strong>Agente Solutions</strong> (iPhone, Android o
-          app.agentesolutions.com.mx)? Estamos para apoyarle.
-        </p>
-
-        <h2 style={s.h2}>Contacto</h2>
-        <div style={s.caja}>
-          <div>
-            <strong>Correo:</strong> {mail}
+          <div className="lg-contactos">
+            <div className="lg-contacto">
+              <span className="lg-ico">
+                <Mail size={16} />
+              </span>
+              <div>
+                <span className="lg-contacto-label">Correo</span>
+                <a className="lg-link lg-contacto-valor" href={`mailto:${CORREO}`}>
+                  {CORREO}
+                </a>
+              </div>
+            </div>
+            <div className="lg-contacto">
+              <span className="lg-ico">
+                <Phone size={16} />
+              </span>
+              <div>
+                <span className="lg-contacto-label">Teléfono</span>
+                <a className="lg-link lg-contacto-valor" href={`tel:${TELEFONO.replace(/\s/g, "")}`}>
+                  {TELEFONO}
+                </a>
+              </div>
+            </div>
+            <div className="lg-contacto">
+              <span className="lg-ico">
+                <Clock size={16} />
+              </span>
+              <div>
+                <span className="lg-contacto-label">Horario de atención</span>
+                <span className="lg-contacto-valor">Lunes a viernes de 9:00 a 18:00</span>
+                <span className="lg-muted">Hora del centro de México</span>
+              </div>
+            </div>
           </div>
-          <div>
-            <strong>Teléfono:</strong>{" "}
-            <a style={s.a} href={`tel:${TELEFONO.replace(/\s/g, "")}`}>
-              {TELEFONO}
+
+          <div className="lg-btns">
+            <a className="lg-btn" href={`mailto:${CORREO}?subject=${asunto}&body=${cuerpo}`}>
+              <Send size={16} /> Escribir a soporte
+            </a>
+            <a className="lg-btn is-secundario" href={`tel:${TELEFONO.replace(/\s/g, "")}`}>
+              <Phone size={16} /> Llamar
             </a>
           </div>
-          <div>
-            <strong>Horario de atención:</strong> lunes a viernes de 9:00 a 18:00 (hora del centro de México)
-          </div>
-        </div>
-        <a style={s.boton} href={`mailto:${CORREO}?subject=${asunto}&body=${cuerpo}`}>
-          Escribir a soporte
-        </a>
-        <p style={{ color: C.suave, marginTop: 12 }}>Respondemos en un máximo de 2 días hábiles.</p>
+          <p className="lg-muted">Respondemos en un máximo de 2 días hábiles.</p>
+        </section>
 
-        <h2 style={s.h2}>Preguntas frecuentes</h2>
-        {PREGUNTAS.map(({ p, r }) => (
-          <div key={p} style={s.caja}>
-            <strong>{p}</strong>
-            <div style={{ color: C.suave }}>{r}</div>
-          </div>
-        ))}
+        <section className="lg-card">
+          <h2 className="lg-h2">
+            <span className="lg-ico">
+              <HelpCircle size={18} />
+            </span>
+            Preguntas frecuentes
+          </h2>
+          {PREGUNTAS.map(({ p, r }) => (
+            <details key={p} className="lg-faq">
+              <summary>
+                {p}
+                <ChevronDown size={18} className="lg-faq-chevron" />
+              </summary>
+              <div className="lg-faq-resp">{r}</div>
+            </details>
+          ))}
+        </section>
 
-        <h2 style={s.h2}>Su cuenta y sus datos</h2>
-        <ul style={s.ul}>
-          <li style={s.li}>
-            <a style={s.a} href="/privacidad">
-              Aviso de privacidad
-            </a>
-          </li>
-          <li style={s.li}>
-            <a style={s.a} href="/eliminar-cuenta">
-              Eliminar cuenta y datos
-            </a>
-          </li>
-        </ul>
-
-        <a style={s.volver} href="/">
-          ← Volver al inicio
-        </a>
-      </main>
-    </div>
+        <section className="lg-card">
+          <h2 className="lg-h2">
+            <span className="lg-ico">
+              <UserCog size={18} />
+            </span>
+            Su cuenta y sus datos
+          </h2>
+          <ul className="lg-list">
+            <li>
+              <Link className="lg-link" to="/privacidad">
+                Aviso de privacidad
+              </Link>
+            </li>
+            <li>
+              <Link className="lg-link" to="/eliminar-cuenta">
+                Eliminar cuenta y datos
+              </Link>
+            </li>
+          </ul>
+        </section>
+      </div>
+    </LegalLayout>
   );
 }
