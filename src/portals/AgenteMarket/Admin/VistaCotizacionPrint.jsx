@@ -39,7 +39,7 @@ const VistaCotizacionPrint = () => {
     try {
       const session = JSON.parse(localStorage.getItem('agente_session') || '{}');
       const roleId = session?.userData?.role_id;
-      return roleId === 0 || roleId === 1; // 0=root, 1=admin
+      return roleId === 0; // Root
     } catch { return false; }
   })();
 

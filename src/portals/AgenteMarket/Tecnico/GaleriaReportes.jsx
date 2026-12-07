@@ -499,7 +499,7 @@ const GaleriaReportes = () => {
                   Enviar al cliente
                 </button>
               )}
-              {(user?.role_id === 0 || user?.role_id === 1) && (
+              {user?.role_id === 0 && (
                 <button
                   type="button"
                   className="ge-btn ge-btn-oscuro"

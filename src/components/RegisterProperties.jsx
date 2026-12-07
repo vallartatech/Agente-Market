@@ -47,7 +47,7 @@ const RegisterProperties = () => {
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem('agente_session') || '{}')?.userData;
-    if (user?.role_id === 4 || user?.role_id === 5) {
+    if (user?.role_id === 4) {
       const token = localStorage.getItem('agente_token');
       axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenant/subscription-status`, {
         headers: { 'Authorization': `Bearer ${token}` }

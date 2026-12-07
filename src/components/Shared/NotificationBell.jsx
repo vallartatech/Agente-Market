@@ -270,23 +270,11 @@ const NotificationBell = ({ triggerClassName = '' }) => {
 
     let combined = [...list];
 
-    if (user?.role_id === 2) {
-      const localTecnico = JSON.parse(localStorage.getItem('notificaciones_tecnico') || '[]');
-      const notifFiltradas = localTecnico.filter(n => !n.tecnico_user_id || n.tecnico_user_id == user.id);
-      notifFiltradas.forEach(n => {
-        if (!combined.some(item => String(item.id) === String(n.id))) combined.unshift(n);
-      });
-    } else if (user?.role_id === 0 || user?.role_id === 1) {
+    if (user?.role_id === 0) {
       const localAdmin = JSON.parse(localStorage.getItem('notificaciones_admin') || '[]');
       const localRoot = JSON.parse(localStorage.getItem('notificaciones_root') || '[]');
       const combinedLocals = [...localAdmin, ...localRoot];
       combinedLocals.forEach(n => {
-        if (!combined.some(item => String(item.id) === String(n.id))) combined.unshift(n);
-      });
-    } else if (user?.role_id === 3) {
-      const localCliente = JSON.parse(localStorage.getItem('notificaciones_cliente') || '[]');
-      const notifFiltradas = localCliente.filter(n => !n.cliente_user_id || n.cliente_user_id == user.id);
-      notifFiltradas.forEach(n => {
         if (!combined.some(item => String(item.id) === String(n.id))) combined.unshift(n);
       });
     }
@@ -423,8 +411,6 @@ const NotificationBell = ({ triggerClassName = '' }) => {
       let url = notification.data?.url || notification.url;
       const type = notification.data?.alert_type || notification.data?.type || notification.type || notification.alert_type;
 
-      const isTecnico = user?.role_id === 2;
-      const isCliente = user?.role_id === 3;
       const workOrderId = notification.data?.work_order_id || notification.data?.service_id || notification.data?.id || notification.work_order_id || notification.service_id || notification.id;
       const titleLower = (notification.data?.title || notification.title || notification.titulo || notification.data?.titulo || '').toLowerCase();
 
@@ -434,7 +420,7 @@ const NotificationBell = ({ triggerClassName = '' }) => {
       } else if (type === 'new_quote_message' || titleLower.includes('nuevo mensaje') || titleLower.includes('mensaje en la red') || titleLower.includes('mensaje en el mercado')) {
         if (ROLES_TECNICO.includes(Number(user?.role_id))) {
           url = notification.data?.network_quote_id ? `/mercado-trabajos` : `/vista-cotizaciones`;
-        } else if ([3, ...ROLES_CLIENTE_RED].includes(Number(user?.role_id))) {
+        } else if (ROLES_CLIENTE_RED.includes(Number(user?.role_id))) {
           url = '/red-autonomos';
         } else {
           url = notification.data?.url || '/vista-cotizaciones';
@@ -453,7 +439,7 @@ const NotificationBell = ({ triggerClassName = '' }) => {
       } else if (type === 'technician_arrived') {
         url = Number(user?.role_id) === 0 ? (workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/tablero-servicios') : (workOrderId ? `/trabajo-propiedad/work_order-${workOrderId}` : '/trabajos-tecnico');
       } else if (type === 'work_order_finished' || type === 'new_report') {
-        url = isTecnico ? '/trabajos-tecnico' : '/reportes-globales';
+        url = '/reportes-globales';
       } else if (type === 'recotizacion_lista' || titleLower.includes('recotización está lista')) {
         const qId = notification.data?.quote_id || notification.data?.cotizacion_id || notification.quote_id;
         url = qId ? `/vista-cotizaciones?quoteId=${qId}&filtro=Por Pagar` : '/vista-cotizaciones?filtro=Por Pagar';
@@ -461,40 +447,27 @@ const NotificationBell = ({ triggerClassName = '' }) => {
         const qId = notification.data?.quote_id || notification.data?.cotizacion_id || notification.quote_id;
         const esRecotizacion = type === 'solicitud_recotizacion' || type === 'solicitud_recotizacion_tecnico' || titleLower.includes('recotiz');
         if (esRecotizacion) {
-          url = isCliente ? `/vista-cotizaciones?quoteId=${qId}&filtro=Por Pagar` : (qId ? `/vista-cotizaciones?quoteId=${qId}&filtro=Recotizaciones` : '/vista-cotizaciones?filtro=Recotizaciones');
+          url = qId ? `/vista-cotizaciones?quoteId=${qId}&filtro=Recotizaciones` : '/vista-cotizaciones?filtro=Recotizaciones';
         } else {
-          url = isTecnico ? '/trabajos-tecnico' : (qId ? `/vista-cotizaciones?quoteId=${qId}` : '/vista-cotizaciones');
+          url = qId ? `/vista-cotizaciones?quoteId=${qId}` : '/vista-cotizaciones';
         }
       } else if (type === 'new_service_requested' || type === 'new_work_order' || type === 'service_assigned' || titleLower.includes('solicitud de servicio') || titleLower.includes('servicio')) {
-        if (isTecnico) {
-          url = '/trabajos-tecnico';
-        } else {
-          url = workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/tablero-servicios';
-        }
+        url = workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/tablero-servicios';
       } else if (type === 'work_order_assigned' || type === 'work_order_rescheduled' || type === 'visit_rescheduled') {
-        url = isTecnico ? '/trabajos-tecnico' : '/levantamientos';
+        url = '/levantamientos';
       } else if (type === 'work_order_cancelled_client') { 
         const propId = notification.data?.property_id || notification.property_id; 
         url = propId ? `/detalle-propiedad/${propId}` : '/propiedades'; 
       } else if (type === 'user_account_deleted') {
-        url = notification.data?.url || notification.url || ((notification.data?.role_id || notification.role_id) === 2 ? '/vista-tecnicos' : '/usuarios');
+        url = notification.data?.url || notification.url || '/usuarios';
       } else if (type === 'second_visit_requested' || type === 'second_visit_agreed' || type === 'second_visit_reprogrammed' || type === 'second_visit_admin_scheduled' || titleLower.includes('segunda visita')) {
-        const propId = notification.data?.property_id || notification.property_id;
-        if (isTecnico) {
-          url = workOrderId ? `/trabajo-propiedad/work_order-${workOrderId}` : '/trabajos-tecnico';
-        } else if (user?.role_id === 3) {
-          url = propId ? `/detalle-propiedad/${propId}` : '/propiedades';
-        } else {
-          url = workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/tablero-servicios';
-        }
+        url = workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/tablero-servicios';
       } else if (url === '/VistaServiciosAdmin' || url === '/tablero-servicios') {
-        url = isTecnico ? (workOrderId ? `/trabajo-propiedad/work_order-${workOrderId}` : '/trabajos-tecnico') : (workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/tablero-servicios');
+        url = workOrderId ? `/tablero-servicios?jobId=${workOrderId}` : '/tablero-servicios';
       }
 
-      if (!url || (isTecnico && (url.includes('/propiedad/') || url.includes('/tablero-servicios') || url.includes('/VistaRoot')))) {
-        if (isTecnico) {
-          url = workOrderId ? `/trabajo-propiedad/work_order-${workOrderId}` : '/trabajos-tecnico';
-        } else if (type?.includes('quote')) {
+      if (!url) {
+        if (type?.includes('quote')) {
           const qId = notification.data?.quote_id || notification.quote_id;
           url = qId ? `/vista-cotizaciones?quoteId=${qId}` : '/vista-cotizaciones';
         }

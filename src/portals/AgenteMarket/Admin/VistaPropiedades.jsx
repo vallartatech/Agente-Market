@@ -166,7 +166,7 @@ const VistaPropiedades = () => {
       const rawProps = Array.isArray(propsRes.data) ? propsRes.data : [];
       setListaPropiedades(rawProps);
 
-      if (user?.role_id === 5 || user?.role_id === 4) {
+      if (user?.role_id === 4) {
         axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenant/subscription-status`, {
           headers: { 'Authorization': `Bearer ${token}` }
         })
@@ -182,7 +182,7 @@ const VistaPropiedades = () => {
 
   const maxAllowed = (subInfo?.max_properties ?? 3) + (subInfo?.extra_properties_count ?? 0);
   const currentCount = subInfo?.properties_count ?? listaPropiedades.length;
-  const isPersonalOrAutonomo = user?.role_id === 5 || user?.role_id === 4;
+  const isPersonalOrAutonomo = user?.role_id === 4;
   const isLimitReached = isPersonalOrAutonomo && (currentCount >= maxAllowed);
 
   // Lógica de filtrado manual combinando categoría y búsqueda del sidebar

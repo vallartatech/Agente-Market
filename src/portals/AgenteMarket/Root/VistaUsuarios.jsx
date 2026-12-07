@@ -19,7 +19,6 @@ import {
   Shield,
   Sparkles,
   MousePointerClick,
-  Briefcase,
   HardHat,
   Crown,
   Clock,
@@ -35,19 +34,12 @@ import { NOMBRES_ROLES, nombreRol } from "../../../utils/roles";
 
 // Roles asignables agrupados por entorno (ROOT no es asignable desde la interfaz por seguridad)
 const GRUPOS_ROLES = [
-  { label: "Agente Solutions", ids: [1, 2, 3] },
-  { label: "Agente Market", ids: [4, 5, 6, 7, 8, 9] }
+  { label: "Agente Market", ids: [4, 6, 7, 8, 9] }
 ];
 
 // Filtros por rol del menú; UniversalSearch interpreta el valor "ROL:<ids>"
-const FILTROS_ROL_INTERNOS = [
-  { ids: [0, 1], label: "Administradores", icon: Shield, color: "dark" },
-  { ids: [2], label: "Técnicos", icon: Wrench, color: "blue" },
-  { ids: [3], label: "Clientes", icon: User, color: "green" }
-];
 const FILTROS_ROL_RED = [
   { ids: [4], label: "Clientes particulares", icon: User, color: "violet" },
-  { ids: [5], label: "Gestores inmobiliarios", icon: Briefcase, color: "orange" },
   { ids: [6], label: "Técnicos independientes", icon: Wrench, color: "teal" },
   { ids: [7], label: "Contratistas / Líderes", icon: HardHat, color: "amber" },
   { ids: [8, 9], label: "Técnicos de cuadrilla", icon: HardHat, color: "cyan" }
@@ -405,7 +397,7 @@ const VistaUsuarios = () => {
     );
   };
 
-  const filtroRolActivo = [...FILTROS_ROL_INTERNOS, ...FILTROS_ROL_RED, ...FILTROS_ROL_CLIENTE].find(f => valorFiltroRol(f) === filtro);
+  const filtroRolActivo = [...FILTROS_ROL_RED, ...FILTROS_ROL_CLIENTE].find(f => valorFiltroRol(f) === filtro);
   const etiquetaFiltro = filtroRolActivo ? filtroRolActivo.label : filtro;
 
   return (
@@ -491,8 +483,6 @@ const VistaUsuarios = () => {
                     </>
                   ) : (
                     <>
-                      {FILTROS_ROL_INTERNOS.map(botonFiltroRol)}
-                      <div className="vu-menu-divider" />
                       {FILTROS_ROL_RED.map(botonFiltroRol)}
                     </>
                   )}

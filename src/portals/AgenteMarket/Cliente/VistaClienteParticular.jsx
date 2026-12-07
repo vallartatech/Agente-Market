@@ -686,9 +686,8 @@ const VistaClienteParticular = () => {
   const irAlInicio = () => {
     if (!user) return navigate('/');
     const role = Number(user.role_id);
-    if (role === 0 || role === 1) navigate('/VistaRoot');
-    else if (role === 4 || role === 5 || role === 3) navigate('/VistaMarket');
-    else if (role === 2) navigate('/VistaTecnico');
+    if (role === 0) navigate('/VistaRoot');
+    else if (role === 4) navigate('/VistaMarket');
     else if (esTecnicoRed(user)) navigate('/mercado-trabajos');
     else navigate('/');
   };

@@ -70,7 +70,7 @@ const TrabajosTecnico = () => {
 
   // GPS Tracking Loop: envía la ubicación GPS cada 30 segundos si el usuario es técnico o contratista
   useEffect(() => {
-    if (!user || (user.role_id !== 2 && user.role_id !== 5 && user.role_id !== 0 && user.role_id !== 8)) return;
+    if (!user || (user.role_id !== 0 && user.role_id !== 8)) return;
 
     const sendLocation = () => {
       if (navigator.geolocation) {

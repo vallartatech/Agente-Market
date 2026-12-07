@@ -58,30 +58,10 @@ const ROLES_PUBLICOS = [
     features: [
       "Publicación de problemas al mapa en vivo del Mercado",
       "Recepción de ofertas y chat directo con técnicos",
-      "Opción de delegar administración a gestores inmobiliarios"
+      "Calificaciones y perfiles verificados de cada técnico"
     ],
     cta: "REGISTRARME",
     trialInfo: "6 Meses Gratis de Prueba ($299/mes posterior)"
-  },
-  {
-    key: "market_property_manager",
-    roleId: 5,
-    category: "autonomo",
-    categoryLabel: "Agente Market (Mercado)",
-    label: "GESTOR INMOBILIARIO",
-    shortLabel: "Gestor Inmuebles",
-    badge: "Administrador Pro",
-    icon: "🏢",
-    color: "#8B5CF6",
-    tagline: "Administración integral de inmuebles y cuadrillas",
-    description: "Para gestores de inmuebles, condominios y administradores que manejan múltiples propiedades (propias y delegadas) y equipos de trabajo.",
-    features: [
-      "Gestión de propiedades propias y delegadas por clientes",
-      "Coordinación de técnicos internos y publicación al Mercado",
-      "Tableros de control avanzados, cotizaciones y reportes"
-    ],
-    cta: "REGISTRARME",
-    trialInfo: "6 Meses Gratis de Prueba ($935/mes posterior)"
   },
   {
     key: "market_tech_independent",
@@ -298,7 +278,7 @@ const ClientRegister = () => {
         password: password,
         role_id: roleId,
         company_code: companyCode.trim() || null,
-        company_name: (roleId === 5 || roleId === 7)
+        company_name: roleId === 7
           ? (companyName.trim() || `${firstName.trim()} ${lastName.trim()}`)
           : (roleId === 4 ? `${firstName.trim()} ${lastName.trim()}` : null),
         specialties: [6, 7, 8].includes(roleId) ? selectedSpecialties : [],
@@ -321,7 +301,7 @@ const ClientRegister = () => {
       } else if (roleId === 6) {
         setMessage('🎉 ¡Registro exitoso! Te hemos otorgado 1 AÑO GRATIS de bienvenida. Redirigiendo al inicio de sesión...');
         setTimeout(() => navigate('/'), 2200);
-      } else if (roleId === 4 || roleId === 5 || roleId === 7) {
+      } else if (roleId === 4 || roleId === 7) {
         setMessage('🎉 ¡Registro exitoso con periodo gratuito de prueba activo! Redirigiendo al inicio de sesión...');
         setTimeout(() => navigate('/'), 2200);
       } else {
@@ -1010,13 +990,13 @@ const ClientRegister = () => {
                 </div>
               </div>
 
-              {/* CONDICIONAL: NOMBRE DE EMPRESA (GESTOR INMOBILIARIO 5 Y CONTRATISTA 7) */}
-              {(rolActual.roleId === 5 || rolActual.roleId === 7) && (
+              {/* CONDICIONAL: NOMBRE DE EMPRESA (CONTRATISTA 7) */}
+              {rolActual.roleId === 7 && (
                 <div className="input-group">
                   <Building2 size={20} strokeWidth={2.5} className="input-icon" />
                   <input
                     type="text"
-                    placeholder={rolActual.roleId === 5 ? "NOMBRE DE INMOBILIARIA / ADMINISTRADORA" : "NOMBRE DE EMPRESA / CONTRATISTA"}
+                    placeholder="NOMBRE DE EMPRESA / CONTRATISTA"
                     className="custom-input"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
@@ -1036,17 +1016,13 @@ const ClientRegister = () => {
                 />
               )}
 
-              {/* CONDICIONAL: CÓDIGO PERSONALIZADO OPCIONAL (GESTOR 5, CONTRATISTA 7) */}
-              {(rolActual.roleId === 5 || rolActual.roleId === 7) && (
+              {/* CONDICIONAL: CÓDIGO PERSONALIZADO OPCIONAL (CONTRATISTA 7) */}
+              {rolActual.roleId === 7 && (
                 <div className="input-group">
                   <Key size={20} strokeWidth={2.5} className="input-icon" />
                   <input
                     type="text"
-                    placeholder={
-                      (rolActual.roleId === 5 || rolActual.roleId === 7)
-                        ? "CÓDIGO PERSONALIZADO (OPCIONAL)"
-                        : "CÓDIGO DE EMPRESA (OPCIONAL)"
-                    }
+                    placeholder="CÓDIGO PERSONALIZADO (OPCIONAL)"
                     className="custom-input"
                     value={companyCode}
                     onChange={(e) => setCompanyCode(e.target.value.toUpperCase())}

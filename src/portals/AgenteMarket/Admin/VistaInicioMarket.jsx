@@ -45,14 +45,13 @@ const VistaInicioAdmin = () => {
   const roleId = Number(user?.role_id);
   const isRoot = roleId === 0;
   const isClienteParticular = roleId === 4;
-  const isGestorInmobiliario = roleId === 5;
   const isTecnicoIndependiente = roleId === 6;
   const isContratista = roleId === 7;
   const isTecnicoCuadrilla = roleId === 8;
-  const isMarketAccount = [4, 5, 6, 7, 8].includes(roleId);
+  const isMarketAccount = [4, 6, 7, 8].includes(roleId);
 
   useEffect(() => {
-    if (isMarketAccount || roleId === 2) {
+    if (isMarketAccount) {
       axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenant/subscription-status`)
         .then(r => { if (r.data.success) setSubInfo(r.data); })
         .catch(() => {});
@@ -72,7 +71,6 @@ const VistaInicioAdmin = () => {
   let rolTexto = "CLIENTE PARTICULAR";
   if (isRoot) rolTexto = "ROOT / SUPERADMIN";
   else if (isClienteParticular) rolTexto = "CLIENTE PARTICULAR";
-  else if (isGestorInmobiliario) rolTexto = "GESTOR INMOBILIARIO";
   else if (isTecnicoIndependiente) rolTexto = "TÉCNICO INDEPENDIENTE";
   else if (isContratista) rolTexto = "CONTRATISTA / LÍDER";
   else if (isTecnicoCuadrilla) rolTexto = "TÉCNICO DE CUADRILLA";
@@ -91,25 +89,6 @@ const VistaInicioAdmin = () => {
       { id: 6, title: 'SERVICIOS', icon: '🔧', path: '/tablero-servicios' },
       { id: 7, title: '¿NECESITAS AYUDA?', icon: '🤝', path: '/apoyo-autonomo' },
       { id: 8, title: 'MERCADO', icon: '🗺️', path: '/red-autonomos' },
-    ];
-  } else if (isGestorInmobiliario) {
-    // 🏢 ROL 5: GESTOR INMOBILIARIO (ADMIN PRO COMPLETO)
-    const codeDisplay = subInfo?.tenant?.code || 'AUT_E';
-    menuItems = [
-      { id: 1, title: 'USUARIOS', icon: '👤', path: '/usuarios' },
-      { id: 2, title: 'PROPIEDADES', icon: '🏠', path: '/propiedades' },
-      { id: 3, title: 'LEVANTAMIENTOS', icon: '📋', path: '/levantamientos' },
-      { id: 4, title: 'REPORTES', icon: '📸', path: '/reportes-globales' },
-      { id: 5, title: 'COTIZACIONES', icon: '🧾', path: '/vista-cotizaciones' },
-      { id: 6, title: 'SERVICIOS', icon: '🔧', path: '/tablero-servicios' },
-      { id: 7, title: 'BODEGA', icon: '🏭', path: '/bodeguero' },
-      { id: 8, title: 'PRODUCTOS', icon: '📦', path: '/vista-producto' },
-      { id: 9, title: 'DASHBOARD', icon: '📊', path: '/dashboard' },
-      { id: 10, title: 'PERSONALIZAR', icon: '🎨', path: '/customize-login' },
-      { id: 12, title: 'SALA DE ESPERA', icon: '⏳', path: '/sala-espera-tecnicos' },
-      { id: 13, title: `MI CÓDIGO (${codeDisplay})`, icon: '📲', path: '/mi-codigo-autonomo' },
-      { id: 14, title: '¿NECESITAS AYUDA?', icon: '🤝', path: '/apoyo-autonomo' },
-      { id: 15, title: 'MERCADO', icon: '🗺️', path: '/red-autonomos' },
     ];
   } else if (isContratista) {
     // 🏗️ ROL 7: CONTRATISTA / LÍDER
@@ -157,9 +136,7 @@ const VistaInicioAdmin = () => {
             <span style={{ color: '#FF6600', fontWeight: 900, fontStyle: 'italic', fontSize: '1.08rem', display: 'block', marginBottom: '8px', letterSpacing: '0.6px' }}>
               {sinPrecio(isClienteParticular
                 ? '🏡 PLAN PARTICULAR | 6 MESES GRATIS ($299 MXN/mes tras prueba)'
-                : isGestorInmobiliario
-                  ? '🏢 PLAN GESTOR INMOBILIARIO | 6 MESES GRATIS ($935 MXN/mes tras prueba)'
-                  : isContratista
+                : isContratista
                     ? '🏗️ PLAN CONTRATISTA | 6 MESES GRATIS ($935 MXN/mes tras prueba)'
                     : isTecnicoIndependiente
                       ? '🧑‍🔧 PLAN TÉCNICO INDEPENDIENTE | 1 AÑO GRATIS ($99 MXN/mes tras prueba)'
@@ -169,17 +146,10 @@ const VistaInicioAdmin = () => {
               <span style={{ background: 'rgba(255,255,255,0.08)', padding: '5px 12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.18)' }}>
                 📅 Vence: <strong style={{ color: '#FFFFFF' }}>{subInfo.subscription_expires_at ? new Date(subInfo.subscription_expires_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' }) : 'Indefinido'}</strong>
               </span>
-              {(isClienteParticular || isGestorInmobiliario) && (
+              {isClienteParticular && (
                 <span style={{ background: 'rgba(255,255,255,0.08)', padding: '5px 12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.18)' }}>
                   🏠 Propiedades: <strong style={{ color: (subInfo.properties_count >= (subInfo.max_properties + subInfo.extra_properties_count)) ? '#F87171' : '#4ADE80' }}>
                     {subInfo.properties_count ?? 0} / {(subInfo.max_properties ?? (isClienteParticular ? 3 : 30)) + (subInfo.extra_properties_count ?? 0)}
-                  </strong>
-                </span>
-              )}
-              {isGestorInmobiliario && (
-                <span style={{ background: 'rgba(255,255,255,0.08)', padding: '5px 12px', borderRadius: '8px', border: '1px solid rgba(255,255,255,0.18)' }}>
-                  👥 Clientes: <strong style={{ color: (subInfo.clients_count >= (subInfo.max_clients ?? 30)) ? '#F87171' : '#4ADE80' }}>
-                    {subInfo.clients_count ?? 0} / {subInfo.max_clients ?? 30}
                   </strong>
                 </span>
               )}
@@ -187,7 +157,7 @@ const VistaInicioAdmin = () => {
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
-            {(isClienteParticular || isGestorInmobiliario) && !sinVentasDigitales && (
+            {isClienteParticular && !sinVentasDigitales && (
               <button
                 onClick={() => setMostrarModalCompraEspacios(true)}
                 title="Adquiere cupo para propiedades extras por $79.99 MXN c/u"
@@ -251,7 +221,7 @@ const VistaInicioAdmin = () => {
         onClose={() => setMostrarModalCompraEspacios(false)}
         tenantId={subInfo?.tenant?.id || user?.tenant_id || 1}
         userId={user?.id}
-        planName={isClienteParticular ? 'Personal' : (isGestorInmobiliario ? 'Empresarial' : 'Autónomo')}
+        planName={isClienteParticular ? 'Personal' : 'Autónomo'}
       />
     </div>
   );

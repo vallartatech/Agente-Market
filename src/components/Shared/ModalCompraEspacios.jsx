@@ -40,7 +40,6 @@ const ModalCompraEspacios = ({ isOpen, onClose, tenantId, userId, planName }) =>
       const session = JSON.parse(localStorage.getItem('agente_session') || '{}');
       const roleId = session?.userData?.role_id;
       if (roleId === 4) return 'Empresarial';
-      if (roleId === 5) return 'Personal';
       return 'Personal';
     } catch {
       return 'Personal';

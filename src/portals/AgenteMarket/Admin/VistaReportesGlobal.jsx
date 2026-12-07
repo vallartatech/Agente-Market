@@ -66,7 +66,7 @@ const encabezadosToken = () => {
 
 const VistaReportesGlobal = () => {
   const { user } = useAuth();
-  const isTech = Boolean(esTecnicoRed(user) || user?.role_id === 2);
+  const isTech = esTecnicoRed(user);
   const navigate = useNavigate();
 
   const [reportes, setReportes] = useState([]);

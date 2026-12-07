@@ -381,23 +381,18 @@ const VistaUsuarios = () => {
 
   const userRoleLabel = useMemo(() => {
     if (user?.role_id === 0) return "ROOT_MASTER";
-    if (user?.role_id === 1) return "ADMIN_GLOBAL";
     if (user?.role_id === 4) return "CLIENTE_PARTICULAR";
-    if (user?.role_id === 5) return "GESTOR_INMOBILIARIO";
     if (user?.role_id === 7) return "CONTRATISTA";
-    if (user?.role_id === 2) return "TECNICO_OFICIAL";
-    if (user?.role_id === 3) return "MARKET_CLIENT_PERSONAL";
     return MAPA_ROLES[user?.role_id] || "USUARIO";
   }, [user]);
 
   // Conteos por categoría adaptados para Cliente vs Admin
   const countClientes = useMemo(() => listaUsuarios.filter(u => Number(u.role_id) === 3 || String(u.id).startsWith('c_')).length, [listaUsuarios]);
-  const countTecnicosAgente = useMemo(() => listaUsuarios.filter(u => Number(u.role_id) === 2).length, [listaUsuarios]);
   const countTecnicosRed = useMemo(() => listaUsuarios.filter(u => Number(u.role_id) === 8).length, [listaUsuarios]);
   const countCalificados = useMemo(() => listaUsuarios.filter(u => u.my_review !== null).length, [listaUsuarios]);
   const countContratistas = useMemo(() => listaUsuarios.filter(u => Number(u.role_id) === 6).length, [listaUsuarios]);
-  const countAutonomos = useMemo(() => listaUsuarios.filter(u => Number(u.role_id) === 4 || Number(u.role_id) === 5).length, [listaUsuarios]);
-  const countAdmins = useMemo(() => listaUsuarios.filter(u => Number(u.role_id) === 1 || Number(u.role_id) === 7 || Number(u.role_id) === 0).length, [listaUsuarios]);
+  const countAutonomos = useMemo(() => listaUsuarios.filter(u => Number(u.role_id) === 4).length, [listaUsuarios]);
+  const countAdmins = useMemo(() => listaUsuarios.filter(u => Number(u.role_id) === 7 || Number(u.role_id) === 0).length, [listaUsuarios]);
   const activosCount = useMemo(() => listaUsuarios.filter(u => !u.bloqueado).length, [listaUsuarios]);
   const bloqueadosCount = useMemo(() => listaUsuarios.filter(u => u.bloqueado).length, [listaUsuarios]);
 
@@ -455,16 +450,6 @@ const VistaUsuarios = () => {
                     <span className="vu-menu-icon orange"><Users size={16} strokeWidth={2.4} /></span>
                     <span>{isClientPortalUser ? "Todos los Técnicos" : "Todos los Usuarios"}</span>
                     <span className="vu-menu-badge">{listaUsuarios.length}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    className={`vu-filter-menu-item ${filtro === "TECNICOS_AGENTE" ? "selected" : ""}`}
-                    onClick={() => { setFiltro("TECNICOS_AGENTE"); setFilterDropdownOpen(false); }}
-                  >
-                    <span className="vu-menu-icon blue"><Wrench size={16} strokeWidth={2.4} /></span>
-                    <span>{isClientPortalUser ? "Mis Técnicos Agente" : "Técnicos Agente"}</span>
-                    <span className="vu-menu-badge">{countTecnicosAgente}</span>
                   </button>
 
                   <button

@@ -83,7 +83,7 @@ const ChatModal = ({
     const optimisticMsg = {
       sender_id: currentUserId,
       sender_name: session?.userData?.name || session?.userData?.first_name || 'Yo',
-      sender_role: session?.userData?.role_id === 3 ? 'Cliente' : (session?.userData?.role_id === 4 ? 'Autónomo' : 'Técnico'),
+      sender_role: session?.userData?.role_id === 4 ? 'Autónomo' : 'Técnico',
       message: textToSend,
       created_at: new Date().toISOString()
     };
