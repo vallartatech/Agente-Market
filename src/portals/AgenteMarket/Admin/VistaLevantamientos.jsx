@@ -192,12 +192,8 @@ const VistaLevantamientos = () => {
   // Nombres y roles de usuario para el header
   const userRoleLabel = useMemo(() => {
     if (user?.role_id === 0) return "ROOT_MASTER";
-    if (user?.role_id === 1) return "ADMIN_GLOBAL";
     if (user?.role_id === 4) return "AUT_EMPRESARIAL";
-    if (user?.role_id === 5) return "AUT_PERSONAL";
     if (user?.role_id === 7) return "CONTRATISTA";
-    if (user?.role_id === 2) return "TECNICO_OFICIAL";
-    if (user?.role_id === 3) return "MARKET_CLIENT_PERSONAL";
     return "USUARIO";
   }, [user]);
 
@@ -215,9 +211,8 @@ const VistaLevantamientos = () => {
   const irAlInicio = () => {
     if (!user) return navigate('/');
     const role = Number(user.role_id);
-    if (role === 0 || role === 1) navigate('/VistaRoot');
-    else if (role === 4 || role === 5 || role === 3) navigate('/VistaMarket');
-    else if (role === 2) navigate('/VistaTecnico');
+    if (role === 0) navigate('/VistaRoot');
+    else if (role === 4) navigate('/VistaMarket');
     else if (esTecnicoRed(user)) navigate('/mercado-trabajos');
     else navigate('/');
   };

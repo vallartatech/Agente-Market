@@ -193,7 +193,7 @@ const VistaServiciosAdmin = () => {
             nombreTecnico = `${relatedCoti.technician.first_name || ''} ${relatedCoti.technician.last_name || ''}`.trim();
           } else if (relatedCoti.tecnico) {
             nombreTecnico = `${relatedCoti.tecnico.first_name || ''} ${relatedCoti.tecnico.last_name || ''}`.trim();
-          } else if (relatedCoti.user && (relatedCoti.user.role_id === 2 || relatedCoti.user.role_id === 8)) {
+          } else if (relatedCoti.user && relatedCoti.user.role_id === 8) {
             nombreTecnico = `${relatedCoti.user.first_name || ''} ${relatedCoti.user.last_name || ''}`.trim();
           }
         }

@@ -794,7 +794,7 @@ const TrabajoPropiedad = () => {
                       }}
                     >
                       {!hasReports ? <Lock size={18} /> : <CheckCircle2 size={18} />}
-                      <span>{user?.role_id === 2 ? 'FINALIZAR TRABAJO' : 'MARCAR COMO LISTO (ADMIN)'}</span>
+                      <span>MARCAR COMO LISTO (ADMIN)</span>
                     </button>
                     
                     {!hasReports && (

@@ -107,7 +107,6 @@ const ROLES_PUBLICOS = [
     features: [
       "Publica necesidades y obtén propuestas, cotizaciones y tiempo compromiso de cumplimiento.",
       "Recepción de ofertas y chat directos con técnicos.",
-      "Opción de delegar administración a gestores administrativos.",
       "Historial de trabajos, cotizaciones, conversaciones y reportes fotográficos en la nube."
     ],
     cta: "REGISTRARME COMO CLIENTE",
@@ -181,7 +180,7 @@ const WELCOME_SLIDES = [
   {
     badge: " PLATAFORMA",
     title: "RESOLVIENDO TUS NECESIDADES EN MANTENIMIENTO",
-    subtitle: "Conecta con clientes, gestores inmobiliarios, contratistas y especialistas en tiempo real.",
+    subtitle: "Conecta con clientes, contratistas y especialistas en tiempo real.",
   },
   {
     badge: "GESTORÍA INMOBILIARIA & OBRAS",
@@ -519,7 +518,7 @@ const LoginAgente = () => {
       else if (user.perfil_profesional?.bloqueado) navigate("/completar-perfil");
       // Root administra el Mercado desde su inicio
       else if (role === 0) navigate("/red-autonomos");
-      else if (role === 4 || role === 5) navigate("/VistaMarket");
+      else if (role === 4) navigate("/VistaMarket");
       // El técnico de cuadrilla (8) no ve la red: entra a su tablero
       else if (esTecnicoRed(user)) navigate("/mercado-trabajos", cotizaEnRed(user) ? undefined : { state: { view: "tablero" } });
     }
@@ -760,9 +759,6 @@ const LoginAgente = () => {
         const volverA = tomarVolverA();
         setMensaje(`¡Bienvenido CLIENTE PARTICULAR ${first_name}! ${volverA ? "Abriendo el perfil del técnico..." : "Entrando a Agente Market..."}`);
         setTimeout(() => navigate(volverA || "/VistaMarket"), 1000);
-      } else if (roleNum === 5) {
-        setMensaje(`¡Bienvenido GESTOR INMOBILIARIO ${first_name}! Entrando al panel de gestión...`);
-        setTimeout(() => navigate("/VistaMarket"), 1000);
       } else if (roleNum === 6) {
         setMensaje(`¡Bienvenido TÉCNICO INDEPENDIENTE ${first_name}! Abriendo el Mercado de Trabajos...`);
         setTimeout(() => navigate("/mercado-trabajos"), 1000);

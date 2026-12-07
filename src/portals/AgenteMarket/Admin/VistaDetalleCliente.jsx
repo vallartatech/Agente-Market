@@ -249,7 +249,7 @@ const VistaDetalleCliente = () => {
                     onClick={() => {
                       const session = JSON.parse(localStorage.getItem('agente_session') || '{}');
                       const role = session?.userData?.role_id;
-                      if (role === 0 || role === 1) {
+                      if (role === 0) {
                         navigate(`/detalle-propiedad/${prop.id}`);
                       } else {
                         navigate(`/detalle-propiedad/${prop.id}`);

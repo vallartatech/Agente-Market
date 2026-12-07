@@ -84,7 +84,7 @@ const ClienteHeader = ({ activeModule }) => {
     if (!user) return navigate('/');
     const role = Number(user.role_id);
     if (role === 0) navigate('/red-autonomos');
-    else if (role === 4 || role === 5) navigate('/VistaMarket');
+    else if (role === 4) navigate('/VistaMarket');
     else if (esTecnicoRed(user)) navigate('/mercado-trabajos');
     else navigate('/');
   };

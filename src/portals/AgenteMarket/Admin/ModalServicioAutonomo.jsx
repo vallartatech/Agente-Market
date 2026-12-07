@@ -959,7 +959,7 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
                               const fullName = `${t.first_name || t.name || ''} ${t.last_name || ''}`.trim() || `Técnico #${t.id}`;
                               const rol = t.rolTexto
                                 ? [t.rolTexto, t.especialidades?.[0]].filter(Boolean).join(' · ')
-                                : t.role_id === 2 ? 'Técnico Agente' : ({ 6: 'Técnico independiente', 7: 'Contratista', 8: 'Técnico de cuadrilla' }[Number(t.role_id)] || 'Técnico');
+                                : ({ 6: 'Técnico independiente', 7: 'Contratista', 8: 'Técnico de cuadrilla' }[Number(t.role_id)] || 'Técnico');
                               const iniciales = fullName.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase();
                               const elegido = String(selectedTechId) === String(t.id);
                               return (

@@ -9,7 +9,6 @@ import RegisterProperties from "./components/RegisterProperties";
 import Profile from "./components/Shared/Profile";
 import RegistroCliente from "./components/Auth/ClientRegister";
 import ActivacionCuenta from "./components/Auth/ActivacionCuenta";
-import CustomizeLogin from "./components/Auth/CustomizeLogin";
 import VistaNotificaciones from "./components/Shared/VistaNotificaciones";
 import UpdateModal from "./components/Shared/UpdateModal";
 import { esNativo } from "./plataforma";
@@ -69,10 +68,6 @@ const RedLevantamientos = lazy(() => import("./portals/AgenteMarket/Admin/VistaL
 const RedReportesGlobal = lazy(() => import("./portals/AgenteMarket/Admin/VistaReportesGlobal"));
 const RedCotizaciones = lazy(() => import("./portals/AgenteMarket/Admin/VistaCotizaciones"));
 const RedServiciosAdmin = lazy(() => import("./portals/AgenteMarket/Admin/VistaServiciosAdmin"));
-const RedBodeguero = lazy(() => import("./portals/AgenteMarket/Admin/VistaBodeguero"));
-const RedProductos = lazy(() => import("./portals/AgenteMarket/Admin/ProductosView"));
-const RedProductoDetalle = lazy(() => import("./portals/AgenteMarket/Admin/ProductoDetalleView"));
-const RedDashboard = lazy(() => import("./portals/AgenteMarket/Admin/VistaDashboard"));
 const RedSalaEsperaTecnicos = lazy(() => import("./portals/AgenteMarket/Admin/VistaSalaEsperaTecnicos"));
 const RedDetalleReporte = lazy(() => import("./portals/AgenteMarket/Admin/DetalleReporte"));
 const RedReporteTrabajoAdmin = lazy(() => import("./portals/AgenteMarket/Admin/ReporteTrabajo"));
@@ -245,9 +240,6 @@ const AppRoutes = () => {
       <Route path="/mi-perfil" element={<Profile />} />
       <Route path="/profile" element={<Profile />} />
 
-      <Route path="/detalle-producto" element={<Diferida><RedProductoDetalle /></Diferida>} />
-      <Route path="/vista-producto" element={<Diferida><RedProductos /></Diferida>} />
-      <Route path="/dashboard" element={<Diferida><RedDashboard /></Diferida>} />
       <Route path="/detalle-cliente" element={<Diferida><RedDetalleCliente /></Diferida>} />
       <Route path="/usuarios" element={<RootOMercado root={<VistaUsuarios />} red={<RedUsuarios />} />} />
       <Route path="/gestion-autonomos" element={<VistaGestionAutonomos />} />
@@ -267,8 +259,6 @@ const AppRoutes = () => {
       <Route path="/mercado-trabajos" element={<SoloRed><MercadoTrabajos /></SoloRed>} />
       <Route path="/mercado_trabajos" element={<SoloRed><MercadoTrabajos /></SoloRed>} />
 
-      <Route path="/customize-login" element={<CustomizeLogin />} />
-      <Route path="/bodeguero" element={<Diferida><RedBodeguero /></Diferida>} />
       <Route path="/detalle-propiedad/:id" element={<VistaDetallePropiedadAdmin />} />
       <Route path="/detalle-propiedad/:id/trabajo/:uid" element={<TrabajoPropiedadWrapper />} />
       <Route path="/tablero-servicios" element={<TableroServicios />} />

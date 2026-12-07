@@ -91,10 +91,6 @@ const VistaSalaEsperaTecnicos = () => {
         return '🌐 Técnico independiente';
       case 4:
         return '🏡 Cliente particular';
-      case 5:
-        return '🏢 Gestor inmobiliario';
-      case 3:
-        return '👤 Cliente';
       default:
         return '🛠️ Especialista Técnico';
     }

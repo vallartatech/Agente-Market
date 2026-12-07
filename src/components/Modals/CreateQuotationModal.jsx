@@ -295,9 +295,6 @@ const CreateQuotationModal = ({ onClose, onSuccess, prefillData }) => {
       }
 
       const procesarTransicionPorPagarLocal = (quoteCreadaDesdeApi = null) => {
-        const session = JSON.parse(localStorage.getItem('agente_session') || '{}');
-        const roleId = session?.userData?.role_id;
-        const roleName = roleId === 2 ? 'Técnico' : 'Admin';
         const { total } = tab === 'manual' ? calcularTotales() : { total: 0 };
         const nextVer = (prefillData?.version || 1) + 1;
         const folioBase = prefillData?.folio ? prefillData.folio.split('-V')[0] : (prefillData?.id ? `COT-${prefillData.id}` : `COT-${Date.now()}`);
@@ -346,8 +343,8 @@ const CreateQuotationModal = ({ onClose, onSuccess, prefillData }) => {
           concept: conceptDataObj,
           observations: observaciones,
           internal_observations: observacionesInternas,
-          created_by_role: roleName,
-          tecnico: roleId === 2 ? session?.userData?.name : (prefillData?.tecnico || null),
+          created_by_role: 'Admin',
+          tecnico: prefillData?.tecnico || null,
           created_at: new Date().toISOString()
         };
 
@@ -387,17 +384,6 @@ const CreateQuotationModal = ({ onClose, onSuccess, prefillData }) => {
           return n;
         });
 
-        if (roleId === 2) {
-          notifsAdmin.unshift({
-            id: Date.now(),
-            type: 'version_v2_tecnico',
-            title: '🛠️ Nueva Versión de Cotización (V2) por Técnico',
-            message: `El técnico ${session?.userData?.name || ''} ha generado la versión V2 para ${nuevaCotizacion.folio}.`,
-            created_at: new Date().toISOString(),
-            read_at: null,
-            data: { quote_id: nuevaCotizacion.id }
-          });
-        }
         localStorage.setItem('notificaciones_admin', JSON.stringify(notifsAdmin));
 
         // Marcar resuelta cualquier notificación de recotización para el Técnico
