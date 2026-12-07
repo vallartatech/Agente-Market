@@ -308,9 +308,6 @@ const LoginAgente = () => {
 
   // Estados para Sala de Espera / Vinculación
   const [isPendingApproval, setIsPendingApproval] = useState(false);
-  const [requiresLink, setRequiresLink] = useState(false);
-  const [pendingUserId, setPendingUserId] = useState(null);
-  const [companyCode, setCompanyCode] = useState("");
 
   // Variables para personalizar el Login
   const [backgroundSettings, setBackgroundSettings] = useState({ imageUrl: null, colorHex: '#0b0c10', appLogo: null });
@@ -794,13 +791,6 @@ const LoginAgente = () => {
         } else if (error.response.status === 403) {
           if (error.response.data?.status === 'pending') {
             setIsPendingApproval(true);
-            setRequiresLink(false);
-            return;
-          }
-          if (error.response.data?.status === 'pending_link') {
-            setIsPendingApproval(true);
-            setRequiresLink(true);
-            setPendingUserId(error.response.data.user_id);
             return;
           }
           if (error.response.data?.blocked && error.response.data?.tenant_id) {
@@ -823,25 +813,6 @@ const LoginAgente = () => {
         // El servidor sí respondió, pero falló algo al abrir la sesión en la app
         setMensaje(`Error: No se pudo abrir tu sesión. (${error?.message || "error desconocido"})`);
       }
-  };
-
-  const handleLinkCompany = async (e) => {
-    e.preventDefault();
-    setIsLoading(true);
-    setMensaje("");
-    try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/vincular-empresa`, {
-        user_id: pendingUserId,
-        company_code: companyCode
-      });
-      setIsLoading(false);
-      if (res.data.success) {
-        setRequiresLink(false);
-      }
-    } catch (err) {
-      setIsLoading(false);
-      setMensaje(err.response?.data?.message || 'Error al vincular código.');
-    }
   };
 
   const openRecoverModal = () => {
@@ -1393,26 +1364,9 @@ const LoginAgente = () => {
                         Tu cuenta está en sala de espera. Debe ser autorizada por el <strong>Administrador de tu empresa</strong> para iniciar sesión.
                       </p>
 
-                      {requiresLink ? (
-                        <form onSubmit={handleLinkCompany} className="aiw-pending-link-form">
-                          <label className="aiw-field-label">¿Trabajas para un Autónomo? Ingresa el código:</label>
-                          <input
-                            type="text"
-                            placeholder="CÓDIGO DE EMPRESA"
-                            required
-                            value={companyCode}
-                            onChange={e => setCompanyCode(e.target.value)}
-                            className="aiw-input"
-                          />
-                          <button type="submit" disabled={isLoading} className="aiw-btn-primary">
-                            {isLoading ? 'VINCULANDO...' : 'VINCULAR Y SOLICITAR ACCESO'}
-                          </button>
-                        </form>
-                      ) : (
-                        <div className="aiw-pending-status-chip">
-                          <span>⏳ Pendiente de aprobación</span>
-                        </div>
-                      )}
+                      <div className="aiw-pending-status-chip">
+                        <span>⏳ Pendiente de aprobación</span>
+                      </div>
 
                       {mensaje && (
                         <p className={`aiw-feedback-msg ${mensaje.includes("Error") ? "error" : "success"}`}>
@@ -1422,7 +1376,7 @@ const LoginAgente = () => {
 
                       <button
                         type="button"
-                        onClick={() => { setIsPendingApproval(false); setRequiresLink(false); setMensaje(""); }}
+                        onClick={() => { setIsPendingApproval(false); setMensaje(""); }}
                         className="aiw-text-link aiw-mt-md"
                       >
                         Volver al inicio de sesión
