@@ -2092,3 +2092,17 @@
   font-weight: 600;
 }
 .msa-hab-nota > svg { color: #ea580c; }
+
+/* Aviso: la solicitud se edita o borra solo mientras no haya cotización aceptada */
+.msa-ficha-aviso-edicion {
+  margin: 12px 0 0 !important;
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+  background: #fff7ed !important;
+  border: 1px solid #fed7aa !important;
+  color: #9a3412 !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  text-align: left !important;
+}

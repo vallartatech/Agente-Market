@@ -1172,6 +1172,14 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
                 </div>
               </div>
 
+              {/* Mientras nadie la toma, el cliente la edita o borra desde el expediente de la propiedad */}
+              {(solicitudExitosa.isToNetwork || solicitudExitosa.esDirigida) && (
+                <p className="msa-ficha-aviso-edicion">
+                  Puedes editar o borrar esta solicitud desde tu propiedad mientras no aceptes la cotización de un técnico.
+                  Cuando haya un trabajo en curso, ya no se podrá cambiar.
+                </p>
+              )}
+
               {solicitudExitosa.primerServicio?.descripcion && (
                 <div className="msa-ficha-desc-box">
                   <span className="msa-ficha-desc-label">Detalle reportado:</span>

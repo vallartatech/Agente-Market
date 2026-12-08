@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import {
   Check, X, CalendarClock, UserRound, ImageOff, FileText, ChevronRight, ChevronLeft, ChevronDown, Download, Hammer, ClipboardList,
-  HardHat, RefreshCw, CornerDownRight, Folder, FolderOpen,
+  HardHat, RefreshCw, CornerDownRight, Folder, FolderOpen, Pencil, Trash2,
 } from 'lucide-react';
 import {
   calcularFlujo, etiquetaEstado, etiquetaTipo, fechaHora, dinero, totalCotizacion, nombreTecnicos,
@@ -39,13 +39,25 @@ export const FlujoBarra = ({ trabajo, compacta = false }) => {
   );
 };
 
-export const TrabajoCard = ({ trabajo, onClick }) => {
+// onEditar / onBorrar: solo llegan cuando la solicitud aún se puede cambiar (sin cotización aceptada)
+export const TrabajoCard = ({ trabajo, onClick, onEditar, onBorrar }) => {
   const estado = etiquetaEstado(trabajo);
   const foto = trabajo.fotos?.[0];
   const IconoTipo = trabajo.kind === 'levantamiento' ? ClipboardList : Hammer;
+  const accion = (fn) => (e) => { e.stopPropagation(); fn(trabajo); };
 
   return (
-    <button type="button" className="xp-card xp-trabajo-card" onClick={onClick}>
+    <div
+      role="button"
+      tabIndex={0}
+      className="xp-card xp-trabajo-card"
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return;
+        e.preventDefault();
+        onClick?.();
+      }}
+    >
       <div className="xp-trabajo-foto">
         {foto ? <img src={foto} alt="" loading="lazy" /> : <span className="xp-trabajo-sinfoto"><ImageOff size={26} /></span>}
         <span className="xp-trabajo-tipo"><IconoTipo size={13} /> {etiquetaTipo(trabajo.kind)}</span>
@@ -59,9 +71,23 @@ export const TrabajoCard = ({ trabajo, onClick }) => {
           <span><UserRound size={14} /> {nombreTecnicos(trabajo)}</span>
         </div>
         <FlujoBarra trabajo={trabajo} compacta />
+        {(onEditar || onBorrar) && (
+          <div className="xp-trabajo-acciones">
+            {onEditar && (
+              <button type="button" className="xp-trabajo-accion" onClick={accion(onEditar)}>
+                <Pencil size={14} /> Editar
+              </button>
+            )}
+            {onBorrar && (
+              <button type="button" className="xp-trabajo-accion peligro" onClick={accion(onBorrar)}>
+                <Trash2 size={14} /> Borrar
+              </button>
+            )}
+          </div>
+        )}
       </div>
       <ChevronRight size={18} className="xp-trabajo-flecha" />
-    </button>
+    </div>
   );
 };
 

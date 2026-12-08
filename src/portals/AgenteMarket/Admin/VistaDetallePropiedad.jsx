@@ -12,7 +12,10 @@ import { useAuth } from '../../../context/AuthContext';
 import { esRed } from '../../../utils/entorno';
 import { TrabajoCard, CarpetasCotizaciones, LineaTiempo } from './Expediente/ExpedienteUI';
 import ModalCotizacion from './Expediente/ModalCotizacion';
-import { esActivo, esFinalizado, esCancelado, etiquetaTipo, nombreTecnicos } from './Expediente/flujoTrabajo';
+import ModalEditarSolicitud from './Expediente/ModalEditarSolicitud';
+import { esActivo, esFinalizado, esCancelado, etiquetaTipo, nombreTecnicos, API, authHeaders } from './Expediente/flujoTrabajo';
+import axios from 'axios';
+import { mostrarAviso, confirmarAccion } from '../../../utils/dialogos';
 import '../../../styles/Shared/UniversalSearch.css';
 import '../../../styles/Shared/ToolbarAcciones.css';
 import '../../../styles/AgenteMarket/Admin/ExpedientePropiedad.css';
@@ -55,6 +58,8 @@ const VistaDetallePropiedad = () => {
   const enRed = esRed(user);
   // Cotización abierta en el modal: { cotizacion, trabajo }
   const [cotAbierta, setCotAbierta] = useState(null);
+  // Solicitud abierta en el modal de edición
+  const [editando, setEditando] = useState(null);
   const filtroRef = useRef(null);
 
   useEffect(() => {
@@ -113,6 +118,26 @@ const VistaDetallePropiedad = () => {
     })).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha))),
     [trabajos]
   );
+
+  // Solicitud sin cotización aceptada: el cliente todavía la puede editar o borrar
+  const accionesDe = (t) => (enRed && t.kind === 'trabajo' && t.editable
+    ? { onEditar: setEditando, onBorrar: borrarSolicitud }
+    : {});
+
+  const borrarSolicitud = async (t) => {
+    const ok = await confirmarAccion(
+      `Se borrará "${t.titulo || 'esta solicitud'}"${t.en_mercado ? ' y dejará de verse en el Mercado; las ofertas que tenga se descartarán' : ''}. Esta acción no se puede deshacer.`,
+      { titulo: '¿Borrar la solicitud?', peligro: true }
+    );
+    if (!ok) return;
+    try {
+      await axios.delete(`${API}/work-orders/${t.id}/solicitud`, { headers: authHeaders() });
+      mostrarAviso('✅ Solicitud eliminada.');
+    } catch (err) {
+      mostrarAviso(err.response?.data?.message || 'No se pudo borrar la solicitud.');
+    }
+    recargar(true);
+  };
 
   const cambiarTab = (key) => setSearchParams(key === 'datos' ? {} : { tab: key }, { replace: true });
   const abrirTrabajo = (uid, tabTrabajo) =>
@@ -246,11 +271,11 @@ const VistaDetallePropiedad = () => {
                         <div key={g.lote} className="mt-lote-grupo">
                           <p className="mt-lote-titulo"><Layers size={15} /> Lote de {g.trabajos.length} trabajos <span>{g.lote}</span></p>
                           {g.trabajos.map((t) => (
-                            <TrabajoCard key={t.uid} trabajo={t} onClick={() => abrirTrabajo(t.uid)} />
+                            <TrabajoCard key={t.uid} trabajo={t} onClick={() => abrirTrabajo(t.uid)} {...accionesDe(t)} />
                           ))}
                         </div>
                       ) : (
-                        <TrabajoCard key={g.trabajos[0].uid} trabajo={g.trabajos[0]} onClick={() => abrirTrabajo(g.trabajos[0].uid)} />
+                        <TrabajoCard key={g.trabajos[0].uid} trabajo={g.trabajos[0]} onClick={() => abrirTrabajo(g.trabajos[0].uid)} {...accionesDe(g.trabajos[0])} />
                       )))}
                     </div>
                   ) : (
@@ -299,6 +324,15 @@ const VistaDetallePropiedad = () => {
           cotizacion={cotAbierta.cotizacion}
           trabajo={cotAbierta.trabajo}
           onClose={() => setCotAbierta(null)}
+        />
+      )}
+
+      {editando && (
+        <ModalEditarSolicitud
+          trabajo={editando}
+          propertyId={id}
+          onClose={() => setEditando(null)}
+          onGuardado={() => { setEditando(null); recargar(true); }}
         />
       )}
 
