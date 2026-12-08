@@ -146,6 +146,9 @@ const VistaCotizaciones = () => {
 
   const { user } = useAuth();
   const [esCliente, setEsCliente] = useState(false);
+  // El cliente de la red (rol 4) usa la vista con tarjetas, pero sin las herramientas del Admin
+  // (crear/recotizar cotizaciones, validar pagos, comentarios internos, filtros "creada por")
+  const verHerramientasAdmin = !esCliente && !usaSelectorRed(user);
   const [usuarioId, setUsuarioId] = useState(null);
   const [rechazando, setRechazando] = useState(false);
   const [motivoRechazo, setMotivoRechazo] = useState('');
@@ -940,7 +943,7 @@ const VistaCotizaciones = () => {
           : <><Eye size={16} color="#ffffff" strokeWidth={2.4} /> VER</>}
       </button>
       {/* Botón para recotizar si fue solicitada recotización */}
-      {!esCliente && (c.status?.toLowerCase().includes('recotiza') || c.estado?.toLowerCase().includes('recotiza') || c.recotizacionSolicitada) && (
+      {verHerramientasAdmin && (c.status?.toLowerCase().includes('recotiza') || c.estado?.toLowerCase().includes('recotiza') || c.recotizacionSolicitada) && (
         <button
           className="btn-view-detail"
           style={{ background: '#f26624', color: 'white', border: 'none', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
@@ -954,7 +957,7 @@ const VistaCotizaciones = () => {
         </button>
       )}
       {/* Botón para editar si está rechazada */}
-      {!esCliente && c.status === 'Rechazado' && (
+      {verHerramientasAdmin && c.status === 'Rechazado' && (
         <button
           className="btn-view-detail"
           style={{ background: '#3b82f6', color: 'white', border: 'none' }}
@@ -968,7 +971,7 @@ const VistaCotizaciones = () => {
         </button>
       )}
       {/* Solo mostrar acciones de asignación si es admin y está aprobada */}
-      {!esCliente && !esTecnico && filtro === 'Aprobado' && (
+      {verHerramientasAdmin && !esTecnico && filtro === 'Aprobado' && (
         c.tecnico ? (
           // Mostrar cuando YA está asignado
           <>
@@ -1084,7 +1087,7 @@ const VistaCotizaciones = () => {
                   </button>
                 ))}
 
-                {!esCliente && !esTecnico && (
+                {verHerramientasAdmin && !esTecnico && (
                   <>
                     <span className="cotiz-filter-section">CREADA POR</span>
                     {[
@@ -1136,7 +1139,7 @@ const VistaCotizaciones = () => {
           </div>
 
           {/* Botón Nueva cotización (o Explorar red para técnicos de la red) */}
-          {!esCliente && (
+          {verHerramientasAdmin && (
             (() => {
               const session = JSON.parse(localStorage.getItem('agente_session') || '{}');
               const esRed = session?.userData?.role_id === 8;
@@ -1558,7 +1561,7 @@ const VistaCotizaciones = () => {
 
               <div className="modal-body-content cotiz-detail-body">
                 
-                {cotizacionSeleccionada.created_by_role === 'Técnico' && !esCliente && (
+                {cotizacionSeleccionada.created_by_role === 'Técnico' && verHerramientasAdmin && (
                   <div style={{ background: '#f8fafc', padding: '12px', borderRadius: '8px', borderLeft: '4px solid #f26624', marginBottom: '15px' }}>
                     <p style={{ margin: 0, fontSize: '0.95rem', color: '#334155', fontWeight: '600' }}>
                       🛠️ Propuesta técnica enviada al Administrador
@@ -1655,7 +1658,7 @@ const VistaCotizaciones = () => {
                   renderConceptoDetalle(cotizacionSeleccionada.concept)
                 )}
 
-                {cotizacionSeleccionada.status === 'Aprobado' && !esCliente && (
+                {cotizacionSeleccionada.status === 'Aprobado' && verHerramientasAdmin && (
                     <div style={{ marginTop: '20px', padding: '15px', background: '#f0fdf4', borderRadius: '12px', border: '1px solid #16a34a', textAlign: 'center' }}>
                       <p style={{ margin: '0 0 10px 0', color: '#16a34a', fontWeight: 'bold' }}>✅ ESTA COTIZACIÓN HA SIDO APROBADA</p>
                       {esTecnico ? (
@@ -1676,7 +1679,7 @@ const VistaCotizaciones = () => {
                     </div>
                   )}
 
-                {cotizacionSeleccionada.status === 'Rechazado' && !esCliente && (
+                {cotizacionSeleccionada.status === 'Rechazado' && verHerramientasAdmin && (
                     <div style={{ marginTop: '20px', padding: '15px', background: '#fef2f2', borderRadius: '12px', border: '1px solid #ef4444', textAlign: 'center' }}>
                       <p style={{ margin: '0 0 10px 0', color: '#ef4444', fontWeight: 'bold' }}>❌ ESTA COTIZACIÓN HA SIDO RECHAZADA / CANCELADA</p>
                       {cotizacionSeleccionada.is_network_quote ? (
@@ -1802,7 +1805,7 @@ const VistaCotizaciones = () => {
                   </div>
                 )}
 
-                {!esCliente && cotizacionSeleccionada.internal_observations && (
+                {verHerramientasAdmin && cotizacionSeleccionada.internal_observations && (
                   <div className="cotiz-detail-note interna">
                     <h4>Comentarios internos</h4>
                     <p>
@@ -1838,7 +1841,7 @@ const VistaCotizaciones = () => {
                       />
                       <p style={{ fontSize: '0.8rem', color: '#64748b', margin: '5px 0 10px 0' }}>Click para ampliar</p>
                       
-                      {!esCliente && (cotizacionSeleccionada.status === 'Pago en Revisión' || cotizacionSeleccionada.payment_status === 'Pago en Revisión') && (
+                      {verHerramientasAdmin && (cotizacionSeleccionada.status === 'Pago en Revisión' || cotizacionSeleccionada.payment_status === 'Pago en Revisión') && (
                         <button 
                           onClick={handleValidarPago}
                           disabled={procesando}
@@ -2085,7 +2088,7 @@ const VistaCotizaciones = () => {
                       ? (parseFloat(cotizacionSeleccionada.remaining_amount) || (calcularMontoEfectivoBanner(cotizacionSeleccionada) * 0.40))
                       : calcularMontoEfectivoBanner(cotizacionSeleccionada);
 
-                    if (!esCliente && !esTecnico) {
+                    if (verHerramientasAdmin && !esTecnico) {
                       return (
                         <div style={{ width: '100%', marginBottom: '20px', marginTop: '15px', border: '2px solid #f59e0b', borderRadius: '12px', overflow: 'hidden' }}>
                           <div style={{ background: 'linear-gradient(135deg, #d97706, #b45309)', padding: '12px 18px', display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -2138,7 +2141,7 @@ const VistaCotizaciones = () => {
             <div className="modal-footer-btns cotiz-detail-footer">
                   
                   {/* SECCIÓN ESPECIAL ADMIN: ACCIONES DE GENERACIÓN / DERIVACIÓN */}
-                  {!esCliente && !esTecnico && (
+                  {verHerramientasAdmin && !esTecnico && (
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '8px', width: '100%', marginBottom: '2px' }}>
                       {cotizacionSeleccionada.created_by_role === 'Técnico' && (
                         <button 
@@ -2189,7 +2192,7 @@ const VistaCotizaciones = () => {
                   )}
 
                   {/* Seccion de Recotización / Opciones de Versión V2 */}
-                  {!esCliente && (cotizacionSeleccionada.status?.toLowerCase().includes('recotiza') || cotizacionSeleccionada.estado?.toLowerCase().includes('recotiza') || cotizacionSeleccionada.recotizacionSolicitada) && (
+                  {verHerramientasAdmin && (cotizacionSeleccionada.status?.toLowerCase().includes('recotiza') || cotizacionSeleccionada.estado?.toLowerCase().includes('recotiza') || cotizacionSeleccionada.recotizacionSolicitada) && (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', width: '100%', marginBottom: '6px', background: 'linear-gradient(135deg, #fff7ed 0%, #ffedd5 100%)', padding: '12px 14px', borderRadius: '10px', border: '1.5px solid #fed7aa', boxShadow: '0 3px 10px rgba(249, 115, 22, 0.08)' }}>
                       <div style={{ color: '#c2410c', fontSize: '0.86rem', fontWeight: '800', display: 'flex', alignItems: 'center', gap: '6px' }}>
                         <RefreshCw size={16} className="spin-slow" /> El cliente solicitó recotizar este servicio por caducidad.
@@ -2337,7 +2340,7 @@ const VistaCotizaciones = () => {
                   )}
 
                   {/* ROW: Validación de Pago (Solo Admin) */}
-                  {!esCliente && !esTecnico && cotizacionSeleccionada.status === 'Pago en Revisión' && (
+                  {verHerramientasAdmin && !esTecnico && cotizacionSeleccionada.status === 'Pago en Revisión' && (
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px', width: '100%', marginBottom: '8px' }}>
                       {cotizacionSeleccionada.payment_receipt_path && (
                         <button 
