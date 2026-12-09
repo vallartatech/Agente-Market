@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useNavigate } from 'react-router-dom'; // IMPORTANTE
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { Plus, ArrowLeft, ImageIcon, Loader2, Edit3, Eye, X, Trash2 } from 'lucide-react';
 import '../../../styles/AgenteMarket/Admin/DetalleReporte.css';
 import '../../../styles/AgenteMarket/Tecnico/RegistroDetalleHabitacion.css';
@@ -137,16 +137,16 @@ const DetalleReporte = () => {
 
     const cargarReporte = async () => {
         try {
-            const token = localStorage.getItem('agente_token');
+            const token = getToken();
             
             // ✅ DETECTAMOS SI EL ID ES DE PROPIEDAD O DE SERVICIO
-            let url = `${import.meta.env.VITE_API_BASE_URL}/servicios/${id}`;
+            let url = `${API_URL}/servicios/${id}`;
             if (id && id.toString().startsWith('prop_')) {
                 const realPropId = id.replace('prop_', '');
-                url = `${import.meta.env.VITE_API_BASE_URL}/properties/${realPropId}/inventory-report`;
+                url = `${API_URL}/properties/${realPropId}/inventory-report`;
             }
 
-            const respuesta = await axios.get(url, { 
+            const respuesta = await api.get(url, { 
                 headers: { 'Authorization': `Bearer ${token}` } 
             });
             
@@ -184,13 +184,13 @@ const DetalleReporte = () => {
         
         setGuardandoArea(true);
         try {
-            const token = localStorage.getItem('agente_token');
+            const token = getToken();
             const formData = new FormData();
             formData.append('property_id', datosBD.property_id);
             formData.append('name', nombreZona.toUpperCase());
             formData.append('description', '');
             
-            await axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-areas`, formData, {
+            await api.post(`${API_URL}/property-areas`, formData, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             
@@ -212,14 +212,14 @@ const DetalleReporte = () => {
         
         setGuardandoArea(true);
         try {
-            const token = localStorage.getItem('agente_token');
+            const token = getToken();
             const formData = new FormData();
             formData.append('property_id', datosBD.property_id);
             formData.append('parent_id', zonaParaNuevoEspacio);
             formData.append('name', nombreEspacio.toUpperCase());
             formData.append('description', '');
             
-            await axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-areas`, formData, {
+            await api.post(`${API_URL}/property-areas`, formData, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             
@@ -288,15 +288,15 @@ const DetalleReporte = () => {
     // --- FUNCIONES PARA EDITAR/ELIMINAR ZONAS ---
     const obtenerIdZona = async (nombreZona) => {
         try {
-            const token = localStorage.getItem('agente_token');
+            const token = getToken();
             // Primero obtener el property_id usando el curp
-            const propRes = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/properties/by-curp/${datosBD.identificador_curp}`, {
+            const propRes = await api.get(`${API_URL}/properties/by-curp/${datosBD.identificador_curp}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             const propertyId = propRes.data.id;
             
             // Obtener las áreas de la propiedad
-            const areasRes = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/properties/${propertyId}/areas`, {
+            const areasRes = await api.get(`${API_URL}/properties/${propertyId}/areas`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             const areas = areasRes.data;
@@ -316,8 +316,8 @@ const DetalleReporte = () => {
         
         if (await confirmarAccion(`¿Estás seguro de eliminar la zona "${nombreZona}" y todo su contenido? Esta acción no se puede deshacer.`)) {
             try {
-                const token = localStorage.getItem('agente_token');
-                await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/property-areas/${idZona}`, {
+                const token = getToken();
+                await api.delete(`${API_URL}/property-areas/${idZona}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 mostrarAviso("Zona eliminada con éxito.");
@@ -336,8 +336,8 @@ const DetalleReporte = () => {
         if (!idZona) return mostrarAviso("Error: No se pudo localizar la zona en la base de datos.");
 
         try {
-            const token = localStorage.getItem('agente_token');
-            await axios.put(`${import.meta.env.VITE_API_BASE_URL}/property-areas/${idZona}`, 
+            const token = getToken();
+            await api.put(`${API_URL}/property-areas/${idZona}`, 
                 { name: nuevoNombreZona.toUpperCase() },
                 { headers: { 'Authorization': `Bearer ${token}` } }
             );
@@ -354,8 +354,8 @@ const DetalleReporte = () => {
         if (!idElemento) return mostrarAviso("Error: ID del elemento no encontrado. No se puede eliminar.");
         if (await confirmarAccion("¿Seguro que deseas eliminar este elemento? Esta acción no se puede deshacer.")) {
             try {
-                const token = localStorage.getItem('agente_token');
-                await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/property-components/${idElemento}`, {
+                const token = getToken();
+                await api.delete(`${API_URL}/property-components/${idElemento}`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 mostrarAviso("Elemento eliminado.");
@@ -428,8 +428,8 @@ const DetalleReporte = () => {
         if (!await confirmarAccion("¿Seguro que deseas eliminar esta categoría? Se eliminarán también todos los elementos dentro de ella.")) return;
 
         try {
-            const token = localStorage.getItem('agente_token');
-            await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/property-categories/${idCategoria}`, {
+            const token = getToken();
+            await api.delete(`${API_URL}/property-categories/${idCategoria}`, {
                 headers: { 'Authorization': `Bearer ${token}` }
             });
             mostrarAviso("Categoría eliminada.");
@@ -450,8 +450,8 @@ const DetalleReporte = () => {
         if (!idArea) return mostrarAviso("Error: No se encontró el ID de la habitación.");
 
         try {
-            const token = localStorage.getItem('agente_token');
-            await axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-categories`, {
+            const token = getToken();
+            await api.post(`${API_URL}/property-categories`, {
                 property_area_id: idArea,
                 name: nuevaCategoria
             }, {
@@ -477,7 +477,7 @@ const DetalleReporte = () => {
         if (!idArea) return mostrarAviso("Error: No se encontró el ID de la habitación. (Intenta recargar la página)");
 
         try {
-            const token = localStorage.getItem('agente_token');
+            const token = getToken();
             const formData = new FormData();
             formData.append('property_area_id', idArea);
             formData.append('category', elementoActual.category);
@@ -496,11 +496,11 @@ const DetalleReporte = () => {
 
             if (elementoActual.id) {
                 formData.append('_method', 'PUT');
-                await axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-components/${elementoActual.id}`, formData, {
+                await api.post(`${API_URL}/property-components/${elementoActual.id}`, formData, {
                     headers: { 'Content-Type': 'multipart/form-data', 'Authorization': `Bearer ${token}` }
                 });
             } else {
-                await axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-components`, formData, {
+                await api.post(`${API_URL}/property-components`, formData, {
                     headers: { 'Content-Type': 'multipart/form-data', 'Authorization': `Bearer ${token}` }
                 });
             }
@@ -580,7 +580,7 @@ const DetalleReporte = () => {
                 data.append('file', archivoFisico);
             }
 
-            await axios.post(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones`, data);
+            await api.post(`${API_URL}/cotizaciones`, data);
             mostrarAviso("¡Cotización guardada exitosamente!");
             setMostrarCotizacion(false);
         } catch (error) {

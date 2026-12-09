@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
-import axios from "axios";
+import api, { API_URL, getToken } from "../../../api";
 import { 
   User, 
   LogOut, 
@@ -107,16 +107,16 @@ const VistaLevantamientos = () => {
   const cargarDatos = async () => {
     setCargando(true);
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
       const peticiones = [
-        axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios`, { headers }),
-        axios.get(`${import.meta.env.VITE_API_BASE_URL}/propiedades`, { headers })
+        api.get(`${API_URL}/servicios`, { headers }),
+        api.get(`${API_URL}/propiedades`, { headers })
       ];
 
       if (!isClient) {
-        peticiones.push(axios.get(`${import.meta.env.VITE_API_BASE_URL}/usuarios/tecnicos`, { headers }));
+        peticiones.push(api.get(`${API_URL}/usuarios/tecnicos`, { headers }));
       }
 
       const respuestas = await Promise.all(peticiones);
@@ -226,14 +226,14 @@ const VistaLevantamientos = () => {
   const manejarConfirmarAgenda = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const payload = {
         tecnico_id: datosAsignacion.tecnico_id,
         scheduled_start: `${datosAsignacion.fecha} ${datosAsignacion.hora}:00`,
       };
 
-      const respuesta = await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/servicios/${servicioSeleccionado.id}/asignar`,
+      const respuesta = await api.put(
+        `${API_URL}/servicios/${servicioSeleccionado.id}/asignar`,
         payload,
         { headers: { 'Authorization': `Bearer ${token}` } }
       );
@@ -264,9 +264,9 @@ const VistaLevantamientos = () => {
 
   const confirmarCitaCliente = async () => {
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
-      const respuesta = await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/servicios/${servicioSeleccionado.id}/confirmar-cliente`,
+      const token = getToken();
+      const respuesta = await api.put(
+        `${API_URL}/servicios/${servicioSeleccionado.id}/confirmar-cliente`,
         {},
         { headers: { 'Authorization': `Bearer ${token}` } }
       );
@@ -283,13 +283,13 @@ const VistaLevantamientos = () => {
   const enviarReprogramacion = async (e) => {
     e.preventDefault();
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const payload = {
         fecha_sugerida: fechaSugerida,
         motivo: motivoReprogramar,
       };
-      const respuesta = await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/servicios/${servicioSeleccionado.id}/solicitar-reprogramacion`,
+      const respuesta = await api.put(
+        `${API_URL}/servicios/${servicioSeleccionado.id}/solicitar-reprogramacion`,
         payload,
         { headers: { 'Authorization': `Bearer ${token}` } }
       );

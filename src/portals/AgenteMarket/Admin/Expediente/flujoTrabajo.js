@@ -1,10 +1,11 @@
+import { API_URL, getToken } from '../../../../api';
 // Lógica compartida del expediente de una propiedad:
 // pasos del flujo, etiquetas de estado e historial de cada trabajo.
 
-export const API = import.meta.env.VITE_API_BASE_URL;
+export const API = API_URL;
 
 export const authHeaders = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import "../../../styles/AgenteMarket/Tecnico/CheckList.css";
 import Header from "../../../components/Shared/Header";
+import { API_URL, getToken } from '../../../api';
 
 const CheckList = () => {
   const navigate = useNavigate();
@@ -24,8 +25,8 @@ const CheckList = () => {
 
   const cargarServicio = async () => {
     try {
-      const token = localStorage.getItem('agente_token');
-      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/servicios/${id}`, {
+      const token = getToken();
+      const res = await fetch(`${API_URL}/servicios/${id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -45,8 +46,8 @@ const CheckList = () => {
 
   const guardarProgreso = async (nuevoItems) => {
     try {
-      const token = localStorage.getItem('agente_token');
-      await fetch(`${import.meta.env.VITE_API_BASE_URL}/servicios/${id}/asignar-trabajo`, {
+      const token = getToken();
+      await fetch(`${API_URL}/servicios/${id}/asignar-trabajo`, {
         method: 'PUT',
         headers: { 
           'Authorization': `Bearer ${token}`,
@@ -65,8 +66,8 @@ const CheckList = () => {
   // Let's use that one.
   const guardarProgresoReal = async (nuevoItems) => {
     try {
-      const token = localStorage.getItem('agente_token');
-      await fetch(`${import.meta.env.VITE_API_BASE_URL}/servicios/${id}`, {
+      const token = getToken();
+      await fetch(`${API_URL}/servicios/${id}`, {
         method: 'PUT',
         headers: { 
           'Authorization': `Bearer ${token}`,

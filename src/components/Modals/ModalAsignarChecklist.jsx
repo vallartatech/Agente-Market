@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api, { API_URL } from '../../api';
 import { X, Save, Plus, Trash2, CheckCircle, Wrench, Package, Settings } from 'lucide-react';
 import { mostrarAviso } from '../../utils/dialogos';
 
@@ -30,7 +30,7 @@ const ModalAsignarChecklist = ({ workOrder, onClose, onAssign }) => {
 
   const fetchTemplates = async () => {
     try {
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/checklist-templates`);
+      const res = await api.get(`${API_URL}/checklist-templates`);
       setTemplates(Array.isArray(res.data) ? res.data : []);
     } catch (e) {
       console.error(e);
@@ -72,7 +72,7 @@ const ModalAsignarChecklist = ({ workOrder, onClose, onAssign }) => {
     if (!newTemplateName.trim()) return mostrarAviso("Por favor ingresa un nombre para la plantilla");
     setSavingTemplate(true);
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/checklist-templates`, {
+      const res = await api.post(`${API_URL}/checklist-templates`, {
         name: newTemplateName,
         content: checklist
       });
@@ -90,7 +90,7 @@ const ModalAsignarChecklist = ({ workOrder, onClose, onAssign }) => {
   const handleSubmit = async () => {
     setLoading(true);
     try {
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/work-orders/${workOrder.dbId}/assign`, {
+      await api.put(`${API_URL}/work-orders/${workOrder.dbId}/assign`, {
         custom_checklist: checklist
       });
       mostrarAviso("Checklist asignado correctamente");

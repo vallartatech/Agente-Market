@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import Header from '../../../components/Shared/Header';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { UserCheck, Clock, Phone, Mail, RefreshCw, CheckCircle, AlertCircle, Eye, X, MessageSquare, Building2, Calendar, User, ShieldCheck, Lightbulb } from 'lucide-react';
@@ -35,10 +35,10 @@ const VistaSalaEsperaTecnicos = () => {
   // Cuántos perfiles esperan validación (para el número de la pestaña)
   useEffect(() => {
     if (!puedeValidar) return;
-    axios.get(`${import.meta.env.VITE_API_BASE_URL}/admin/perfiles-profesionales`, { params: { estado: 'en_revision' } })
+    api.get(`${API_URL}/admin/perfiles-profesionales`, { params: { estado: 'en_revision' } })
       .then(res => setPorValidar((res.data.data || []).length))
       .catch(() => {});
-    axios.get(`${import.meta.env.VITE_API_BASE_URL}/admin/especialidades/sugerencias`, { params: { estado: 'pendiente' } })
+    api.get(`${API_URL}/admin/especialidades/sugerencias`, { params: { estado: 'pendiente' } })
       .then(res => setHabilidadesPendientes((res.data.data || []).length))
       .catch(() => {});
   }, [puedeValidar]);
@@ -47,7 +47,7 @@ const VistaSalaEsperaTecnicos = () => {
     setLoading(true);
     setMessage('');
     try {
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenants/pending-technicians`);
+      const res = await api.get(`${API_URL}/tenants/pending-technicians`);
       if (res.data.success) {
         setPendingTechs(res.data.pending_technicians);
       }
@@ -69,7 +69,7 @@ const VistaSalaEsperaTecnicos = () => {
     }
 
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/tenants/approve-technician/${userId}`);
+      const res = await api.post(`${API_URL}/tenants/approve-technician/${userId}`);
       if (res.data.success) {
         mostrarAviso('✅ ' + res.data.message);
         setSelectedTechDetails(null);

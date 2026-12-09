@@ -1,5 +1,5 @@
 import { useState } from "react";
-import axios from "axios";
+import api, { API_URL } from "../../api";
 import { CreditCard, ShieldCheck } from "lucide-react";
 import { sinVentasDigitales } from "../../plataforma";
 
@@ -58,8 +58,8 @@ const ModalCompraEspacios = ({ isOpen, onClose, tenantId, userId, planName }) =>
 
     try {
       const origin = window.location.origin;
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/mercadopago/subscription/${targetId}`,
+      const res = await api.post(
+        `${API_URL}/mercadopago/subscription/${targetId}`,
         {
           plan_option: "monthly",
           type: "extra_property",

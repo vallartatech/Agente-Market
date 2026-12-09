@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../api';
 import { X, Plus, Trash2, Camera, FileText, Upload, Pencil } from 'lucide-react';
 import '../../styles/AgenteMarket/Base/Tecnico/TrabajoPropiedad.css';
 import '../../styles/Shared/ModalCrearCotizacion.css';
@@ -161,7 +161,7 @@ const ModalCrearCotizacion = ({
         }
       }
 
-      const token = localStorage.getItem('token') || localStorage.getItem('agente_token');
+      const token = getToken();
       const authHeaders = {
         'Content-Type': 'multipart/form-data',
         ...(token ? { Authorization: `Bearer ${token}` } : {})
@@ -169,11 +169,11 @@ const ModalCrearCotizacion = ({
 
       let res;
       if (cotizacionExistente && cotizacionExistente.id && !String(cotizacionExistente.id).startsWith('net_')) {
-        res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cotizacionExistente.id}/update`, formData, {
+        res = await api.post(`${API_URL}/cotizaciones/${cotizacionExistente.id}/update`, formData, {
           headers: authHeaders
         });
       } else {
-        res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones`, formData, {
+        res = await api.post(`${API_URL}/cotizaciones`, formData, {
           headers: authHeaders
         });
       }

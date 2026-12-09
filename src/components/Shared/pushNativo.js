@@ -2,6 +2,7 @@
 // de la app, así que el plugin oficial pide permiso y entrega el token de APNs, y el backend lo da de
 // alta en OneSignal a nombre del usuario (external_id). Así le llegan los mismos avisos que en la web.
 import axios from 'axios';
+import api, { API_URL } from '../../api';
 import { PushNotifications } from '@capacitor/push-notifications';
 import { esIOS, URL_PUBLICA } from '../../plataforma';
 
@@ -43,7 +44,7 @@ export const registrarPushNativo = async (userId) => {
     if (permiso.receive !== 'granted') return false;
 
     const token = await pedirToken();
-    const { data } = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/push/ios/registrar`, { token });
+    const { data } = await api.post(`${API_URL}/push/ios/registrar`, { token });
     localStorage.setItem(CLAVE, JSON.stringify({ userId: String(userId), subscriptionId: data?.subscription_id || null }));
     return Boolean(data?.ok);
   } catch (error) {
@@ -62,8 +63,8 @@ export const darDeBajaPushNativo = () => {
   localStorage.removeItem(CLAVE);
   const autorizacion = axios.defaults.headers.common['Authorization'];
   if (!guardado?.subscriptionId || !autorizacion) return;
-  axios.post(
-    `${import.meta.env.VITE_API_BASE_URL}/push/ios/baja`,
+  api.post(
+    `${API_URL}/push/ios/baja`,
     { subscription_id: guardado.subscriptionId },
     { headers: { Authorization: autorizacion } }
   ).catch((error) => console.warn('[Push iOS] No se pudo dar de baja el dispositivo:', error));

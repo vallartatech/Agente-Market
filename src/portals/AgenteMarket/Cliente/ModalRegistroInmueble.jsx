@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import {
   Type,
   Camera,
@@ -196,7 +196,7 @@ const ModalRegistroInmueble = ({ isOpen, onClose, onSuccess, user }) => {
     setLoading(true);
 
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       const dataToSend = new FormData();
 
       dataToSend.append('property_name', formData.property_name.trim());
@@ -222,8 +222,8 @@ const ModalRegistroInmueble = ({ isOpen, onClose, onSuccess, user }) => {
         dataToSend.append('foto_fachada', fotoFile);
       }
 
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/registro-propiedad`,
+      const res = await api.post(
+        `${API_URL}/registro-propiedad`,
         dataToSend,
         {
           headers: {

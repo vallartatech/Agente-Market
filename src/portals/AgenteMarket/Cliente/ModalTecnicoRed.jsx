@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import { X, Loader2, History, AlertCircle } from 'lucide-react';
 import FichaTecnicoQr from '../Shared/FichaTecnicoQr';
 import ContratarTecnico from '../Shared/ContratarTecnico';
 import '../../../styles/AgenteMarket/Shared/TecnicoQr.css';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 const fechaCorta = (valor) => {
   if (!valor) return '';
@@ -45,7 +45,7 @@ const ModalTecnicoRed = ({ tecnico = null, codigo = null, pie = null, onContrata
     setError(null);
     setSinQr(null);
     const url = codigo ? `${API}/red/qr/${codigo}` : `${API}/mis-tecnicos/${tecnico.id}/detalle`;
-    axios.get(url)
+    api.get(url)
       .then((r) => { if (vivo) { setPerfil(r.data.data); setRelacion(r.data.relacion || null); } })
       .catch((e) => {
         if (!vivo) return;

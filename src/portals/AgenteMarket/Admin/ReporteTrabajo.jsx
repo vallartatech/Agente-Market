@@ -2,7 +2,7 @@
 import React, { useRef, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import axios from "axios";
+import api, { API_URL } from "../../../api";
 import "../../../styles/AgenteMarket/Admin/ReporteTrabajo.css";
 import logo from '../../../assets/Logo3.png';
 import { Printer, ChevronLeft, Save, Trash2, X, Maximize2, Plus, Calendar, Clock } from 'lucide-react';
@@ -89,10 +89,10 @@ const ReporteTrabajo = () => {
       }
       try {
         // 1. Intentar cargar reporte final guardado
-        const resFinal = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios/${rawTrabajoId || trabajoId}/final-report`);
+        const resFinal = await api.get(`${API_URL}/servicios/${rawTrabajoId || trabajoId}/final-report`);
         
         // 2. Cargar datos del servicio/cliente reales de la BD SIEMPRE
-        const resService = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios/${rawTrabajoId || trabajoId}`);
+        const resService = await api.get(`${API_URL}/servicios/${rawTrabajoId || trabajoId}`);
         const s = resService.data;
         
         const isInvalid = (val) => !val || val === "Sin Propietario" || val === "Dirección no registrada" || val === "Propiedad Sin Nombre" || val === "N/A" || val === "Cargando..." || val === "Usuario" || (typeof val === 'string' && val.trim() === "");
@@ -208,7 +208,7 @@ const ReporteTrabajo = () => {
       const isWorkOrder = rawTrabajoId?.toString().includes('work_order');
       const apiId = isWorkOrder ? `work_order-${trabajoId}` : (rawTrabajoId?.toString().includes('servicio') ? `servicio-${trabajoId}` : trabajoId);
 
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/servicios/${apiId}/final-report`, {
+      await api.post(`${API_URL}/servicios/${apiId}/final-report`, {
         ...reportData,
         service_id: isWorkOrder ? null : trabajoId,
         work_order_id: isWorkOrder ? trabajoId : null

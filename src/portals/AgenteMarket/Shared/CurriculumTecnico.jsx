@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import {
   X, Loader2, ShieldCheck, GraduationCap, Briefcase, Award, Star, Clock, CheckCircle2,
   Receipt, Banknote, CreditCard, Landmark, Hourglass, CalendarDays, Wrench, Quote,
@@ -12,7 +12,7 @@ import '../../../styles/AgenteMarket/Shared/CurriculumTecnico.css';
 // Los datos vienen de GET /tecnicos/{id}/perfil-profesional. No se muestran teléfono, correo ni
 // datos bancarios: el contacto y el pago van por la app.
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 const anio = (iso) => (iso ? new Date(iso).getFullYear() : null);
 const hoy = () => new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -52,7 +52,7 @@ const CurriculumTecnico = ({ tecnicoId, respaldo = null, onCerrar }) => {
   useEffect(() => {
     let cancelado = false;
     setCargando(true);
-    axios.get(`${API}/tecnicos/${tecnicoId}/perfil-profesional`)
+    api.get(`${API}/tecnicos/${tecnicoId}/perfil-profesional`)
       .then((res) => { if (!cancelado) setPerfil(res.data.data); })
       .catch(() => { if (!cancelado) setPerfil(desdeRespaldo(respaldo || {})); })
       .finally(() => { if (!cancelado) setCargando(false); });

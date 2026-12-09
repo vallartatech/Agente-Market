@@ -3,15 +3,15 @@
 // aquí el cliente las acepta o las rechaza sin salir del trabajo.
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import Swal from 'sweetalert2';
 import { Check, X, FileText, CheckCircle2, XCircle, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
 import { dinero } from '../Shared/segundaCotizacionApi';
 import '../../../styles/AgenteMarket/Shared/SegundaCotizacion.css';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 const headers = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -52,7 +52,7 @@ const CotizacionesOrdenCliente = ({ workOrderId, onCambio }) => {
   const cargar = useCallback(async () => {
     if (!workOrderId) return;
     try {
-      const res = await axios.get(`${API}/cotizaciones`, { headers: headers() });
+      const res = await api.get(`${API}/cotizaciones`, { headers: headers() });
       const todas = res.data?.data || res.data || [];
       setCotizaciones((Array.isArray(todas) ? todas : [])
         .filter((c) => Number(c.work_order_id) === Number(workOrderId))
@@ -105,7 +105,7 @@ const CotizacionesOrdenCliente = ({ workOrderId, onCambio }) => {
     try {
       const payload = { status: aceptar ? 'Aprobado' : 'Rechazado' };
       if (motivo) payload.rejection_reason = motivo;
-      await axios.put(`${API}/cotizaciones/${cot.id}/status`, payload, { headers: headers() });
+      await api.put(`${API}/cotizaciones/${cot.id}/status`, payload, { headers: headers() });
       await cargar();
       onCambio?.();
       Swal.fire({

@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { Camera, ChevronLeft, Loader2, Upload, RefreshCw } from 'lucide-react';
 import SelectorOrigenFoto from '../../../components/Shared/SelectorOrigenFoto';
 import { ETAPAS_EVIDENCIA } from '../Shared/etapasEvidencia';
@@ -73,7 +73,7 @@ const NuevoReporte = () => {
 
     setIsSubmitting(true);
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = {
         'Content-Type': 'multipart/form-data',
         ...(token ? { Authorization: `Bearer ${token}` } : {})
@@ -85,7 +85,7 @@ const NuevoReporte = () => {
       formData.append('description', `${tag} ${cleanDesc}`);
       formData.append('image', imageFile);
 
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/servicios/${trabajoId}/reportes`, formData, { headers });
+      await api.post(`${API_URL}/servicios/${trabajoId}/reportes`, formData, { headers });
 
       Swal.fire({
         icon: 'success',

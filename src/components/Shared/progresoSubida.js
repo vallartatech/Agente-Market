@@ -1,4 +1,5 @@
 import axios from 'axios';
+import api from '../../api';
 import { comprimirFormData } from './comprimirImagen';
 
 // Progreso de TODAS las subidas de archivos de la app, sin tocar cada pantalla:
@@ -39,8 +40,12 @@ const terminar = (config) => {
 export const instalarProgresoSubida = () => {
   if (instalado) return;
   instalado = true;
+  // El axios global (llamadas viejas) y el cliente único del API
+  [axios, api].forEach(instalarEn);
+};
 
-  axios.interceptors.request.use((config) => {
+const instalarEn = (cliente) => {
+  cliente.interceptors.request.use((config) => {
     if (config.sinProgreso) return config;
     const archivos = archivosDe(config.data);
     if (!archivos.length) return config;
@@ -74,13 +79,13 @@ export const instalarProgresoSubida = () => {
 
   // Registrado después del de progreso para que corra ANTES (axios ejecuta los de petición en orden inverso):
   // así el indicador muestra el peso ya comprimido.
-  axios.interceptors.request.use(async (config) => {
+  cliente.interceptors.request.use(async (config) => {
     if (config.sinComprimir || typeof FormData === 'undefined' || !(config.data instanceof FormData)) return config;
     config.data = await comprimirFormData(config.data);
     return config;
   });
 
-  axios.interceptors.response.use(
+  cliente.interceptors.response.use(
     (respuesta) => { terminar(respuesta.config); return respuesta; },
     (error) => { terminar(error.config); return Promise.reject(error); }
   );

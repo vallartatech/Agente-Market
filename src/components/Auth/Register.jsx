@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { User, Lock, Mail, Phone, X, Wrench, Loader2 } from 'lucide-react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../api';
 import { useAuth } from '../../context/AuthContext';
 // Mismo diseño "liquid glass" / bottom sheet que el modal Registrar Propiedad
 import '../../styles/AgenteMarket/Cliente/ModalRegistroInmueble.css';
@@ -93,12 +93,12 @@ const RegisterModal = ({ isOpen = true, onClose, onSuccess }) => {
     setIsLoading(true);
 
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
-      const res = await axios.post(
+      const res = await api.post(
         // Alta desde el panel: endpoint con sesión y rol verificados (sin captcha ni tokens fijos)
-        `${import.meta.env.VITE_API_BASE_URL}/admin/usuarios`,
+        `${API_URL}/admin/usuarios`,
         {
           ...formData,
           role_id: rolAlta,

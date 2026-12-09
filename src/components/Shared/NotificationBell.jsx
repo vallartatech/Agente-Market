@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api, { API_URL, getToken } from "../../api";
 import { 
   Bell, 
   X, 
@@ -251,10 +251,10 @@ const NotificationBell = ({ triggerClassName = '' }) => {
     let list = [];
     try {
       const session = JSON.parse(localStorage.getItem('agente_session') || '{}');
-      const token = session.token || session.access_token || localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = session.token || session.access_token || getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const { data } = await axios.get(
-        `${import.meta.env.VITE_API_BASE_URL}/notifications/unread`,
+      const { data } = await api.get(
+        `${API_URL}/notifications/unread`,
         { headers }
       );
       if (data?.success && Array.isArray(data?.notifications)) {
@@ -397,8 +397,8 @@ const NotificationBell = ({ triggerClassName = '' }) => {
   const handleNotificationClick = async (notification) => {
     try {
       try {
-        await axios.put(
-          `${import.meta.env.VITE_API_BASE_URL}/notifications/${notification.id}/read`,
+        await api.put(
+          `${API_URL}/notifications/${notification.id}/read`,
         );
       } catch {
         // Fallback local

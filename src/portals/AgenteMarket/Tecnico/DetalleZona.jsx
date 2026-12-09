@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import "../../../styles/AgenteMarket/Admin/VistaPropiedadesBase.css";
 import "../../../styles/Shared/LiquidGlass.css";
 import "../../../styles/AgenteMarket/Tecnico/LevantamientoZonas.css";
@@ -47,7 +47,7 @@ const DetalleZona = ({ zona, propertyCurp, alVolver, servicioId, ruta }) => {
   const eliminarZona = async () => {
     if(await confirmarAccion("¿Estás seguro de eliminar esta zona y todo su contenido?")) {
       try {
-        await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/property-areas/${zona.id}`);
+        await api.delete(`${API_URL}/property-areas/${zona.id}`);
         mostrarAviso("Zona eliminada con éxito.");
         alVolver(); 
       } catch (error) {
@@ -61,8 +61,8 @@ const DetalleZona = ({ zona, propertyCurp, alVolver, servicioId, ruta }) => {
     if(!nuevoNombreZona.trim()) return mostrarAviso("El nombre no puede estar vacío");
     setGuardando(true);
     try {
-      const token = localStorage.getItem('agente_token');
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/property-areas/${zona.id}`, { name: nuevoNombreZona }, {
+      const token = getToken();
+      await api.put(`${API_URL}/property-areas/${zona.id}`, { name: nuevoNombreZona }, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       zona.name = nuevoNombreZona.toUpperCase(); // Actualización optimista local
@@ -88,11 +88,11 @@ const DetalleZona = ({ zona, propertyCurp, alVolver, servicioId, ruta }) => {
     if (!selectedFile) return;
     setSubiendoFoto(true);
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       const formData = new FormData();
       formData.append('image', selectedFile);
       
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-areas/${zona.id}/update-photo`, formData, {
+      const res = await api.post(`${API_URL}/property-areas/${zona.id}/update-photo`, formData, {
         headers: { 
           'Content-Type': 'multipart/form-data',
           'Authorization': `Bearer ${token}` 
@@ -122,7 +122,7 @@ const DetalleZona = ({ zona, propertyCurp, alVolver, servicioId, ruta }) => {
   const fetchHabitaciones = async () => {
     try {
       // Llamamos a la nueva ruta que trae áreas hijas
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/areas/${zona.id}/subareas`);
+      const res = await api.get(`${API_URL}/areas/${zona.id}/subareas`);
       setHabitaciones(res.data);
     } catch (error) {
       console.error("Error al cargar habitaciones:", error);
@@ -137,7 +137,7 @@ const DetalleZona = ({ zona, propertyCurp, alVolver, servicioId, ruta }) => {
     }
 
     setGuardando(true);
-    const token = localStorage.getItem('agente_token');
+    const token = getToken();
     
     let nombresAGuardar = [...subHabitacionesSeleccionadas];
     if (esOtraHabitacion && nuevaHabitacion) {
@@ -146,7 +146,7 @@ const DetalleZona = ({ zona, propertyCurp, alVolver, servicioId, ruta }) => {
 
     try {
       const promesas = nombresAGuardar.map(nombre => {
-        return axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-areas`, {
+        return api.post(`${API_URL}/property-areas`, {
           property_id: zona.property_id,
           parent_id: zona.id,
           name: nombre,
@@ -174,8 +174,8 @@ const DetalleZona = ({ zona, propertyCurp, alVolver, servicioId, ruta }) => {
   const eliminarSubHabitacion = async (id, name) => {
     if (await confirmarAccion(`¿Estás seguro de eliminar el área "${name}" y todos sus equipos?`)) {
       try {
-        const token = localStorage.getItem('agente_token');
-        await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/property-areas/${id}`, {
+        const token = getToken();
+        await api.delete(`${API_URL}/property-areas/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         fetchHabitaciones();
@@ -190,8 +190,8 @@ const DetalleZona = ({ zona, propertyCurp, alVolver, servicioId, ruta }) => {
     const nuevoNombre = await pedirTexto("Ingresa el nuevo nombre para el área:", oldName);
     if (nuevoNombre && nuevoNombre.trim() !== "" && nuevoNombre !== oldName) {
       try {
-        const token = localStorage.getItem('agente_token');
-        await axios.put(`${import.meta.env.VITE_API_BASE_URL}/property-areas/${id}`, 
+        const token = getToken();
+        await api.put(`${API_URL}/property-areas/${id}`, 
           { name: nuevoNombre.trim().toUpperCase() },
           { headers: { 'Authorization': `Bearer ${token}` } }
         );

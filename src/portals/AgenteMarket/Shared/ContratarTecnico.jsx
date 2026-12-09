@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import { Handshake, Loader2, Star, LogIn, Info, Users } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { mostrarAviso } from '../../../utils/dialogos';
 import '../../../styles/AgenteMarket/Shared/TecnicoQr.css';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 // Al entrar a la app, el login regresa aquí (ver Login.jsx)
 export const CLAVE_VOLVER_A = 'agente_volver_a';
@@ -78,7 +78,7 @@ const ContratarTecnico = ({ codigo, nombre, relacion, enMisTecnicos = false, onC
   const contratar = async () => {
     setEnviando(true);
     try {
-      await axios.post(`${API}/red/qr/${codigo}/contratar`);
+      await api.post(`${API}/red/qr/${codigo}/contratar`);
       await mostrarAviso(`${nombre || 'El técnico'} ya está en tus favoritos. Al reportar un problema elige "A mis técnicos" para enviarle la solicitud.`, 'success');
       onContratado?.();
     } catch (e) {

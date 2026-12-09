@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { useAuth } from '../../../context/AuthContext';
 import { esTecnicoRed } from '../../../utils/entorno';
 import ModalCompraEspacios from '../../../components/Shared/ModalCompraEspacios';
@@ -161,7 +161,7 @@ const VistaClienteParticular = () => {
 
   // Cargar logo de personalización
   useEffect(() => {
-    axios.get(`${import.meta.env.VITE_API_BASE_URL}/ui/settings/login-settings`)
+    api.get(`${API_URL}/ui/settings/login-settings`)
       .then(res => {
         if (res.data?.logo_url) {
           setAppLogo(res.data.logo_url);
@@ -173,12 +173,12 @@ const VistaClienteParticular = () => {
   // Cargar propiedades y estado de suscripción
   const fetchData = async () => {
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const authHeader = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
 
       const [propsRes, subRes] = await Promise.allSettled([
-        axios.get(`${import.meta.env.VITE_API_BASE_URL}/propiedades`, authHeader),
-        axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenant/subscription-status`, authHeader)
+        api.get(`${API_URL}/propiedades`, authHeader),
+        api.get(`${API_URL}/tenant/subscription-status`, authHeader)
       ]);
 
       if (propsRes.status === 'fulfilled' && propsRes.value.data) {
@@ -319,10 +319,10 @@ const VistaClienteParticular = () => {
     }
     let vivo = true;
     const ids = idsPropiedades.split(',');
-    const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+    const token = getToken();
     const authHeader = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
     Promise.allSettled(
-      ids.map(id => axios.get(`${import.meta.env.VITE_API_BASE_URL}/propiedades/${id}/dashboard`, authHeader))
+      ids.map(id => api.get(`${API_URL}/propiedades/${id}/dashboard`, authHeader))
     ).then(resultados => {
       if (!vivo) return;
       const mapa = {};
@@ -356,7 +356,7 @@ const VistaClienteParticular = () => {
     if (!id) return undefined;
     let vivo = true;
     setExpActivo(e => ({ id, trabajos: e.id === id ? e.trabajos : [], cargando: true }));
-    axios.get(`${API}/propiedades/${id}/expediente`, { headers: authHeaders() })
+    api.get(`${API}/propiedades/${id}/expediente`, { headers: authHeaders() })
       .then(r => { if (vivo) setExpActivo({ id, trabajos: r.data?.trabajos || [], cargando: false }); })
       .catch(() => { if (vivo) setExpActivo({ id, trabajos: [], cargando: false }); });
     return () => { vivo = false; };

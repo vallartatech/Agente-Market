@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+import api, { API_URL, getToken } from "../../../api";
 import Swal from "sweetalert2";
 import {
   ChevronLeft,
@@ -142,9 +142,9 @@ const VistaUsuarios = () => {
 
   const obtenerUsuarios = async () => {
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const { data } = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/usuarios`, { headers });
+      const { data } = await api.get(`${API_URL}/usuarios`, { headers });
       
       const formateados = (data || []).map((u) => {
         const roleId = Number(u.role_id ?? 3);
@@ -208,9 +208,9 @@ const VistaUsuarios = () => {
     }
 
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/usuarios/${id}/rol`, {
+      await api.put(`${API_URL}/usuarios/${id}/rol`, {
         role_id: Number(nuevoRolId)
       }, { headers });
 
@@ -252,9 +252,9 @@ const VistaUsuarios = () => {
     if (!confirmacion.isConfirmed) return;
 
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/usuarios/${id}/toggle-bloqueo`, {}, { headers });
+      await api.put(`${API_URL}/usuarios/${id}/toggle-bloqueo`, {}, { headers });
 
       setListaUsuarios(prev => prev.map(u => u.id === id ? {
         ...u, bloqueado: !u.bloqueado, estado: !u.bloqueado ? 'Inactivo' : 'Activo'
@@ -290,9 +290,9 @@ const VistaUsuarios = () => {
     if (!confirmacion.isConfirmed) return;
 
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const { data } = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/cuadrilla/${id}/quitar`, {}, { headers });
+      const { data } = await api.post(`${API_URL}/cuadrilla/${id}/quitar`, {}, { headers });
       setListaUsuarios(prev => prev.map(u => u.id === id ? {
         ...u, approval_status: 'sin_cuadrilla', bloqueado: true, estado: 'Inactivo'
       } : u));
@@ -325,9 +325,9 @@ const VistaUsuarios = () => {
     if (!confirmacion.isConfirmed) return;
 
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/usuarios/${id}`, { headers });
+      await api.delete(`${API_URL}/usuarios/${id}`, { headers });
       setListaUsuarios(prev => prev.filter(u => u.id !== id));
       Swal.fire('Eliminado', 'La cuenta fue eliminada definitivamente.', 'success');
     } catch (error) {
@@ -351,9 +351,9 @@ const VistaUsuarios = () => {
     if (!confirmacion.isConfirmed) return;
 
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/usuarios/${id}/cancelar-eliminacion`, {}, { headers });
+      await api.post(`${API_URL}/usuarios/${id}/cancelar-eliminacion`, {}, { headers });
       setListaUsuarios(prev => prev.map(u => (u.id === id ? { ...u, approval_status: 'approved', bloqueado: false, estado: 'Activo' } : u)));
       Swal.fire('Cuenta reactivada', 'La eliminación fue cancelada.', 'success');
     } catch (error) {

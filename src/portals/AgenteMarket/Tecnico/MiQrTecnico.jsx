@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import { QrCode, Loader2 } from 'lucide-react';
 import CodigoQrTecnico from '../Shared/CodigoQrTecnico';
 import '../../../styles/AgenteMarket/Shared/TecnicoQr.css';
@@ -11,7 +11,7 @@ const MiQrTecnico = ({ nombre, subtitulo }) => {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    axios.get(`${import.meta.env.VITE_API_BASE_URL}/mi-qr`)
+    api.get(`${API_URL}/mi-qr`)
       .then(r => setCodigo(r.data.codigo))
       .catch(() => setError(true));
   }, []);

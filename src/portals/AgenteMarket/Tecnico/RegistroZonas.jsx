@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { Plus, X, Save, Loader2, LayoutGrid, CheckCircle, Building2, Home, ClipboardList, ChevronRight, Tag } from 'lucide-react';
 import DetalleZona from './DetalleZona';
 import RutaLevantamiento from './RutaLevantamiento';
@@ -48,8 +48,8 @@ const RegistroZonas = () => {
     const fetchPropertyByCurp = async () => {
       if (!curp) return;
       try {
-        const token = localStorage.getItem('agente_token');
-        const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/properties/by-curp/${encodeURIComponent(curp)}`, {
+        const token = getToken();
+        const res = await api.get(`${API_URL}/properties/by-curp/${encodeURIComponent(curp)}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         setNombrePropiedad(res.data.property_name || res.data.nombre_propiedad || res.data.name || '');
@@ -75,8 +75,8 @@ const RegistroZonas = () => {
 
   const fetchZonas = async () => {
     try {
-      const token = localStorage.getItem('agente_token');
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/properties/${idPropiedadReal}/areas`, {
+      const token = getToken();
+      const res = await api.get(`${API_URL}/properties/${idPropiedadReal}/areas`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -108,7 +108,7 @@ const RegistroZonas = () => {
     }
 
     setLoading(true);
-    const token = localStorage.getItem('agente_token');
+    const token = getToken();
     
     // Lista final de zonas a registrar
     let nombresAGuardar = [...zonasSeleccionadas];
@@ -127,7 +127,7 @@ const RegistroZonas = () => {
           formData.append('image', selectedFile);
         }
         
-        return axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-areas`, formData, {
+        return api.post(`${API_URL}/property-areas`, formData, {
           headers: {
             'Content-Type': 'multipart/form-data',
             'Authorization': `Bearer ${token}` 
@@ -166,8 +166,8 @@ const RegistroZonas = () => {
     
     setLoading(true);
     try {
-      const token = localStorage.getItem('agente_token');
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/servicios/${servicioId}`, 
+      const token = getToken();
+      await api.put(`${API_URL}/servicios/${servicioId}`, 
         { status: 'completed' },
         {
           headers: {
@@ -187,8 +187,8 @@ const RegistroZonas = () => {
 
   const finalizarRegistroCliente = async () => {
     try {
-      const token = localStorage.getItem('agente_token');
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/properties/${idPropiedadReal}/finalize-survey`, {}, {
+      const token = getToken();
+      await api.post(`${API_URL}/properties/${idPropiedadReal}/finalize-survey`, {}, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       mostrarAviso("¡Registro de zonas completado con éxito!");
@@ -206,8 +206,8 @@ const RegistroZonas = () => {
     if (!await confirmarAccion("¿Estás seguro de eliminar esta zona? Se borrarán todos sus equipos e inventario.")) return;
     
     try {
-      const token = localStorage.getItem('agente_token');
-      await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/property-areas/${zonaId}`, {
+      const token = getToken();
+      await api.delete(`${API_URL}/property-areas/${zonaId}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       fetchZonas();

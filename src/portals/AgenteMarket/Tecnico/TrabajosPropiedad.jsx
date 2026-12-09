@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import Header from "../../../components/Shared/Header";
 import Swal from 'sweetalert2';
 import ModalCrearCotizacion from "../../../components/Shared/ModalCrearCotizacion";
@@ -76,9 +76,9 @@ const TrabajoPropiedad = () => {
 
     setSubmittingSegundaVisita(true);
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       const cleanId = encodeURIComponent(String(id).trim());
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/servicios/${cleanId}/solicitar-segunda-visita`, {
+      await api.post(`${API_URL}/servicios/${cleanId}/solicitar-segunda-visita`, {
         fecha_propuesta: fechaSegundaVisita,
         motivo: motivoSegundaVisita
       }, {
@@ -108,9 +108,9 @@ const TrabajoPropiedad = () => {
   const handleResponderSegundaVisita = async (accion, fechaConfirmada) => {
     setSubmittingSegundaVisita(true);
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       const cleanId = encodeURIComponent(String(id).trim());
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/servicios/${cleanId}/responder-segunda-visita`, {
+      const res = await api.post(`${API_URL}/servicios/${cleanId}/responder-segunda-visita`, {
         accion: accion,
         fecha_confirmada: fechaConfirmada
       }, {
@@ -154,7 +154,7 @@ const TrabajoPropiedad = () => {
       const realId = getRealId(id);
       const decoded = decodeURIComponent(String(id));
       const isWorkOrder = /work[_\s-]*order/i.test(decoded);
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones`);
+      const res = await api.get(`${API_URL}/cotizaciones`);
       const allQuotes = res.data.data || res.data;
       const found = allQuotes.find(q => 
         (isWorkOrder && parseInt(q.work_order_id) === parseInt(realId)) || 
@@ -194,10 +194,10 @@ const TrabajoPropiedad = () => {
     try {
       setLoading(true);
       const cleanId = encodeURIComponent(String(id).trim());
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios/${cleanId}`);
+      const res = await api.get(`${API_URL}/servicios/${cleanId}`);
       setData(res.data.data || res.data);
       try {
-        const reportsRes = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios/${cleanId}/reportes`);
+        const reportsRes = await api.get(`${API_URL}/servicios/${cleanId}/reportes`);
         if (reportsRes.data && reportsRes.data.length > 0) {
           setHasReports(true);
         }
@@ -223,7 +223,7 @@ const TrabajoPropiedad = () => {
       const realId = getRealId(id);
       
       // Cambiar estado a Listo
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/work-orders/${realId}/status`, {
+      await api.put(`${API_URL}/work-orders/${realId}/status`, {
         status: 'Listo'
       });
 
@@ -257,7 +257,7 @@ const TrabajoPropiedad = () => {
     setCargandoSurvey(true);
     setModalSurveyVisible(true);
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/propiedades/${data.property_id}/survey`);
+      const response = await api.get(`${API_URL}/propiedades/${data.property_id}/survey`);
       
       let rawSurvey = response.data;
       

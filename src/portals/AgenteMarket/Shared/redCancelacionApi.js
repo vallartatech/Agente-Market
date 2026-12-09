@@ -1,14 +1,14 @@
 // Red: cancelación del cliente, reenvío a la red y cotizaciones vigentes (retirar / confirmar disponibilidad)
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 const headers = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
-const post = async (ruta, datos = {}) => (await axios.post(`${API}${ruta}`, datos, { headers: headers() })).data;
+const post = async (ruta, datos = {}) => (await api.post(`${API}${ruta}`, datos, { headers: headers() })).data;
 
 // Cliente
 export const cancelarServicioCliente = (workOrderId, motivo) => post(`/mercado-trabajos/${workOrderId}/cancelar-cliente`, { motivo });

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import { motion, AnimatePresence } from 'framer-motion';
 import "../../../styles/AgenteMarket/Tecnico/DetalleTrabajo.css";
 import { User, Image as ImageIcon, CheckCircle, Navigation } from 'lucide-react';
@@ -18,7 +18,7 @@ const DetalleTrabajo = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios/${id}`);
+        const response = await api.get(`${API_URL}/servicios/${id}`);
         setData(response.data);
       } catch (error) {
         console.error("Error fetching work details:", error);

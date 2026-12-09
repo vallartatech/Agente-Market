@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
+import api from '../../../../api';
 import { API, authHeaders } from './flujoTrabajo';
 
 // Carga el expediente de la propiedad: datos, encargado y todos sus trabajos
@@ -12,7 +12,7 @@ const useExpediente = (propiedadId) => {
     if (!propiedadId) return;
     if (!silencioso) setCargando(true);
     try {
-      const res = await axios.get(`${API}/propiedades/${propiedadId}/expediente`, { headers: authHeaders() });
+      const res = await api.get(`${API}/propiedades/${propiedadId}/expediente`, { headers: authHeaders() });
       setData(res.data);
       setError(null);
     } catch (e) {

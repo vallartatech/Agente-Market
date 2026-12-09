@@ -1,6 +1,7 @@
 import axios from 'axios';
+import api, { API_URL } from '../../api';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 // Estado de ubicación del usuario actual (consentimiento, permiso de mapa, quién lo puede ver).
 // Se cachea una sola petición por sesión de página; refrescarEstadoUbicacion() la invalida.
@@ -16,7 +17,7 @@ export const obtenerEstadoUbicacion = () => {
     estadoSesion = sesion;
   }
   if (!estadoPromise) {
-    estadoPromise = axios.get(`${API}/ubicacion/estado`)
+    estadoPromise = api.get(`${API}/ubicacion/estado`)
       .then(res => res.data)
       .catch(() => {
         estadoPromise = null;
@@ -40,14 +41,14 @@ export const suscribirEstadoUbicacion = (fn) => {
 };
 
 export const cambiarConsentimientoUbicacion = async (enabled) => {
-  await axios.post(`${API}/ubicacion/consentimiento`, { enabled });
+  await api.post(`${API}/ubicacion/consentimiento`, { enabled });
   return refrescarEstadoUbicacion();
 };
 
 // Pausar (con un estado: "En junta", "Ocupado"...) o reanudar la ubicación propia
 // (solo quien tiene el permiso can_pause)
 export const cambiarPausaUbicacion = async (paused, status = null) => {
-  await axios.post(`${API}/ubicacion/pausa`, { paused, status });
+  await api.post(`${API}/ubicacion/pausa`, { paused, status });
   return refrescarEstadoUbicacion();
 };
 
@@ -64,7 +65,7 @@ const leerPosicion = () => new Promise((resolve, reject) => {
 });
 
 export const enviarPosicion = (coords, source = 'live', workOrderId = null) =>
-  axios.post(`${API}/ubicacion`, {
+  api.post(`${API}/ubicacion`, {
     lat: coords.latitude,
     lng: coords.longitude,
     accuracy: coords.accuracy ?? null,

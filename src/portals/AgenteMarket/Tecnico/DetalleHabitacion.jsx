@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import "../../../styles/AgenteMarket/Admin/VistaPropiedadesBase.css";
 import "../../../styles/Shared/LiquidGlass.css";
 import "../../../styles/AgenteMarket/Tecnico/LevantamientoZonas.css";
@@ -81,8 +81,8 @@ const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, rut
   const fetchCategorias = async () => {
     try {
       // ✅ INYECTAMOS EL TOKEN
-      const token = localStorage.getItem('agente_token');
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/areas/${habitacion.id}/categories`, {
+      const token = getToken();
+      const res = await api.get(`${API_URL}/areas/${habitacion.id}/categories`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -101,7 +101,7 @@ const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, rut
     }
 
     setGuardando(true);
-    const token = localStorage.getItem('agente_token');
+    const token = getToken();
     
     let nombresAGuardar = [...categoriasSeleccionadas];
     if (creandoNuevaCategoria && nuevaCategoria) {
@@ -110,7 +110,7 @@ const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, rut
 
     try {
       const promesas = nombresAGuardar.map(nombre => {
-        return axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-categories`, {
+        return api.post(`${API_URL}/property-categories`, {
           property_area_id: habitacion.id,
           name: nombre
         }, {
@@ -144,8 +144,8 @@ const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, rut
   const eliminarCategoria = async (id, name) => {
     if (await confirmarAccion(`¿Estás seguro de eliminar la categoría "${name}" y todos sus equipos?`)) {
       try {
-        const token = localStorage.getItem('agente_token');
-        await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/property-categories/${id}`, {
+        const token = getToken();
+        await api.delete(`${API_URL}/property-categories/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         fetchCategorias();
@@ -160,8 +160,8 @@ const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, rut
     const nuevoNombre = await pedirTexto("Ingresa el nuevo nombre para la categoría:", oldName);
     if (nuevoNombre && nuevoNombre.trim() !== "" && nuevoNombre !== oldName) {
       try {
-        const token = localStorage.getItem('agente_token');
-        await axios.put(`${import.meta.env.VITE_API_BASE_URL}/property-categories/${id}`, 
+        const token = getToken();
+        await api.put(`${API_URL}/property-categories/${id}`, 
           { name: nuevoNombre.trim().toUpperCase() },
           { headers: { 'Authorization': `Bearer ${token}` } }
         );
@@ -193,8 +193,8 @@ const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, rut
 
     try {
       // ✅ INYECTAMOS EL TOKEN Y MULTIPART
-      const token = localStorage.getItem('agente_token');
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-areas/${habitacion.id}`, formData, {
+      const token = getToken();
+      await api.post(`${API_URL}/property-areas/${habitacion.id}`, formData, {
         headers: { 
           'Content-Type': 'multipart/form-data',
           'Authorization': `Bearer ${token}`
@@ -217,8 +217,8 @@ const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, rut
     // Mostramos estado de carga general (aprovechamos actualizando)
     setActualizando(true);
     try {
-      const token = localStorage.getItem('agente_token');
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/servicios/${servicioId}`, 
+      const token = getToken();
+      await api.put(`${API_URL}/servicios/${servicioId}`, 
         { status: 'completed' },
         { headers: { 'Authorization': `Bearer ${token}` } }
       );
@@ -234,9 +234,9 @@ const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, rut
 
   const finalizarRegistroCliente = async () => {
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       // Usamos el ID de la propiedad que viene en la habitacion
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/properties/${habitacion.property_id}/finalize-survey`, {}, {
+      await api.post(`${API_URL}/properties/${habitacion.property_id}/finalize-survey`, {}, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       mostrarAviso("¡Registro de zonas completado con éxito! Ahora puedes solicitar servicios para estas áreas.");

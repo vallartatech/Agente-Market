@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../api';
 import Logo4 from '../../assets/Logo4.png';
 import { CheckCircle, AlertCircle, Clock, CreditCard, RefreshCw } from 'lucide-react';
 import { sinVentasDigitales } from '../../plataforma';
@@ -21,7 +21,7 @@ const ActivacionCuenta = () => {
   const [bgSettings, setBgSettings] = useState({ colorHex: '#0f0f0f', imageUrl: null, appLogo: null });
 
   useEffect(() => {
-    axios.get(`${import.meta.env.VITE_API_BASE_URL}/ui/settings/login-settings`)
+    api.get(`${API_URL}/ui/settings/login-settings`)
       .then(r => { if (r.data.success) setBgSettings(r.data.settings); })
       .catch(() => {});
   }, []);
@@ -35,8 +35,8 @@ const ActivacionCuenta = () => {
     try {
       const origin = window.location.origin;
       const targetId = tenantId || userId || 1;
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/mercadopago/subscription/${targetId}`,
+      const res = await api.post(
+        `${API_URL}/mercadopago/subscription/${targetId}`,
         { plan_option: planOption, type: typeParam, ...(userId ? { user_id: userId } : {}), quantity: extraQuantity },
         { headers: { Origin: origin } }
       );

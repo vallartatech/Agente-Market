@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../api';
 import { Lock, Eye, EyeOff } from 'lucide-react';
 
 const ResetPassword = () => {
@@ -28,7 +28,7 @@ const ResetPassword = () => {
     setMessage("");
 
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/reset-password`, {
+      const res = await api.post(`${API_URL}/reset-password`, {
         token,
         email,
         password,

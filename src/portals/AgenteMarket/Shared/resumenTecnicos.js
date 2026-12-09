@@ -2,9 +2,9 @@
 // Las tarjetas que se pintan juntas piden su técnico casi al mismo tiempo: se juntan en una
 // sola petición y el resultado queda en memoria unos minutos.
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 const VIGENCIA_MS = 5 * 60 * 1000;
 
 const cache = new Map();    // id -> { data, at }
@@ -18,7 +18,7 @@ const vaciarCola = async () => {
   temporizador = null;
   let datos = {};
   try {
-    const res = await axios.get(`${API}/tecnicos/resumenes`, { params: { ids: [...lote.keys()].join(',') } });
+    const res = await api.get(`${API}/tecnicos/resumenes`, { params: { ids: [...lote.keys()].join(',') } });
     datos = res.data?.data || {};
   } catch {
     // Sin resumen la tarjeta muestra solo el botón del perfil

@@ -7,7 +7,7 @@
 // hace aquí aparece igual en el Mapa / la publicación, y al revés.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import Swal from 'sweetalert2';
 import {
   MessageCircle, X, ChevronLeft, ChevronRight, Home, Send, DollarSign, Map as MapaIcono, ArrowUpRight,
@@ -35,7 +35,7 @@ import {
 } from '../Tecnico/MercadoTrabajos';
 import '../../../styles/AgenteMarket/Shared/ChatRedFlotante.css';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 const RUTAS_SIN_CHAT = ['/', '/completar-perfil', '/sin-cuadrilla', '/registro', '/registro-cliente'];
 const CADA_CERRADO = 25000; // contador del botón
 const CADA_ABIERTO = 8000;  // listas
@@ -391,7 +391,7 @@ const ChatRedFlotante = () => {
       ? `Le pediremos a ${tecnico} que confirme que sigue disponible con su cotización de ${dinero(q.price)}. Cuando confirme, el trabajo quedará asignado. ¿Continuar?`
       : `¿Confirmas que deseas ACEPTAR la cotización de ${dinero(q.price)} de ${tecnico}${horario}? El trabajo le será asignado de inmediato.`)) return;
     try {
-      const res = await axios.post(`${API}/network-quotes/${q.id}/accept`, {}, { headers: encabezados() });
+      const res = await api.post(`${API}/network-quotes/${q.id}/accept`, {}, { headers: encabezados() });
       if (res.data?.success && res.data.requiere_confirmacion) {
         mostrarAviso(res.data.message);
         refrescar();
@@ -436,7 +436,7 @@ const ChatRedFlotante = () => {
     });
     if (!r.isConfirmed) return;
     try {
-      const res = await axios.post(`${API}/network-quotes/${conv.quote.id}/reject`, { motivo: String(r.value).trim() }, { headers: encabezados() });
+      const res = await api.post(`${API}/network-quotes/${conv.quote.id}/reject`, { motivo: String(r.value).trim() }, { headers: encabezados() });
       if (res.data?.success) {
         mostrarAviso('Cotización rechazada. El técnico ha sido notificado para mejorar su oferta.');
         refrescar();

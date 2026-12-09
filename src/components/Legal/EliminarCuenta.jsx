@@ -4,7 +4,7 @@
 
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import axios from "axios";
+import api, { API_URL } from "../../api";
 import {
   Smartphone,
   Globe,
@@ -40,11 +40,10 @@ function FormularioEliminar() {
     setCargando(true);
     setMensaje("");
     try {
-      const api = import.meta.env.VITE_API_BASE_URL;
-      const login = await axios.post(`${api}/login`, { email, password });
+      const login = await api.post(`${API_URL}/login`, { email, password });
       const token = login.data?.token;
       if (!token) throw new Error("Sin token");
-      const res = await axios.delete(`${api}/users/delete-my-account`, {
+      const res = await api.delete(`${API_URL}/users/delete-my-account`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       setExito(true);

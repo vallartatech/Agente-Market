@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import {
   Star, Ban, Search, Clock, Briefcase, MessageSquareQuote, Wrench, ShieldCheck, Undo2, CalendarDays, Eye, ScanLine
 } from 'lucide-react';
@@ -15,7 +15,7 @@ import '../../../styles/AgenteMarket/Cliente/MisTecnicos.css';
 // (a ellos les manda solicitudes directas) o bloquearlos; un técnico bloqueado ya no ve sus
 // trabajos en la red ni puede mandarle mensajes (eso lo hace cumplir el servidor).
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 const FILTROS = [
   { id: 'todos', texto: 'Todos' },
@@ -43,7 +43,7 @@ const MisTecnicos = () => {
   const [escaneando, setEscaneando] = useState(false);
   const [codigoLeido, setCodigoLeido] = useState(null);
 
-  const cargar = useCallback(() => axios.get(`${API}/mis-tecnicos`)
+  const cargar = useCallback(() => api.get(`${API}/mis-tecnicos`)
     .then(r => {
       setTecnicos(r.data?.tecnicos || []);
       if (r.data?.limite_favoritos) setLimite(r.data.limite_favoritos);
@@ -63,7 +63,7 @@ const MisTecnicos = () => {
     }
     setGuardando(tecnico.id);
     try {
-      await axios.put(`${API}/mis-tecnicos/${tecnico.id}`, { estado });
+      await api.put(`${API}/mis-tecnicos/${tecnico.id}`, { estado });
       // Un técnico agregado por QR sin historial desaparece de la lista al quitarle la marca
       const sinHistorial = !tecnico.trabajos_contigo && !tecnico.cotizaciones;
       setTecnicos(prev => (estado === null && sinHistorial

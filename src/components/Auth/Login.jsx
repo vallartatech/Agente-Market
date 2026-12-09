@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
+import api, { API_URL } from "../../api";
 import { useNavigate, Link } from "react-router-dom";
 import ReCAPTCHA from "react-google-recaptcha";
 import "../../styles/Auth/LoginAgente.css";
@@ -527,7 +528,7 @@ const LoginAgente = () => {
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/ui/settings/login-settings`);
+        const response = await api.get(`${API_URL}/ui/settings/login-settings`);
         if (response.data.success) {
           setBackgroundSettings(response.data.settings);
         }
@@ -545,7 +546,7 @@ const LoginAgente = () => {
     setIsLoading(true);
 
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/login`, {
+      const res = await api.post(`${API_URL}/login`, {
         email: email,
         password: password
       });
@@ -626,7 +627,7 @@ const LoginAgente = () => {
     }
 
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/login/${proveedor}`, cuerpoTokenSocial(datos.token));
+      const res = await api.post(`${API_URL}/login/${proveedor}`, cuerpoTokenSocial(datos.token));
       entrarConSesion(res);
     } catch (error) {
       const d = error.response?.data;
@@ -683,7 +684,7 @@ const LoginAgente = () => {
     }
 
     try {
-      const { data } = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/registro/identidad-social`, {
+      const { data } = await api.post(`${API_URL}/registro/identidad-social`, {
         proveedor,
         token: datos.token,
       });
@@ -851,7 +852,7 @@ const LoginAgente = () => {
 
     setIsLoading(true);
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/reset-password`, {
+      const res = await api.post(`${API_URL}/reset-password`, {
         email: recoverEmail.trim(),
         password: recoverNewPassword,
         password_confirmation: recoverConfirmPassword,
@@ -946,7 +947,7 @@ const LoginAgente = () => {
       }
       if (esCuadrilla) payload.company_code = regCodigoContratista.trim();
 
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/registro-usuario`, payload);
+      await api.post(`${API_URL}/registro-usuario`, payload);
 
       // Con Google o Apple entra directo con el mismo token (el técnico de cuadrilla verá que espera aprobación)
       if (regSocial) {
@@ -955,7 +956,7 @@ const LoginAgente = () => {
         setIsSignUp(false);
         setRegMessage("");
         try {
-          const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/login/${social.proveedor}`, cuerpoTokenSocial(social.token));
+          const res = await api.post(`${API_URL}/login/${social.proveedor}`, cuerpoTokenSocial(social.token));
           entrarConSesion(res);
         } catch (error) {
           manejarErrorLogin(error);

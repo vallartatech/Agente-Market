@@ -14,7 +14,7 @@ import { TrabajoCard, CarpetasCotizaciones, LineaTiempo } from './Expediente/Exp
 import ModalCotizacion from './Expediente/ModalCotizacion';
 import ModalEditarSolicitud from './Expediente/ModalEditarSolicitud';
 import { esActivo, esFinalizado, esCancelado, etiquetaTipo, nombreTecnicos, API, authHeaders } from './Expediente/flujoTrabajo';
-import axios from 'axios';
+import api from '../../../api';
 import { mostrarAviso, confirmarAccion } from '../../../utils/dialogos';
 import '../../../styles/Shared/UniversalSearch.css';
 import '../../../styles/Shared/ToolbarAcciones.css';
@@ -131,7 +131,7 @@ const VistaDetallePropiedad = () => {
     );
     if (!ok) return;
     try {
-      await axios.delete(`${API}/work-orders/${t.id}/solicitud`, { headers: authHeaders() });
+      await api.delete(`${API}/work-orders/${t.id}/solicitud`, { headers: authHeaders() });
       mostrarAviso('✅ Solicitud eliminada.');
     } catch (err) {
       mostrarAviso(err.response?.data?.message || 'No se pudo borrar la solicitud.');

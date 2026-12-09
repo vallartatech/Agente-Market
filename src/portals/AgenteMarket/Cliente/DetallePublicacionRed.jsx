@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import Swal from 'sweetalert2';
 import {
   MapPin, Clock, CheckCircle, User, Calendar, MessageCircle, Maximize2, Image as ImageIcon,
@@ -26,7 +26,7 @@ import '../../../styles/AgenteMarket/Admin/VistaRedAutonomo.css';
 import '../../../styles/AgenteMarket/Tecnico/MercadoTrabajos.css';
 
 const authHeaders = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -194,7 +194,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
         return;
       }
       try {
-        const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/network-quotes/${activeChatQuote.id}/chat`, { headers: authHeaders() });
+        const res = await api.get(`${API_URL}/network-quotes/${activeChatQuote.id}/chat`, { headers: authHeaders() });
         if (res.data?.success && res.data.chat_history) {
           setActiveChatQuote(prev => {
             if (!prev) return prev;
@@ -238,8 +238,8 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
     setActiveChatQuote(prev => prev ? { ...prev, chat_history: [...(prev.chat_history || []), optimisticMessage] } : prev);
 
     try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/network-quotes/${activeChatQuote.id}/chat`,
+      const res = await api.post(
+        `${API_URL}/network-quotes/${activeChatQuote.id}/chat`,
         { message: textToSend },
         { headers: authHeaders() }
       );
@@ -272,8 +272,8 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
     });
     if (!r.isConfirmed) return;
     try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/network-quotes/${quoteId}/reject`,
+      const res = await api.post(
+        `${API_URL}/network-quotes/${quoteId}/reject`,
         { motivo: String(r.value).trim() },
         { headers: authHeaders() }
       );
@@ -294,8 +294,8 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
       if (msg === null) return;
     }
     try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${job.id}/responder-visita-cliente`,
+      const res = await api.post(
+        `${API_URL}/mercado-trabajos/${job.id}/responder-visita-cliente`,
         { action, message: msg },
         { headers: authHeaders() }
       );
@@ -319,7 +319,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
       return;
     }
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/network-quotes/${quote.id}/accept`, {}, { headers: authHeaders() });
+      const res = await api.post(`${API_URL}/network-quotes/${quote.id}/accept`, {}, { headers: authHeaders() });
       if (res.data.success && res.data.requiere_confirmacion) {
         mostrarAviso(res.data.message);
         refrescar();
@@ -356,7 +356,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
   const handleDeleteJob = async () => {
     if (!await confirmarAccion('¿Estás seguro de que deseas eliminar y cancelar esta publicación del Mercado? Ya no será visible para los técnicos ni recibirá más cotizaciones.')) return;
     try {
-      const res = await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${job.id}`, { headers: authHeaders() });
+      const res = await api.delete(`${API_URL}/mercado-trabajos/${job.id}`, { headers: authHeaders() });
       if (res.data?.success) {
         mostrarAviso('Publicación eliminada y cancelada con éxito.');
         refrescar();
@@ -373,7 +373,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
   // Solicitud dirigida a un favorito: abrirla a toda la red
   const handleReabrirEnRed = async () => {
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${job.id}/reabrir-red`, {}, { headers: authHeaders() });
+      const res = await api.post(`${API_URL}/mercado-trabajos/${job.id}/reabrir-red`, {}, { headers: authHeaders() });
       if (res.data?.success) {
         mostrarAviso(res.data.message);
         refrescar();
@@ -389,7 +389,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
   const handleSeguirEsperando = async () => {
     setEsperandoHasta(Date.now() + TOLERANCIA_MIN * 60000);
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${job.id}/seguir-esperando`, {}, { headers: authHeaders() });
+      const res = await api.post(`${API_URL}/mercado-trabajos/${job.id}/seguir-esperando`, {}, { headers: authHeaders() });
       mostrarAviso(res.data?.message || 'Listo. Te volvemos a avisar si no llega.');
     } catch (e) {
       console.error('Error al seguir esperando', e);
@@ -401,7 +401,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
     if (!await confirmarAccion('¿Regresar el trabajo al Mercado? Se le quitará al técnico, quedará registrado que no llegó y ya no podrá ver este trabajo. Podrás elegir otra cotización vigente o esperar nuevas.')) return;
     setAccionHorario(true);
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${job.id}/tecnico-no-llego`, {}, { headers: authHeaders() });
+      const res = await api.post(`${API_URL}/mercado-trabajos/${job.id}/tecnico-no-llego`, {}, { headers: authHeaders() });
       if (res.data?.success) {
         mostrarAviso('🌐 ' + res.data.message);
         refrescar();
@@ -419,8 +419,8 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
     if (accionHorario) return;
     setAccionHorario(true);
     try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${job.id}/responder-visita-cliente`,
+      const res = await api.post(
+        `${API_URL}/mercado-trabajos/${job.id}/responder-visita-cliente`,
         { action: aceptar ? 'confirm' : 'reschedule' },
         { headers: authHeaders() }
       );
@@ -467,7 +467,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
     if (!r.isConfirmed && !r.isDenied) return;
     const datos = r.isDenied ? { urgente: true } : { urgente: false, fecha: r.value.fecha, hora: r.value.hora || null };
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${job.id}/reprogramar-solicitud`, datos, { headers: authHeaders() });
+      const res = await api.post(`${API_URL}/mercado-trabajos/${job.id}/reprogramar-solicitud`, datos, { headers: authHeaders() });
       if (res.data?.success) {
         mostrarAviso('📅 ' + res.data.message);
         refrescar();
@@ -484,8 +484,8 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
     if (!await confirmarAccion('¿Confirmas que el técnico ya está en tu propiedad? Con esto podrá comenzar el trabajo.')) return;
     setConfirmandoLlegada(true);
     try {
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/work-orders/work_order-${job.id}/client-confirm-arrival`,
+      const res = await api.post(
+        `${API_URL}/work-orders/work_order-${job.id}/client-confirm-arrival`,
         {},
         { headers: authHeaders() }
       );

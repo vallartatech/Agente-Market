@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import "../../../styles/AgenteMarket/Admin/VistaCotizaciones.css";
 import "../../../styles/AgenteMarket/Tecnico/MercadoTrabajosBase.css";
 import "../../../styles/Shared/ToolbarAcciones.css";
@@ -121,7 +121,7 @@ const VistaCotizaciones = () => {
     // Actualizar estado en backend a 'Aprobado'
     try {
       setProcesando(true);
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cot.id}/status`, { status: 'Aprobado' });
+      await api.put(`${API_URL}/cotizaciones/${cot.id}/status`, { status: 'Aprobado' });
       cargarCotizaciones();
     } catch (err) {
       console.warn("Error actualizando estado a Aprobado:", err);
@@ -246,7 +246,7 @@ const VistaCotizaciones = () => {
           if (collectionStatus === 'rejected' || collectionStatus === 'cancelled') {
             mostrarAviso('La transacción fue cancelada o rechazada. No se ha cobrado ningún monto.');
           } else {
-            axios.post(`${import.meta.env.VITE_API_BASE_URL}/mercadopago/verify`, { 
+            api.post(`${API_URL}/mercadopago/verify`, { 
               quote_id: quoteIdParam,
               payment_id: paymentId,
               stage: stageParam
@@ -308,11 +308,11 @@ const VistaCotizaciones = () => {
       const userId = session?.userData?.id;
       const roleId = session?.userData?.role_id;
 
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
 
       let data = [];
       try {
-        const respuesta = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones`, {
+        const respuesta = await api.get(`${API_URL}/cotizaciones`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
         if (Array.isArray(respuesta.data)) {
@@ -438,7 +438,7 @@ const VistaCotizaciones = () => {
       window.dispatchEvent(new Event('storage'));
 
       try {
-        await axios.post(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cot.id}/solicitar-recotizacion-tecnico`, {
+        await api.post(`${API_URL}/cotizaciones/${cot.id}/solicitar-recotizacion-tecnico`, {
           tecnico: tecnicoNombre,
           tecnico_id: cot.tecnico_id || cot.tecnico_user_id
         });
@@ -568,7 +568,7 @@ const VistaCotizaciones = () => {
       if (nuevoEstado === 'Rechazado') {
         payload.rejection_reason = motivoRechazo;
       }
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cotizacionSeleccionada.id}/status`, payload);
+      await api.put(`${API_URL}/cotizaciones/${cotizacionSeleccionada.id}/status`, payload);
       setCotizacionSeleccionada(null);
       setRechazando(false);
       setMotivoRechazo('');
@@ -583,7 +583,7 @@ const VistaCotizaciones = () => {
   const handleValidarPago = async () => {
     try {
       setProcesando(true);
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cotizacionSeleccionada.id}/validar-pago`);
+      await api.post(`${API_URL}/cotizaciones/${cotizacionSeleccionada.id}/validar-pago`);
       setCotizacionSeleccionada(prev => ({ ...prev, status: 'Pagado' }));
       cargarCotizaciones();
       mostrarAviso("¡Pago validado y servicio programado!");
@@ -611,9 +611,9 @@ const VistaCotizaciones = () => {
     if (!mensajeChat.trim()) return;
     setEnviandoMensaje(true);
     try {
-      const token = localStorage.getItem('agente_token');
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cotizacionSeleccionada.id}/chat`,
+      const token = getToken();
+      const res = await api.post(
+        `${API_URL}/cotizaciones/${cotizacionSeleccionada.id}/chat`,
         { message: mensajeChat },
         { headers: token ? { Authorization: `Bearer ${token}` } : {} }
       );
@@ -2566,7 +2566,7 @@ const VistaCotizaciones = () => {
             setShowPagoModal(false);
             cargarCotizaciones();
             try {
-              const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cotizacionSeleccionada.id}`);
+              const res = await api.get(`${API_URL}/cotizaciones/${cotizacionSeleccionada.id}`);
               if (res.data) setCotizacionSeleccionada(res.data);
             } catch(e) {}
           }} 

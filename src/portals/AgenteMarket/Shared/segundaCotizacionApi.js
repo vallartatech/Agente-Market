@@ -1,11 +1,11 @@
 // Mercado: segunda cotización (hija de la aceptada) y su reporte 2.
 // Se habilita cuando el cliente confirma el reporte 1; técnico y cliente ya la acordaron en persona.
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 const headers = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -14,7 +14,7 @@ const headers = () => {
  *   aceptada, pendiente, versiones[], reporte: { abierto, enviado_at, confirmado_at, confirma_solo_at } | null }
  */
 export const obtenerSegunda = async (workOrderId) =>
-  (await axios.get(`${API}/mercado-trabajos/${workOrderId}/segunda-cotizacion`, { headers: headers() })).data;
+  (await api.get(`${API}/mercado-trabajos/${workOrderId}/segunda-cotizacion`, { headers: headers() })).data;
 
 // datos: { descripcion, descuento, desglose | null, archivo | null, precio (solo con archivo), conIva, fotos: File[] }
 export const enviarSegunda = async (workOrderId, { descripcion, descuento, desglose, archivo, precio, conIva, fotos }) => {
@@ -28,20 +28,20 @@ export const enviarSegunda = async (workOrderId, { descripcion, descuento, desgl
   }
   form.append('con_iva', conIva ? '1' : '0');
   (fotos || []).forEach((f) => form.append('fotos[]', f));
-  return (await axios.post(`${API}/mercado-trabajos/${workOrderId}/segunda-cotizacion`, form, { headers: headers() })).data;
+  return (await api.post(`${API}/mercado-trabajos/${workOrderId}/segunda-cotizacion`, form, { headers: headers() })).data;
 };
 
 export const responderSegunda = async (segundaId, accion, motivo = '') =>
-  (await axios.post(`${API}/segundas-cotizaciones/${segundaId}/responder`, { accion, motivo: motivo || null }, { headers: headers() })).data;
+  (await api.post(`${API}/segundas-cotizaciones/${segundaId}/responder`, { accion, motivo: motivo || null }, { headers: headers() })).data;
 
 export const retirarSegunda = async (segundaId) =>
-  (await axios.post(`${API}/segundas-cotizaciones/${segundaId}/retirar`, {}, { headers: headers() })).data;
+  (await api.post(`${API}/segundas-cotizaciones/${segundaId}/retirar`, {}, { headers: headers() })).data;
 
 export const enviarReporteDos = async (workOrderId) =>
-  (await axios.post(`${API}/mercado-trabajos/${workOrderId}/segunda-cotizacion/enviar-reporte`, {}, { headers: headers() })).data;
+  (await api.post(`${API}/mercado-trabajos/${workOrderId}/segunda-cotizacion/enviar-reporte`, {}, { headers: headers() })).data;
 
 export const confirmarReporteDos = async (workOrderId) =>
-  (await axios.post(`${API}/mercado-trabajos/${workOrderId}/segunda-cotizacion/confirmar-reporte`, {}, { headers: headers() })).data;
+  (await api.post(`${API}/mercado-trabajos/${workOrderId}/segunda-cotizacion/confirmar-reporte`, {}, { headers: headers() })).data;
 
 // Foto del reporte 2 (antes o después): crea o reemplaza la de esa etapa
 export const guardarFotoReporteDos = async (workOrderId, { etapa, descripcion, archivo, existente }) => {
@@ -52,13 +52,13 @@ export const guardarFotoReporteDos = async (workOrderId, { etapa, descripcion, a
   if (archivo) form.append('image', archivo);
   if (existente?.id) {
     form.append('_method', 'PUT');
-    return (await axios.post(`${API}/reportes/${existente.id}`, form, { headers: headers() })).data;
+    return (await api.post(`${API}/reportes/${existente.id}`, form, { headers: headers() })).data;
   }
-  return (await axios.post(`${API}/servicios/work_order-${workOrderId}/reportes`, form, { headers: headers() })).data;
+  return (await api.post(`${API}/servicios/work_order-${workOrderId}/reportes`, form, { headers: headers() })).data;
 };
 
 export const borrarFotoReporteDos = async (reporteId) =>
-  (await axios.delete(`${API}/reportes/${reporteId}`, { headers: headers() })).data;
+  (await api.delete(`${API}/reportes/${reporteId}`, { headers: headers() })).data;
 
 // Evidencias de cada reporte: las viejas no traen `fase` y son del reporte 1
 export const esFaseDos = (r) => Number(r?.fase) === 2;

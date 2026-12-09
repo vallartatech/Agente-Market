@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../../../../api';
 import {
   X, FileText, HardHat, RefreshCw, Info, Paperclip, ExternalLink, Layers, StickyNote, Lock, Hammer, CornerDownRight,
   Camera, PlayCircle, ImageOff,
@@ -95,7 +95,7 @@ const EvidenciasTecnico = ({ trabajo, onVer }) => {
   const cargar = useCallback(async () => {
     if (!idApi) return;
     try {
-      const res = await axios.get(`${API}/servicios/${idApi}/reportes`, { headers: authHeaders() });
+      const res = await api.get(`${API}/servicios/${idApi}/reportes`, { headers: authHeaders() });
       if (Array.isArray(res.data)) setReportes(res.data);
       setActualizado(new Date());
     } catch {

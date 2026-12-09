@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import axios from "axios";
+import api, { API_URL } from "../../../api";
 import { useAuth } from "../../../context/AuthContext";
 import {
   MapPin,
@@ -42,8 +42,8 @@ const TrabajosAsignados = () => {
 
   const fetchServicios = async () => {
     try {
-      const res = await axios.get(
-        `${import.meta.env.VITE_API_BASE_URL}/tecnico/${user.id}/servicios`,
+      const res = await api.get(
+        `${API_URL}/tecnico/${user.id}/servicios`,
       );
       setServicios(res.data);
     } catch (error) {

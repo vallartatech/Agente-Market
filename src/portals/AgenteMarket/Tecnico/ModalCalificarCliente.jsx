@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import { Star, Clock, MessageSquare, Award, Sparkles, AlertCircle, Loader2 } from 'lucide-react';
 import '../../../styles/Shared/ModalCalificarTecnico.css';
 
@@ -8,7 +8,7 @@ import '../../../styles/Shared/ModalCalificarTecnico.css';
 // Es obligatorio: la ventana no se cierra mientras haya trabajos terminados sin calificar,
 // y el backend no deja cotizar hasta terminar.
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 const TEXTOS_TRATO = ['', 'Muy difícil', 'Complicado', 'Normal', 'Buen trato', '¡Excelente cliente!'];
 const TEXTOS_PAGO = ['', 'No pagó / no estuvo', 'Pagó tarde', 'Con retraso menor', 'Puntual', '¡Pagó y atendió a tiempo!'];
@@ -74,7 +74,7 @@ const ModalCalificarCliente = ({ pendientes, onListo }) => {
     setEnviando(true);
     setError('');
     try {
-      const res = await axios.post(`${API}/tecnico/calificaciones-cliente/${actual.work_order_id}`, {
+      const res = await api.post(`${API}/tecnico/calificaciones-cliente/${actual.work_order_id}`, {
         rating_trato: trato,
         rating_pago: pago,
         comment: comentario.trim() || null,

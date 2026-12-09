@@ -16,7 +16,7 @@ import {
   X,
   ArrowRight
 } from "lucide-react";
-import axios from "axios";
+import api, { API_URL } from "../../api";
 import { useNavigate, useLocation, Link } from "react-router-dom";
 import ReCAPTCHA from "react-google-recaptcha";
 // En la app de iPhone el dominio también es localhost (el teléfono): ahí el reCAPTCHA sí se pide
@@ -179,7 +179,7 @@ const ClientRegister = () => {
 
   // Cargar configuración visual de fondo del login
   useEffect(() => {
-    axios.get(`${import.meta.env.VITE_API_BASE_URL}/ui/settings/login-settings`)
+    api.get(`${API_URL}/ui/settings/login-settings`)
       .then(r => {
         if (r.data.success && r.data.settings) {
           setBackgroundSettings(r.data.settings);
@@ -287,7 +287,7 @@ const ClientRegister = () => {
         acepta_privacidad: aceptaPrivacidad
       };
 
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/registro-usuario`, payload);
+      const res = await api.post(`${API_URL}/registro-usuario`, payload);
 
       setIsLoading(false);
       setIsModalOpen(false);

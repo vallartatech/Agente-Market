@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api from '../../../../api';
 import { X, FileText, Home, Wrench, MessageSquare, Lock, Save } from 'lucide-react';
 import { API, authHeaders } from './flujoTrabajo';
 import { mostrarAviso } from '../../../../utils/dialogos';
@@ -37,7 +37,7 @@ const ModalEditarSolicitud = ({ trabajo, propertyId, onClose, onGuardado }) => {
   const [guardando, setGuardando] = useState(false);
 
   useEffect(() => {
-    axios.get(`${API}/properties/${propertyId}/areas`, { headers: authHeaders() })
+    api.get(`${API}/properties/${propertyId}/areas`, { headers: authHeaders() })
       .then((res) => setZonas(nombresZonas(res.data || [])))
       .catch(() => setZonas([]));
   }, [propertyId]);
@@ -59,7 +59,7 @@ const ModalEditarSolicitud = ({ trabajo, propertyId, onClose, onGuardado }) => {
     }
     setGuardando(true);
     try {
-      await axios.put(`${API}/work-orders/${trabajo.id}/solicitud`, form, { headers: authHeaders() });
+      await api.put(`${API}/work-orders/${trabajo.id}/solicitud`, form, { headers: authHeaders() });
       mostrarAviso('✅ Solicitud actualizada.');
       onGuardado?.();
     } catch (err) {

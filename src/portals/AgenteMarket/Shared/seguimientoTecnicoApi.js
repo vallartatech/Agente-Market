@@ -1,15 +1,15 @@
 // Red: el cliente ve en su mapa al técnico que va en camino (de "Iniciar ruta" a "Llegué al lugar").
 // El técnico manda su ubicación mientras la app está abierta; el cliente la consulta cada ~15 s.
 import { useEffect, useRef } from 'react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 const ENVIAR_CADA_MS = 15000;     // reenvío periódico aunque no se mueva (el cliente ve que sigue activo)
 const SEPARACION_MIN_MS = 5000;   // nunca más seguido que esto
 const MOVIMIENTO_M = 50;          // si avanzó más de esto, se manda antes
 
 const encabezados = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -31,15 +31,15 @@ export const minutosEstimados = (desde, hasta) => {
 };
 
 export const enviarUbicacionRuta = (trabajoId, { lat, lng, precision }) =>
-  axios.post(`${API}/mercado-trabajos/${trabajoId}/ubicacion`,
+  api.post(`${API}/mercado-trabajos/${trabajoId}/ubicacion`,
     { lat, lng, precision_m: precision ?? null },
     { headers: encabezados() });
 
 export const detenerUbicacionRuta = (trabajoId) =>
-  axios.delete(`${API}/mercado-trabajos/${trabajoId}/ubicacion`, { headers: encabezados() }).catch(() => {});
+  api.delete(`${API}/mercado-trabajos/${trabajoId}/ubicacion`, { headers: encabezados() }).catch(() => {});
 
 export const obtenerTecnicosEnCamino = async () => {
-  const res = await axios.get(`${API}/seguimiento-tecnicos`, { headers: encabezados() });
+  const res = await api.get(`${API}/seguimiento-tecnicos`, { headers: encabezados() });
   return res.data?.success ? (res.data.data || []) : [];
 };
 

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../../api';
 import { Activity, Building2, ChevronDown, ChevronRight, Globe, Hammer, ClipboardList, UserRound, RefreshCw, ChevronUp, FileText } from 'lucide-react';
 import { API, authHeaders, esActivo, esFinalizado, calcularFlujo, etiquetaEstado, nombreTecnicos } from '../../portals/AgenteMarket/Admin/Expediente/flujoTrabajo';
 import '../../styles/Shared/TrabajosEnCurso.css';
@@ -110,9 +110,9 @@ export const useTrabajosEnCurso = (activo, usuarioId, { conRed = true, cadaMinut
     try {
       const headers = authHeaders();
       const [propsRes, redRes] = await Promise.allSettled([
-        axios.get(`${API}/propiedades`, { headers }),
+        api.get(`${API}/propiedades`, { headers }),
         // con_terminados: sin él, un trabajo del Mercado ya terminado no se reconocía como del Mercado y desaparecía
-        conRed ? axios.get(`${API}/mercado-trabajos?only_mine=1&con_terminados=1`, { headers }) : Promise.resolve(null),
+        conRed ? api.get(`${API}/mercado-trabajos?only_mine=1&con_terminados=1`, { headers }) : Promise.resolve(null),
       ]);
       if (propsRes.status !== 'fulfilled') return;
       const propiedades = Array.isArray(propsRes.value.data) ? propsRes.value.data : (propsRes.value.data?.data || []);
@@ -123,7 +123,7 @@ export const useTrabajosEnCurso = (activo, usuarioId, { conRed = true, cadaMinut
           : []
       );
 
-      const expedientes = await enLotes(propiedades, (p) => axios.get(`${API}/propiedades/${p.id}/expediente`, { headers }));
+      const expedientes = await enLotes(propiedades, (p) => api.get(`${API}/propiedades/${p.id}/expediente`, { headers }));
 
       const nuevos = propiedades.map((p, i) => {
         const r = expedientes[i];

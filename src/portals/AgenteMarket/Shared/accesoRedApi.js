@@ -1,8 +1,8 @@
 // Red: acceso a la propiedad de un trabajo (QR y/o código). Sube el dueño; el técnico lo ve al marcar "Llegué".
-// axios ya lleva el token (AuthContext pone el header Authorization global).
-import axios from 'axios';
+// `api` ya lleva el token (lo pone src/api.js en cada petición).
+import api, { API_URL } from '../../../api';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 const ruta = (workOrderId) => `${API}/red/trabajos/${workOrderId}/acceso`;
 
 export const MAX_DIAS_ACCESO = 7;
@@ -14,7 +14,7 @@ export const OPCIONES_VIGENCIA = [
 ];
 
 // { accesos, puede_editar, puede_ver, disponible_al_llegar, cerrado, max_dias }
-export const obtenerAccesos = async (workOrderId) => (await axios.get(ruta(workOrderId))).data;
+export const obtenerAccesos = async (workOrderId) => (await api.get(ruta(workOrderId))).data;
 
 export const guardarAcceso = async (workOrderId, { slot, imagen, codigo, label, note, validUntil }) => {
   const fd = new FormData();
@@ -24,14 +24,14 @@ export const guardarAcceso = async (workOrderId, { slot, imagen, codigo, label, 
   if (label) fd.append('label', label);
   if (note) fd.append('note', note);
   fd.append('valid_until', validUntil.toISOString());
-  return (await axios.post(ruta(workOrderId), fd)).data;
+  return (await api.post(ruta(workOrderId), fd)).data;
 };
 
-export const borrarAcceso = async (workOrderId, slot) => (await axios.delete(`${ruta(workOrderId)}/${slot}`)).data;
+export const borrarAcceso = async (workOrderId, slot) => (await api.delete(`${ruta(workOrderId)}/${slot}`)).data;
 
 // Imagen protegida: se pide con sesión y se muestra como blob
 export const cargarImagenAcceso = async (workOrderId, slot) =>
-  URL.createObjectURL((await axios.get(`${ruta(workOrderId)}/${slot}/imagen`, { responseType: 'blob' })).data);
+  URL.createObjectURL((await api.get(`${ruta(workOrderId)}/${slot}/imagen`, { responseType: 'blob' })).data);
 
 export const errorDeAcceso = async (e, porDefecto = 'No se pudo completar. Inténtalo de nuevo.') => {
   let d = e?.response?.data;
