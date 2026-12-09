@@ -7,7 +7,7 @@ import defaultLogo from '../../assets/Logo4.png';
 import ModalCalendarioCliente from '../../portals/AgenteMarket/Cliente/ModalCalendarioCliente';
 import NotificationBell from './NotificationBell';
 import MobileBottomNav from './MobileBottomNav';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../api';
 import { NOMBRES_ROLES } from '../../utils/roles';
 import { esTecnicoRed, esContratista, cotizaEnRed } from '../../utils/entorno';
 import { mostrarAviso, confirmarAccion, pedirTexto } from '../../utils/dialogos';
@@ -45,9 +45,9 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
     if (acceptedCount === undefined || usersCount === undefined) {
       const fetchCounts = async () => {
         try {
-          const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+          const token = getToken();
           const headers = token ? { Authorization: `Bearer ${token}` } : {};
-          const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos`, { headers });
+          const res = await api.get(`${API_URL}/mercado-trabajos`, { headers });
           if (res.data?.success) {
             const accepted = res.data.accepted_jobs || [];
             if (acceptedCount === undefined) setLiveAcceptedCount(accepted.length);
@@ -97,7 +97,7 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
     const codigo = await pedirTexto('Escribe el código de la cuadrilla. Si el contratista te acepta, recibirás los trabajos que te asigne y dejarás de cotizar por tu cuenta. Tus calificaciones se conservan.');
     if (!codigo?.trim()) return;
     try {
-      const { data } = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/cuadrilla/unirme`, { codigo: codigo.trim() });
+      const { data } = await api.post(`${API_URL}/cuadrilla/unirme`, { codigo: codigo.trim() });
       mostrarAviso(data.message, 'success');
     } catch (e) {
       mostrarAviso(e.response?.data?.error || 'No se pudo enviar tu solicitud.', 'error');
@@ -112,7 +112,7 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
     );
     if (!ok) return;
     try {
-      const { data } = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/cuadrilla/solicitar-red`);
+      const { data } = await api.post(`${API_URL}/cuadrilla/solicitar-red`);
       mostrarAviso(data.message, 'success');
     } catch (e) {
       mostrarAviso(e.response?.status === 429 ? 'Ya enviaste esta solicitud. Te contactaremos pronto.' : (e.response?.data?.error || 'No se pudo enviar tu solicitud.'), 'error');

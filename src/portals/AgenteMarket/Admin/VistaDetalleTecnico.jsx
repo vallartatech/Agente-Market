@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { useNavigate, useLocation } from 'react-router-dom';
 import {
   ChevronLeft, User, Mail, MapPin, ArrowRight, ShieldCheck, X, Save, Phone, Lock, CheckCircle, Briefcase, Clipboard, FileText, Clock
@@ -57,9 +57,9 @@ const VistaDetalleTecnico = () => {
         
         // 1. Obtener TODO el tablero (Igual que en VistaServiciosAdmin)
         const [resWorkOrders, resReportes, resCotizaciones] = await Promise.all([
-          axios.get(`${import.meta.env.VITE_API_BASE_URL}/work-orders/all`).catch(() => ({ data: [] })),
-          axios.get(`${import.meta.env.VITE_API_BASE_URL}/reportes-globales`).catch(() => ({ data: [] })),
-          axios.get(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones`).catch(() => ({ data: [] }))
+          api.get(`${API_URL}/work-orders/all`).catch(() => ({ data: [] })),
+          api.get(`${API_URL}/reportes-globales`).catch(() => ({ data: [] })),
+          api.get(`${API_URL}/cotizaciones`).catch(() => ({ data: [] }))
         ]);
 
         const todosWorkOrders = resWorkOrders.data || [];
@@ -154,13 +154,13 @@ const VistaDetalleTecnico = () => {
       };
       if (formData.password) payload.password = formData.password;
 
-      const { data } = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/usuarios/update-profile`, payload);
+      const { data } = await api.post(`${API_URL}/usuarios/update-profile`, payload);
       
       const rawId = String(tecnico.id || tecnico.user_id).replace(/[^\d]/g, '');
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       let updatedSpecs = tecnico.specialties || [];
       try {
-        const specRes = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/users/u_${rawId}/specialties`, {
+        const specRes = await api.post(`${API_URL}/users/u_${rawId}/specialties`, {
           specialties: selectedSpecialties
         }, { headers: { 'Authorization': `Bearer ${token}` } });
         if (specRes.data?.specialties) updatedSpecs = specRes.data.specialties;

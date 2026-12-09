@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { useNavigate, useLocation } from 'react-router-dom';
 import Header from '../../../components/Shared/Header';
 import SelectorVistas from '../../../components/Shared/SelectorVistas';
@@ -54,13 +54,13 @@ const resolverFotoPropiedad = (prop) => {
   const raw = prop?.facade_photo_url || prop?.foto_url || prop?.facade_photo_path || prop?.facade_photo || prop?.foto_fachada || null;
   if (!raw || typeof raw !== 'string') return null;
   if (raw.startsWith('http://') || raw.startsWith('https://')) return raw;
-  const hostBase = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/api\/?$/, '');
+  const hostBase = (API_URL || '').replace(/\/api\/?$/, '');
   return `${hostBase}/storage/${raw.replace(/^\//, '')}`;
 };
 
 // Token de la sesión para las llamadas del cliente (confirmar y calificar)
 const encabezadosToken = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -98,7 +98,7 @@ const VistaReportesGlobal = () => {
   const fetchPendientesCliente = async () => {
     if (isTech) return;
     try {
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/red/calificaciones-tecnico/pendientes`, { headers: encabezadosToken() });
+      const res = await api.get(`${API_URL}/red/calificaciones-tecnico/pendientes`, { headers: encabezadosToken() });
       const porId = (lista) => Object.fromEntries((lista || []).map(p => [String(p.work_order_id), p]));
       const pendientes = { porConfirmar: porId(res.data?.por_confirmar), calificar: porId(res.data?.data), actualizar: porId(res.data?.actualizar_calificacion) };
       setPendientesCliente(pendientes);
@@ -146,7 +146,7 @@ const VistaReportesGlobal = () => {
     if (!r.isConfirmed) return;
     setConfirmando(true);
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/red/trabajos/${grupo.trabajoId}/confirmar-reporte`, {}, { headers: encabezadosToken() });
+      const res = await api.post(`${API_URL}/red/trabajos/${grupo.trabajoId}/confirmar-reporte`, {}, { headers: encabezadosToken() });
       await fetchPendientesCliente();
       if (res.data?.data?.tecnico?.id) setCalificando(res.data.data);
     } catch (error) {
@@ -158,12 +158,12 @@ const VistaReportesGlobal = () => {
 
   const fetchReportesYCotizaciones = async () => {
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
       const [resReportes, resCoti] = await Promise.all([
-        axios.get(`${import.meta.env.VITE_API_BASE_URL}/reportes-globales`, { headers }),
-        axios.get(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones`, { headers })
+        api.get(`${API_URL}/reportes-globales`, { headers }),
+        api.get(`${API_URL}/cotizaciones`, { headers })
       ]);
       setReportes(resReportes.data || []);
       setCotizaciones(resCoti.data || []);
@@ -230,19 +230,19 @@ const VistaReportesGlobal = () => {
     }
 
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
 
       if (modalMode === 'add') {
-        const url = `${import.meta.env.VITE_API_BASE_URL}/servicios/${selectedTipo}-${selectedTrabajoId}/reportes`;
-        await axios.post(url, data, {
+        const url = `${API_URL}/servicios/${selectedTipo}-${selectedTrabajoId}/reportes`;
+        await api.post(url, data, {
           headers: { 'Content-Type': 'multipart/form-data', ...authHeaders }
         });
         Swal.fire('Éxito', 'Evidencia añadida correctamente', 'success');
       } else {
-        const url = `${import.meta.env.VITE_API_BASE_URL}/reportes/${selectedReportId}`;
+        const url = `${API_URL}/reportes/${selectedReportId}`;
         data.append('_method', 'PUT');
-        await axios.post(url, data, { 
+        await api.post(url, data, { 
           headers: { 'Content-Type': 'multipart/form-data', ...authHeaders }
         });
         Swal.fire('Éxito', 'Evidencia actualizada correctamente', 'success');
@@ -271,10 +271,10 @@ const VistaReportesGlobal = () => {
 
     if (result.isConfirmed) {
       try {
-        const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+        const token = getToken();
         const authHeaders = token ? { Authorization: `Bearer ${token}` } : {};
 
-        await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/reportes/${id}`, {
+        await api.delete(`${API_URL}/reportes/${id}`, {
           headers: authHeaders
         });
         Swal.fire('Eliminado', 'La evidencia ha sido eliminada.', 'success');

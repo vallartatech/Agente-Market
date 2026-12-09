@@ -1,7 +1,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Printer, X, FileText, Home, User, Wrench, Clock, MapPin, CheckCircle, Eye, Maximize2 } from 'lucide-react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import logo from '../../../assets/Logo3.png';
 import '../../../styles/AgenteMarket/Base/Admin/ReporteTrabajo.css';
 
@@ -15,13 +15,13 @@ const ModalReportePdfTecnico = ({ isOpen, onClose, job, boardJobReports = [], bo
     if (isOpen && job?.id) {
       const loadDetailedData = async () => {
         try {
-          const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+          const token = getToken();
           const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
           // Intentar obtener reportes de evidencias si no vienen por props
           if (!boardJobReports || boardJobReports.length === 0) {
             try {
-              const resRep = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios/work_order-${job.id}/reportes`, { headers });
+              const resRep = await api.get(`${API_URL}/servicios/work_order-${job.id}/reportes`, { headers });
               if (resRep.data && Array.isArray(resRep.data)) {
                 setFetchedReports(resRep.data);
               }
@@ -32,7 +32,7 @@ const ModalReportePdfTecnico = ({ isOpen, onClose, job, boardJobReports = [], bo
 
           // Intentar obtener final-report guardado
           try {
-            const resFinal = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios/work_order-${job.id}/final-report`, { headers });
+            const resFinal = await api.get(`${API_URL}/servicios/work_order-${job.id}/final-report`, { headers });
             if (resFinal.data) {
               setFinalReportData(resFinal.data);
             }
@@ -62,7 +62,7 @@ const ModalReportePdfTecnico = ({ isOpen, onClose, job, boardJobReports = [], bo
       if (clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('data:')) {
         return clean;
       }
-      const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+      const apiBase = API_URL || '';
       const hostBase = apiBase.replace(/\/api\/?$/, '');
       const cleanPath = clean.replace(/^\/?(storage\/)?/, '');
       return `${hostBase}/storage/${cleanPath}`;

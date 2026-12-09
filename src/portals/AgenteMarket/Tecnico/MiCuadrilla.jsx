@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import {
   Users, UserPlus, Clock, Copy, Share2, Lock, Unlock, UserMinus, ShieldCheck,
   GraduationCap, Star, Loader2, AlertCircle, Phone, ChevronDown, ChevronUp, HardHat, QrCode, X, Download
@@ -54,7 +54,7 @@ const ModalQrCuadrilla = ({ codigo, nombre, onCerrar }) => {
   );
 };
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 // Del perfil profesional de su técnico, el contratista solo ve si ya está validado (nunca los documentos)
 const PERFIL = {
@@ -82,7 +82,7 @@ const MiCuadrilla = () => {
   const cargar = useCallback(async () => {
     setError('');
     try {
-      const { data } = await axios.get(`${API}/cuadrilla`);
+      const { data } = await api.get(`${API}/cuadrilla`);
       setDatos(data);
     } catch (e) {
       setError(e.response?.data?.error || 'No se pudo cargar tu cuadrilla. Revisa tu conexión e intenta de nuevo.');
@@ -126,7 +126,7 @@ const MiCuadrilla = () => {
     if (!ok) return;
     setOcupadoId(t.id);
     try {
-      await axios.put(`${API}/usuarios/u_${t.id}/toggle-bloqueo`);
+      await api.put(`${API}/usuarios/u_${t.id}/toggle-bloqueo`);
       await cargar();
     } catch (e) {
       mostrarAviso(e.response?.data?.error || 'No se pudo cambiar el acceso del técnico.', 'error');
@@ -144,7 +144,7 @@ const MiCuadrilla = () => {
     if (!ok) return;
     setOcupadoId(t.id);
     try {
-      const { data } = await axios.post(`${API}/cuadrilla/${t.id}/quitar`);
+      const { data } = await api.post(`${API}/cuadrilla/${t.id}/quitar`);
       mostrarAviso(data?.message || 'Técnico quitado de tu cuadrilla.', 'success');
       await cargar();
     } catch (e) {

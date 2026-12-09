@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useRef } from "react";
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import { 
   ArrowLeft, Printer, Download, Save, 
   CheckCircle, Clock, Wrench, ShieldCheck,
@@ -289,8 +289,8 @@ const VistaCotizacionPrint = () => {
       formData.append('observaciones', notas);
       formData.append('titulo_seccion', 'ESPECIFICACIONES');
 
-      const respuesta = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cotizacion.id}/finalizar`, 
+      const respuesta = await api.post(
+        `${API_URL}/cotizaciones/${cotizacion.id}/finalizar`, 
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );

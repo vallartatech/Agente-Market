@@ -4,13 +4,13 @@
 // solo con la casilla marcada.
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../api';
 import { Handshake, Loader2, LogOut } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { esRed, esTecnicoRed } from '../../utils/entorno';
 import '../../styles/Shared/TerminosMercado.css';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 // Páginas públicas que se pueden leer sin aceptar (se abren desde la propia ventana o desde la tienda)
 const RUTAS_LIBRES = ['/privacidad', '/eliminar-cuenta', '/soporte'];
 // La versión cambia junto con $terminosVigente del backend: así todos vuelven a ver el texto nuevo
@@ -18,7 +18,7 @@ const VERSION_TERMINOS = 2;
 const claveAceptado = (id) => `terminos_mercado_ok_v${VERSION_TERMINOS}_${id}`;
 
 const encabezados = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -38,7 +38,7 @@ const TerminosMercado = () => {
       if (localStorage.getItem(claveAceptado(user.id)) === '1') { setPendiente(false); return undefined; }
     } catch { /* sin almacenamiento: se consulta al backend */ }
     let vigente = true;
-    axios.get(`${API}/mercado/terminos`, { headers: encabezados() })
+    api.get(`${API}/mercado/terminos`, { headers: encabezados() })
       .then((res) => {
         if (!vigente) return;
         if (res.data?.aceptado) {
@@ -61,7 +61,7 @@ const TerminosMercado = () => {
     setEnviando(true);
     setError('');
     try {
-      await axios.post(`${API}/mercado/terminos`, { acepto: true }, { headers: encabezados() });
+      await api.post(`${API}/mercado/terminos`, { acepto: true }, { headers: encabezados() });
       try { localStorage.setItem(claveAceptado(user.id), '1'); } catch { /* nada que guardar */ }
       setPendiente(false);
     } catch (err) {

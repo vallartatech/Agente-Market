@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import { HardHat, Users, UserCheck, LogOut, Loader2, Clock, Send } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import { mostrarAviso } from '../../../utils/dialogos';
 import logo from '../../../assets/Logo4.png';
 import '../../../styles/AgenteMarket/Tecnico/MiCuadrilla.css';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 /**
  * Técnico de cuadrilla que quedó sin cuadrilla (su contratista lo quitó o no aceptó su registro).
@@ -23,7 +23,7 @@ const SinCuadrilla = () => {
 
   const cargar = async () => {
     try {
-      const { data } = await axios.get(`${API}/cuadrilla/mi-estado`);
+      const { data } = await api.get(`${API}/cuadrilla/mi-estado`);
       setEstado(data);
       // Ya lo aceptaron en otra cuadrilla o Root lo volvió independiente: a iniciar sesión de nuevo
       if (!data.sin_cuadrilla) {
@@ -43,7 +43,7 @@ const SinCuadrilla = () => {
     if (!codigo.trim()) return;
     setEnviando('unirme');
     try {
-      const { data } = await axios.post(`${API}/cuadrilla/unirme`, { codigo: codigo.trim() });
+      const { data } = await api.post(`${API}/cuadrilla/unirme`, { codigo: codigo.trim() });
       mostrarAviso(data.message, 'success');
       setCodigo('');
       cargar();
@@ -57,7 +57,7 @@ const SinCuadrilla = () => {
   const pedirIndependiente = async () => {
     setEnviando('independiente');
     try {
-      const { data } = await axios.post(`${API}/cuadrilla/solicitar-independiente`);
+      const { data } = await api.post(`${API}/cuadrilla/solicitar-independiente`);
       mostrarAviso(data.message, 'success');
     } catch (err) {
       mostrarAviso(err.response?.status === 429
@@ -69,7 +69,7 @@ const SinCuadrilla = () => {
   };
 
   const salir = async () => {
-    try { await axios.post(`${API}/logout`); } catch { /* la sesión se cierra igual */ }
+    try { await api.post(`${API}/logout`); } catch { /* la sesión se cierra igual */ }
     logoutGlobal();
     navigate('/', { replace: true });
   };

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'; 
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import "../../../styles/AgenteMarket/Tecnico/RegistroDetalleHabitacion.css";
 import "../../../styles/AgenteMarket/Admin/VistaPropiedadesBase.css";
 import "../../../styles/Shared/LiquidGlass.css";
@@ -114,8 +114,8 @@ const RegistroDetalleHabitacion = ({ habitacion, categoriaActiva, propertyCurp, 
   const fetchComponentes = async () => {
     try {
       // ✅ INYECTAR TOKEN
-      const token = localStorage.getItem('agente_token');
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/areas/${habitacion.id}/components`, {
+      const token = getToken();
+      const res = await api.get(`${API_URL}/areas/${habitacion.id}/components`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       
@@ -240,13 +240,13 @@ const RegistroDetalleHabitacion = ({ habitacion, categoriaActiva, propertyCurp, 
     }
 
     const url = modoEdicion 
-      ? `${import.meta.env.VITE_API_BASE_URL}/property-components/${idEditando}` 
-      : `${import.meta.env.VITE_API_BASE_URL}/property-components`;
+      ? `${API_URL}/property-components/${idEditando}` 
+      : `${API_URL}/property-components`;
 
     try {
       // ✅ INYECTAR TOKEN JUNTO CON EL FORMDATA
-      const token = localStorage.getItem('agente_token');
-      await axios.post(url, formData, {
+      const token = getToken();
+      await api.post(url, formData, {
         headers: { 
           'Content-Type': 'multipart/form-data',
           'Authorization': `Bearer ${token}` 
@@ -267,8 +267,8 @@ const RegistroDetalleHabitacion = ({ habitacion, categoriaActiva, propertyCurp, 
     if(await confirmarAccion("¿Seguro que deseas eliminar este elemento?")) {
       try {
         // ✅ INYECTAR TOKEN AL ELIMINAR
-        const token = localStorage.getItem('agente_token');
-        await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/property-components/${id}`, {
+        const token = getToken();
+        await api.delete(`${API_URL}/property-components/${id}`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         fetchComponentes();

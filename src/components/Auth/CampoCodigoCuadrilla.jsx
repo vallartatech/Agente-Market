@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
+import api, { API_URL } from '../../api';
 import { KeyRound, ScanLine, Loader2, CheckCircle2, XCircle, AlertTriangle } from 'lucide-react';
 import EscanerQr from '../../portals/AgenteMarket/Shared/EscanerQr';
 import { codigoCuadrillaDeTexto } from '../../portals/AgenteMarket/Shared/qrCuadrilla';
 import '../../styles/Auth/CampoCodigoCuadrilla.css';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 const ESPERA_AL_ESCRIBIR = 500;
 
 /**
@@ -39,7 +40,7 @@ const CampoCodigoCuadrilla = ({ valor, onCambio, onEstado, clases = {}, placehol
 
     const temporizador = setTimeout(async () => {
       try {
-        const { data } = await axios.get(`${API}/cuadrilla/verificar-codigo`, {
+        const { data } = await api.get(`${API}/cuadrilla/verificar-codigo`, {
           params: { codigo },
           signal: control.signal,
         });

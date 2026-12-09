@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { X, CheckCircle2, Loader2, ShieldCheck, CreditCard, Banknote, Landmark, Upload, ArrowLeft, Sparkles } from 'lucide-react';
 import '../../../styles/AgenteMarket/Cliente/Pagos.css';
 import DatosBancarios from '../../../components/Shared/DatosBancarios';
@@ -89,12 +89,12 @@ const Pago = ({ cotizacion, onClose }) => {
     }
     try {
       setSubiendo(true);
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       const fd = new FormData();
       fd.append('receipt_file', comprobante);
       fd.append('payment_stage', transferencia.stage);
-      await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cotizacion.id}/pago`,
+      await api.post(
+        `${API_URL}/cotizaciones/${cotizacion.id}/pago`,
         fd,
         { headers: { 'Authorization': `Bearer ${token}` } }
       );
@@ -110,9 +110,9 @@ const Pago = ({ cotizacion, onClose }) => {
   const handleSolicitarEfectivo = async () => {
     try {
       setEnviandoEfectivo(true);
-      const token = localStorage.getItem('agente_token');
-      await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cotizacion.id}/solicitar-efectivo`,
+      const token = getToken();
+      await api.post(
+        `${API_URL}/cotizaciones/${cotizacion.id}/solicitar-efectivo`,
         { cash_amount_type: cashAmountType, cash_timing: cashTiming },
         { headers: { 'Authorization': `Bearer ${token}` } }
       );
@@ -128,9 +128,9 @@ const Pago = ({ cotizacion, onClose }) => {
   const handleSolicitarEfectivoRestante = async () => {
     try {
       setEnviandoEfectivo(true);
-      const token = localStorage.getItem('agente_token');
-      await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cotizacion.id}/solicitar-efectivo`,
+      const token = getToken();
+      await api.post(
+        `${API_URL}/cotizaciones/${cotizacion.id}/solicitar-efectivo`,
         { cash_amount_type: 'remaining', cash_timing: 'on_completion' },
         { headers: { 'Authorization': `Bearer ${token}` } }
       );

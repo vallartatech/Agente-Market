@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../api';
 import { 
   X, AlertCircle, Check
 } from 'lucide-react';
@@ -124,12 +124,12 @@ const ContenidoPagoEfectivo = ({ onClose, cotizacion, onPaymentConfirmed }) => {
     try {
       setLoading(true);
       setErrorMsg('');
-      const token = localStorage.getItem('token') || localStorage.getItem('agente_token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
       const endpoint = (tipoCobro === 'remaining')
-        ? `${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${quoteId}/confirmar-efectivo-restante`
-        : `${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${quoteId}/confirmar-efectivo`;
+        ? `${API_URL}/cotizaciones/${quoteId}/confirmar-efectivo-restante`
+        : `${API_URL}/cotizaciones/${quoteId}/confirmar-efectivo`;
 
       const payload = {
         payment_type: (tipoCobro === 'remaining' || tipoCobro === 'full' || restaPorPagar === 0) ? 'full' : (tipoCobro === 'advance' ? 'advance' : 'custom'),
@@ -137,7 +137,7 @@ const ContenidoPagoEfectivo = ({ onClose, cotizacion, onPaymentConfirmed }) => {
         remaining_amount: restaPorPagar
       };
 
-      const res = await axios.post(endpoint, payload, { headers });
+      const res = await api.post(endpoint, payload, { headers });
 
       if (onPaymentConfirmed) {
         onPaymentConfirmed(res.data);

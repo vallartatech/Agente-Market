@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useLocation } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { GoogleMap, useJsApiLoader, Marker, Circle, InfoWindowF, DirectionsRenderer } from '@react-google-maps/api';
 import { GOOGLE_MAPS_LOADER } from "../../../components/Shared/googleMapsConfig";
 import MaterialDateTimePicker, { formatDateTimeHuman } from '../../../components/Shared/MaterialDateTimePicker';
@@ -559,7 +559,7 @@ export const resolveImageUrl = (path) => {
   if (clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('data:image')) {
     return clean;
   }
-  const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+  const apiBase = API_URL || '';
   const hostBase = apiBase.replace(/\/api\/?$/, '');
   const cleanPath = clean.replace(/^\/?(storage\/)?/, '');
   return `${hostBase}/storage/${cleanPath}`;
@@ -894,7 +894,7 @@ const MercadoTrabajos = () => {
   const [pendientesCalifCliente, setPendientesCalifCliente] = useState([]);
   const cargarPendientesCalifCliente = async () => {
     try {
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/tecnico/calificaciones-cliente/pendientes`);
+      const res = await api.get(`${API_URL}/tecnico/calificaciones-cliente/pendientes`);
       setPendientesCalifCliente(Array.isArray(res.data?.data) ? res.data.data : []);
     } catch {
       // Si falla, el backend igual lo pide al intentar cotizar
@@ -1114,8 +1114,8 @@ const MercadoTrabajos = () => {
   const handleStartRoute = (job, { iniciar = false } = {}) => {
     // Queda registrado que va en camino: el cliente lo ve si se retrasa y no sale el recordatorio de 10 min
     if (iniciar && job.is_accepted && !job.arrived_at && !job.ruta_iniciada_at) {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
-      axios.post(`${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${job.id}/en-camino`, {}, {
+      const token = getToken();
+      api.post(`${API_URL}/mercado-trabajos/${job.id}/en-camino`, {}, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       }).catch(err => console.warn('No se pudo registrar "En camino":', err?.message));
     }
@@ -1180,13 +1180,13 @@ const MercadoTrabajos = () => {
 
   // Confirmar llegada al sitio (Validación GPS y registro arrived_at)
   const handleConfirmArrival = async (job) => {
-    const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+    const token = getToken();
 
     try {
       // Id compuesto: con el id simple el backend buscaba primero un Service con ese número
       // y la llegada se guardaba en otro trabajo
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/work-orders/work_order-${job.id}/confirm-arrival`,
+      const res = await api.post(
+        `${API_URL}/work-orders/work_order-${job.id}/confirm-arrival`,
         {
           latitude: technicianLocation?.lat || job.lat,
           longitude: technicianLocation?.lng || job.lng
@@ -1263,9 +1263,9 @@ const MercadoTrabajos = () => {
 
   const fetchJobs = async () => {
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos`, { headers });
+      const res = await api.get(`${API_URL}/mercado-trabajos`, { headers });
       if (res.data.success) {
         // 1. Trabajos de la Red
         const rawJobs = (res.data.data || []).map(order => {
@@ -1490,9 +1490,9 @@ const MercadoTrabajos = () => {
       if (!quoteId) return;
 
       try {
-        const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+        const token = getToken();
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/network-quotes/${quoteId}/chat`, { headers });
+        const res = await api.get(`${API_URL}/network-quotes/${quoteId}/chat`, { headers });
         if (res.data?.success && res.data.chat_history) {
           setSelectedJob(prev => {
             if (!prev || !prev.myQuote) return prev;
@@ -1555,7 +1555,7 @@ const MercadoTrabajos = () => {
       };
     });
 
-    const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+    const token = getToken();
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
     try {
@@ -1563,8 +1563,8 @@ const MercadoTrabajos = () => {
 
       // Si no existe cotización/chat previo, iniciamos la sesión
       if (!quoteId) {
-        const initRes = await axios.post(
-          `${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${selectedJob.id}/iniciar-chat`,
+        const initRes = await api.post(
+          `${API_URL}/mercado-trabajos/${selectedJob.id}/iniciar-chat`,
           {},
           { headers }
         );
@@ -1574,8 +1574,8 @@ const MercadoTrabajos = () => {
       }
 
       if (quoteId) {
-        const chatRes = await axios.post(
-          `${import.meta.env.VITE_API_BASE_URL}/network-quotes/${quoteId}/chat`,
+        const chatRes = await api.post(
+          `${API_URL}/network-quotes/${quoteId}/chat`,
           { message: textToSend },
           { headers }
         );
@@ -1638,9 +1638,9 @@ const MercadoTrabajos = () => {
     }
     setSavingSchedule(true);
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${jobId}/programar-visita`,
+      const token = getToken();
+      const res = await api.post(
+        `${API_URL}/mercado-trabajos/${jobId}/programar-visita`,
         { scheduled_at: scheduleDate, notes: scheduleNotes },
         { headers: { Authorization: `Bearer ${token}` } }
       );
@@ -1668,10 +1668,10 @@ const MercadoTrabajos = () => {
     const quoteId = job.myQuote?.id;
     if (quoteId) {
       try {
-        const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+        const token = getToken();
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        await axios.post(
-          `${import.meta.env.VITE_API_BASE_URL}/network-quotes/${quoteId}/chat`,
+        await api.post(
+          `${API_URL}/network-quotes/${quoteId}/chat`,
           { message: alertMsg },
           { headers }
         );
@@ -1738,9 +1738,9 @@ const MercadoTrabajos = () => {
     if (!isConfirmed) return;
 
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${job.id}/cancelar-tecnico`,
+      const token = getToken();
+      const res = await api.post(
+        `${API_URL}/mercado-trabajos/${job.id}/cancelar-tecnico`,
         { reason: reason || 'Cancelado por el técnico por causas de fuerza mayor o imprevisto.' },
         { headers: token ? { Authorization: `Bearer ${token}` } : {} }
       );
@@ -1783,9 +1783,9 @@ const MercadoTrabajos = () => {
     let quoteId = job.myQuote?.id;
     if (!quoteId) {
       try {
-        const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
-        const res = await axios.post(
-          `${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${job.id}/iniciar-chat`,
+        const token = getToken();
+        const res = await api.post(
+          `${API_URL}/mercado-trabajos/${job.id}/iniciar-chat`,
           {},
           { headers: token ? { Authorization: `Bearer ${token}` } : {} }
         );
@@ -2319,9 +2319,9 @@ const MercadoTrabajos = () => {
     if (!jobId) return;
     try {
       setLoadingJobReports(true);
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios/work_order-${jobId}/reportes`, { headers });
+      const res = await api.get(`${API_URL}/servicios/work_order-${jobId}/reportes`, { headers });
       setBoardJobReports(res.data || []);
     } catch (e) {
       console.warn("Error fetching work order reports:", e);
@@ -2562,12 +2562,12 @@ const MercadoTrabajos = () => {
     // Si aún no está en progreso, actualizar estado
     if (selectedBoardJob.status !== 'En Progreso' && selectedBoardJob.status !== 'Finalizado' && selectedBoardJob.status !== 'Listo') {
       try {
-        const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+        const token = getToken();
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
         try {
-          await axios.put(
-            `${import.meta.env.VITE_API_BASE_URL}/work-orders/${selectedBoardJob.id}/status`,
+          await api.put(
+            `${API_URL}/work-orders/${selectedBoardJob.id}/status`,
             { status: 'En Progreso' },
             { headers }
           );
@@ -2616,12 +2616,12 @@ const MercadoTrabajos = () => {
     if (!result.isConfirmed) return;
 
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
       // Si el servidor lo rechaza (falta evidencia, ajuste sin resolver…) no se marca como terminado
-      await axios.put(
-        `${import.meta.env.VITE_API_BASE_URL}/work-orders/${selectedBoardJob.id}/status`,
+      await api.put(
+        `${API_URL}/work-orders/${selectedBoardJob.id}/status`,
         { status: 'Listo' },
         { headers }
       );
@@ -2659,10 +2659,10 @@ const MercadoTrabajos = () => {
 
     setSubmittingSecondVisit(true);
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/servicios/${selectedBoardJob.id}/solicitar-segunda-visita`,
+      await api.post(
+        `${API_URL}/servicios/${selectedBoardJob.id}/solicitar-segunda-visita`,
         {
           fecha_propuesta: secondVisitDate,
           motivo: secondVisitReason || 'Segunda visita requerida por el técnico',
@@ -2744,9 +2744,9 @@ const MercadoTrabajos = () => {
 
     setSubmittingBoardSchedule(true);
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
-      const response = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${targetJob.id}/programar-visita`,
+      const token = getToken();
+      const response = await api.post(
+        `${API_URL}/mercado-trabajos/${targetJob.id}/programar-visita`,
         {
           scheduled_at: boardScheduleDate,
           notes: boardScheduleNotes
@@ -2833,7 +2833,7 @@ const MercadoTrabajos = () => {
   // Marcas de "Mis clientes" (las guarda el servidor; el bloqueo se hace cumplir allá)
   useEffect(() => {
     if (mainView !== 'usuarios') return;
-    axios.get(`${import.meta.env.VITE_API_BASE_URL}/mis-clientes`)
+    api.get(`${API_URL}/mis-clientes`)
       .then(r => {
         const mapa = {};
         (r.data?.relaciones || []).forEach(rel => { mapa[rel.client_user_id] = rel.estado; });
@@ -2860,7 +2860,7 @@ const MercadoTrabajos = () => {
     }
     setGuardandoMarca(client.clientUserId);
     try {
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/mis-clientes/${client.clientUserId}`, { estado });
+      await api.put(`${API_URL}/mis-clientes/${client.clientUserId}`, { estado });
       setMarcasClientes(prev => {
         const sig = { ...prev };
         if (estado) sig[client.clientUserId] = estado; else delete sig[client.clientUserId];

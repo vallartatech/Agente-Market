@@ -1,5 +1,5 @@
 import { useMemo, useState, useCallback, useEffect } from 'react';
-import axios from 'axios';
+import api from '../../../../api';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   LayoutGrid, FileText, History, MapPin, Tag, Phone, Mail, UserRound, HardHat,
@@ -59,7 +59,7 @@ const VistaTrabajoPropiedad = () => {
   useEffect(() => {
     if (!ordenId) { setEquipos([]); return undefined; }
     let vigente = true;
-    axios.get(`${API}/work-orders/${ordenId}/elementos`, { headers: authHeaders() })
+    api.get(`${API}/work-orders/${ordenId}/elementos`, { headers: authHeaders() })
       .then(({ data }) => { if (vigente) setEquipos(Array.isArray(data) ? data : []); })
       .catch(() => { if (vigente) setEquipos([]); });
     return () => { vigente = false; };

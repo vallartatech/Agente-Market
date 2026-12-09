@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { getToken } from '../../../api';
 import Header from '../../../components/Shared/Header';
 import { Star, Clock, MapPin, Phone, CheckCircle, Shield, Award, Calendar, MessageSquare, ArrowLeft } from 'lucide-react';
 import '../../../styles/AgenteMarket/Admin/PerfilTecnicoRed.css';
@@ -31,8 +31,8 @@ const PerfilTecnicoRed = () => {
         return;
       }
       try {
-        const token = localStorage.getItem('token');
-        const res = await axios.get(`/api/technicians/${id}/reviews`, {
+        const token = getToken();
+        const res = await api.get(`/api/technicians/${id}/reviews`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {}
         });
         if (res.data) {

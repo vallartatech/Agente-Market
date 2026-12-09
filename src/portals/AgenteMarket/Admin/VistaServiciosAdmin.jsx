@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import { useNavigate } from 'react-router-dom';
 import { 
   Plus, Clock, CheckCircle2, Circle, X, UserCircle, Calendar, 
@@ -294,9 +294,9 @@ const VistaServiciosAdmin = () => {
     if (!silencioso) setLoading(true);
     try {
       const [resOrders, resTechs, resCotis] = await Promise.all([
-        axios.get(`${import.meta.env.VITE_API_BASE_URL}/work-orders/all`),
-        axios.get(`${import.meta.env.VITE_API_BASE_URL}/usuarios/tecnicos`),
-        axios.get(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones`)
+        api.get(`${API_URL}/work-orders/all`),
+        api.get(`${API_URL}/usuarios/tecnicos`),
+        api.get(`${API_URL}/cotizaciones`)
       ]);
 
       const ordersList = resOrders.data || [];
@@ -316,7 +316,7 @@ const VistaServiciosAdmin = () => {
 
   const fetchOrders = useCallback(async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/work-orders/all`);
+      const response = await api.get(`${API_URL}/work-orders/all`);
       const list = response.data || [];
       setRawOrders(list);
       setTareasData(prev => transformarTareas(list, cotizacionesData, tecnicos));
@@ -329,7 +329,7 @@ const VistaServiciosAdmin = () => {
 
   const fetchTecnicos = useCallback(async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/usuarios/tecnicos`);
+      const response = await api.get(`${API_URL}/usuarios/tecnicos`);
       const tList = response.data || [];
       setTecnicos(tList);
       setTareasData(prev => transformarTareas(rawOrders, cotizacionesData, tList));
@@ -340,7 +340,7 @@ const VistaServiciosAdmin = () => {
 
   const fetchCotizaciones = useCallback(async () => {
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/cotizaciones`);
+      const response = await api.get(`${API_URL}/cotizaciones`);
       const cList = response.data || [];
       setCotizacionesData(cList);
       setTareasData(prev => transformarTareas(rawOrders, cList, tecnicos));
@@ -480,7 +480,7 @@ const VistaServiciosAdmin = () => {
     setProcesandoAccion(true);
     const dbId = targetDbId || tareaSeleccionada.dbId;
     try {
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/work-orders/${dbId}/status`, {
+      await api.put(`${API_URL}/work-orders/${dbId}/status`, {
         status: nuevoEstadoLaravel
       });
       await fetchOrders();
@@ -502,7 +502,7 @@ const VistaServiciosAdmin = () => {
     setProcesandoAccion(true);
     const dbId = targetDbId || tareaSeleccionada.dbId;
     try {
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/work-orders/${dbId}/assign`, {
+      await api.put(`${API_URL}/work-orders/${dbId}/assign`, {
         tecnicos_ids: newEquipo
       });
       await fetchOrders();
@@ -519,7 +519,7 @@ const VistaServiciosAdmin = () => {
     
     setProcesandoAccion(true);
     try {
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/work-orders/batch/${tareaSeleccionada.batch_id}/assign`, {
+      await api.put(`${API_URL}/work-orders/batch/${tareaSeleccionada.batch_id}/assign`, {
         tecnicos_ids: tecnicosEquipo
       });
       mostrarAviso("Equipo asignado a todo el lote correctamente.");
@@ -541,7 +541,7 @@ const VistaServiciosAdmin = () => {
     
     setProcesandoAccion(true);
     try {
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/work-orders/${dbId}/assign`, {
+      await api.put(`${API_URL}/work-orders/${dbId}/assign`, {
         scheduled_at: scheduledAt
       });
       mostrarAviso("Cita programada y cliente notificado correctamente.");
@@ -562,7 +562,7 @@ const VistaServiciosAdmin = () => {
     setCargandoSurvey(true);
     setModalSurveyVisible(true);
     try {
-      const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/propiedades/${tareaSeleccionada.propertyId}/survey`);
+      const response = await api.get(`${API_URL}/propiedades/${tareaSeleccionada.propertyId}/survey`);
       setSurveyData(response.data);
       if (response.data.length > 0) {
         // Intentar activar el área que coincida con la zona de la tarea

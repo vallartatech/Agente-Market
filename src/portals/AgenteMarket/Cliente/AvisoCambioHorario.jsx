@@ -3,11 +3,11 @@
 // Se basa en la notificación pendiente "red_horario_modificado": al cerrarla queda leída y no vuelve a salir.
 // Se monta en varias pantallas del cliente; solo una a la vez muestra la ventana.
 import { useCallback, useEffect, useRef } from 'react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import Swal from 'sweetalert2';
 import { mostrarAviso, pedirTexto } from '../../../utils/dialogos';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 const CADA_MS = 15000;
 const NARANJA = '#f26522';
 const GRIS = '#94a3b8';
@@ -15,7 +15,7 @@ const GRIS = '#94a3b8';
 let ventanaAbierta = false;
 
 const authHeaders = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : null;
 };
 
@@ -39,7 +39,7 @@ const AvisoCambioHorario = ({ onResuelto }) => {
 
     let aviso = null;
     try {
-      const { data } = await axios.get(`${API}/notifications/unread`, { headers });
+      const { data } = await api.get(`${API}/notifications/unread`, { headers });
       const lista = Array.isArray(data?.notifications) ? data.notifications : (Array.isArray(data) ? data : (data?.data || []));
       aviso = lista.find(n => (n.data?.alert_type || n.alert_type) === 'red_horario_modificado');
     } catch {
@@ -75,7 +75,7 @@ const AvisoCambioHorario = ({ onResuelto }) => {
 
     // Visto: la notificación no vuelve a abrir la ventana
     try {
-      await axios.put(`${API}/notifications/${aviso.id}/read`, {}, { headers });
+      await api.put(`${API}/notifications/${aviso.id}/read`, {}, { headers });
     } catch {
       // si falla, se mostrará de nuevo en la siguiente vuelta
     }
@@ -90,7 +90,7 @@ const AvisoCambioHorario = ({ onResuelto }) => {
 
     if (accion && d.work_order_id) {
       try {
-        const res = await axios.post(
+        const res = await api.post(
           `${API}/mercado-trabajos/${d.work_order_id}/responder-visita-cliente`,
           { action: accion, message: nota || '' },
           { headers }

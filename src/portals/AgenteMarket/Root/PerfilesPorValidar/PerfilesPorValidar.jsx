@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../../api';
 import {
   ShieldCheck, Clock, RefreshCw, AlertCircle, Eye, X, Check, Ban, Phone, Mail, IdCard, Receipt,
   Wrench, GraduationCap, Briefcase, Award, Loader2, FileText, MessageSquare, History,
@@ -12,7 +12,7 @@ import '../../../../styles/AgenteMarket/Root/PerfilesPorValidar.css';
 // Validación de los perfiles profesionales de los técnicos de la red (roles 6 y 8): Root y Admin.
 // Copia propia de Agente Solutions: no usa archivos de AgenteMarket.
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 const FILTROS = [
   { clave: 'en_revision', texto: 'Por revisar' },
@@ -63,7 +63,7 @@ const formatoClabe = (c) => {
 
 /** Archivo privado (INE / diploma) pedido con la sesión: devuelve { url, pdf } local. */
 const archivoPrivado = async (userId, tipo, cursoId = null) => {
-  const res = await axios.get(`${API}/perfil-profesional/${userId}/archivo/${tipo}${cursoId ? `/${cursoId}` : ''}`, { responseType: 'blob' });
+  const res = await api.get(`${API}/perfil-profesional/${userId}/archivo/${tipo}${cursoId ? `/${cursoId}` : ''}`, { responseType: 'blob' });
   return { url: URL.createObjectURL(res.data), pdf: res.data.type === 'application/pdf' };
 };
 
@@ -172,7 +172,7 @@ const DetalleRevision = ({ userId, onCerrar, onResuelto }) => {
   }, []);
 
   useEffect(() => {
-    axios.get(`${API}/admin/perfiles-profesionales/${userId}`)
+    api.get(`${API}/admin/perfiles-profesionales/${userId}`)
       .then((res) => setP(res.data.data))
       .catch((err) => setError(mensajeError(err, 'No se pudo cargar el perfil.')));
   }, [userId]);
@@ -191,7 +191,7 @@ const DetalleRevision = ({ userId, onCerrar, onResuelto }) => {
     if (!await confirmarAccion(`¿Validar el perfil de ${p.nombre}? ${p.bloqueado ? 'Podrá usar su cuenta y cotizar en la red de inmediato.' : 'Recuperará sus insignias de verificación.'}`)) return;
     setEnviando(true);
     try {
-      await axios.post(`${API}/admin/perfiles-profesionales/${userId}/aprobar`, { estudios_verificados: estudiosOk });
+      await api.post(`${API}/admin/perfiles-profesionales/${userId}/aprobar`, { estudios_verificados: estudiosOk });
       mostrarAviso(`✅ Perfil de ${p.nombre} validado. Le avisamos por notificación.`);
       onResuelto();
     } catch (err) {
@@ -205,7 +205,7 @@ const DetalleRevision = ({ userId, onCerrar, onResuelto }) => {
     if (motivo.trim().length < 5) { mostrarAviso('Escribe qué debe corregir el técnico.'); return; }
     setEnviando(true);
     try {
-      await axios.post(`${API}/admin/perfiles-profesionales/${userId}/rechazar`, { motivo: motivo.trim() });
+      await api.post(`${API}/admin/perfiles-profesionales/${userId}/rechazar`, { motivo: motivo.trim() });
       mostrarAviso(`Se le pidió a ${p.nombre} que corrija su perfil.`);
       onResuelto();
     } catch (err) {
@@ -447,7 +447,7 @@ const PerfilesPorValidar = ({ abrirId = null, onConteo }) => {
     setCargando(true);
     setError('');
     try {
-      const res = await axios.get(`${API}/admin/perfiles-profesionales`, { params: { estado: filtro } });
+      const res = await api.get(`${API}/admin/perfiles-profesionales`, { params: { estado: filtro } });
       const datos = res.data.data || [];
       setLista(datos);
       if (filtro === 'en_revision') onConteo?.(datos.length);

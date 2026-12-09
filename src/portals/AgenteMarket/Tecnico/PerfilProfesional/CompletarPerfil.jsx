@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../../api';
 import {
   Receipt, Wrench, GraduationCap, IdCard, Check, ChevronLeft, ChevronRight, Loader2, LogOut,
   AlertTriangle, Send, Clock, RefreshCw, PartyPopper, CircleAlert,
@@ -178,7 +178,7 @@ const CompletarPerfil = () => {
   };
 
   const salir = async () => {
-    try { await axios.post(`${import.meta.env.VITE_API_BASE_URL}/logout`); } catch { /* la sesión se cierra igual */ }
+    try { await api.post(`${API_URL}/logout`); } catch { /* la sesión se cierra igual */ }
     logoutGlobal();
     navigate('/', { replace: true });
   };

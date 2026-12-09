@@ -16,7 +16,7 @@ import {
   ShieldCheck,
   Award
 } from 'lucide-react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { useAuth } from '../../../context/AuthContext';
 import Header from '../../../components/Shared/Header';
 import '../../../styles/Shared/Profile.css';
@@ -66,9 +66,9 @@ const PerfilTecnico = () => {
       const fetchMySpecialties = async () => {
         try {
           const rawId = String(user.id).replace(/[^\d]/g, '');
-          const token = localStorage.getItem('agente_token');
+          const token = getToken();
           const authHeader = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
-          const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/users/u_${rawId}/specialties`, authHeader);
+          const res = await api.get(`${API_URL}/users/u_${rawId}/specialties`, authHeader);
           if (res.data?.success && res.data?.specialties) {
             const specsArray = res.data.specialties;
             const specsNames = specsArray.map(s => typeof s === 'string' ? s : s.name);
@@ -131,10 +131,10 @@ const PerfilTecnico = () => {
     e.preventDefault();
     setSavingSpecs(true);
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
 
       // Datos personales (las habilidades se guardan en "Perfil profesional")
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/usuarios/update-profile`, {
+      await api.post(`${API_URL}/usuarios/update-profile`, {
         user_id: user.id,
         ...formData
       }, {
@@ -176,9 +176,9 @@ const PerfilTecnico = () => {
 
     try {
       setIsUploading(true);
-      const token = localStorage.getItem('agente_token'); 
+      const token = getToken(); 
 
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/upload-profile-picture`, uploadData, {
+      const res = await api.post(`${API_URL}/upload-profile-picture`, uploadData, {
         headers: { 
           'Content-Type': 'multipart/form-data',
           'Authorization': `Bearer ${token}` 
@@ -215,8 +215,8 @@ const PerfilTecnico = () => {
     setDeletingAccount(true);
     setDeleteError('');
     try {
-      const token = localStorage.getItem("agente_token");
-      const res = await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/users/delete-my-account`, {
+      const token = getToken();
+      const res = await api.delete(`${API_URL}/users/delete-my-account`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

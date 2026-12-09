@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../api';
 import { 
   X, Plus, Trash2, Calculator, 
   Search, User, Home, 
@@ -125,7 +125,7 @@ const CreateQuotationModal = ({ onClose, onSuccess, prefillData }) => {
   useEffect(() => {
     const cargarServicios = async () => {
       try {
-        const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios`);
+        const res = await api.get(`${API_URL}/servicios`);
         const data = res.data.data || res.data || [];
         setTodosServicios(data);
         setServiciosEncontrados(data);
@@ -282,7 +282,7 @@ const CreateQuotationModal = ({ onClose, onSuccess, prefillData }) => {
         formData.append('estado', 'Por Pagar');
       }
 
-      let endpoint = `${import.meta.env.VITE_API_BASE_URL}/cotizaciones`;
+      let endpoint = `${API_URL}/cotizaciones`;
       let successMsg = esRecotTecnico
         ? `¡Recotización de ${prefillData.folio || '#' + prefillData.id} creada y enviada al cliente! La propuesta del técnico queda guardada como evidencia.`
         : prefillData?.isRecotizacionV2 || prefillData?.id
@@ -290,7 +290,7 @@ const CreateQuotationModal = ({ onClose, onSuccess, prefillData }) => {
         : "¡Cotización creada y enviada al cliente exitosamente en estado POR PAGAR!";
 
       if (prefillData?.status === 'Rechazado' && !prefillData?.isDerived && !prefillData?.isRecotizacionV2) {
-        endpoint = `${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${prefillData.id}/update`;
+        endpoint = `${API_URL}/cotizaciones/${prefillData.id}/update`;
         successMsg = "¡Cotización actualizada y enviada al cliente en estado POR PAGAR!";
       }
 
@@ -401,7 +401,7 @@ const CreateQuotationModal = ({ onClose, onSuccess, prefillData }) => {
       };
 
       try {
-        const res = await axios.post(endpoint, formData, {
+        const res = await api.post(endpoint, formData, {
           headers: { 'Content-Type': 'multipart/form-data' }
         });
         if (res.status === 201 || res.status === 200) {

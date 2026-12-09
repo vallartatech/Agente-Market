@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import Header from '../../../components/Shared/Header';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
@@ -23,7 +23,7 @@ const VistaSalaEsperaTecnicos = () => {
     setLoading(true);
     setMessage('');
     try {
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenants/pending-technicians`);
+      const res = await api.get(`${API_URL}/tenants/pending-technicians`);
       if (res.data.success) {
         setPendingTechs(res.data.pending_technicians);
         setCupo(res.data.cupo || null);
@@ -46,7 +46,7 @@ const VistaSalaEsperaTecnicos = () => {
     }
 
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/tenants/approve-technician/${userId}`);
+      const res = await api.post(`${API_URL}/tenants/approve-technician/${userId}`);
       if (res.data.success) {
         mostrarAviso('✅ ' + res.data.message);
         setSelectedTechDetails(null);
@@ -64,7 +64,7 @@ const VistaSalaEsperaTecnicos = () => {
     }
 
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/tenants/reject-technician/${userId}`);
+      const res = await api.post(`${API_URL}/tenants/reject-technician/${userId}`);
       if (res.data.success) {
         mostrarAviso(res.data.message);
         setSelectedTechDetails(null);

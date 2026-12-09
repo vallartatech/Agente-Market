@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../api';
 import { CheckCircle, XCircle, Loader } from 'lucide-react';
 
 const VerifyEmail = () => {
@@ -12,7 +12,7 @@ const VerifyEmail = () => {
   useEffect(() => {
     const verify = async () => {
       try {
-        const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/email/verify/${id}/${hash}`);
+        const res = await api.get(`${API_URL}/email/verify/${id}/${hash}`);
         setStatus('success');
         setMessage(res.data.message || '¡Tu correo ha sido verificado exitosamente!');
         

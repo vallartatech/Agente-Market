@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../api';
 import { Send, X, ShieldCheck } from 'lucide-react';
 import '../../styles/Shared/ChatModal.css';
 import { mostrarAviso } from '../../utils/dialogos';
@@ -30,12 +30,12 @@ const ChatModal = ({
     if (!cleanId) return;
 
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       const url = isNetworkQuote
-        ? `${import.meta.env.VITE_API_BASE_URL}/network-quotes/${cleanId}/chat`
-        : `${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cleanId}`;
+        ? `${API_URL}/network-quotes/${cleanId}/chat`
+        : `${API_URL}/cotizaciones/${cleanId}`;
 
-      const res = await axios.get(url, {
+      const res = await api.get(url, {
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       });
 
@@ -93,12 +93,12 @@ const ChatModal = ({
     setSending(true);
 
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       const url = isNetworkQuote
-        ? `${import.meta.env.VITE_API_BASE_URL}/network-quotes/${cleanId}/chat`
-        : `${import.meta.env.VITE_API_BASE_URL}/cotizaciones/${cleanId}/chat`;
+        ? `${API_URL}/network-quotes/${cleanId}/chat`
+        : `${API_URL}/cotizaciones/${cleanId}/chat`;
 
-      const res = await axios.post(
+      const res = await api.post(
         url,
         { message: textToSend },
         { headers: token ? { Authorization: `Bearer ${token}` } : {} }

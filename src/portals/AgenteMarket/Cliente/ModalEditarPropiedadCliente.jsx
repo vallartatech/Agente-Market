@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import {
   X, Type, Camera, MapPin, Loader2, Map, Building, Hash, Crosshair, MapPinned, CheckCircle2, AlertTriangle
 } from 'lucide-react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import SelectorUbicacionMapa from '../../../components/Shared/SelectorUbicacionMapa';
 import { confirmarAccion } from '../../../utils/dialogos';
 import '../../../styles/AgenteMarket/Cliente/ModalRegistroInmueble.css';
@@ -200,7 +200,7 @@ const ModalEditarPropiedadCliente = ({ isOpen, onClose, propiedad, onSuccess }) 
     setErrorMsg('');
 
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       const formData = new FormData();
       formData.append('property_name', nombre.trim());
       if (!faltan.length) {
@@ -215,8 +215,8 @@ const ModalEditarPropiedadCliente = ({ isOpen, onClose, propiedad, onSuccess }) 
         formData.append('facade_photo', foto);
       }
 
-      const { data } = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/propiedades/${propiedad.id}/update`,
+      const { data } = await api.post(
+        `${API_URL}/propiedades/${propiedad.id}/update`,
         formData,
         {
           headers: {

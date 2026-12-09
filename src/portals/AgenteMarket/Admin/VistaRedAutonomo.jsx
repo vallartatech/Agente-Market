@@ -3,7 +3,7 @@ import { GoogleMap, useJsApiLoader, Marker, Circle, InfoWindow } from '@react-go
 import { GOOGLE_MAPS_LOADER } from "../../../components/Shared/googleMapsConfig";
 import Header from '../../../components/Shared/Header';
 import { useAuth } from '../../../context/AuthContext';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { esMensajeCotizacionActualizada, versionesDesdeChat } from '../Shared/versionesCotizacionChat';
 import { armarTrabajoMercado, esPublicacionDelUsuario } from '../Cliente/trabajoMercado';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -232,10 +232,10 @@ const VistaRedAutonomo = () => {
 
   const fetchJobs = async () => {
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       // con_terminados: los trabajos terminados siguen en "Aceptados" (reporte por confirmar, cotización final)
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos?only_mine=1&con_terminados=1`, { headers });
+      const res = await api.get(`${API_URL}/mercado-trabajos?only_mine=1&con_terminados=1`, { headers });
       
       if (res.data.success) {
         // Solo las publicaciones del usuario, armadas igual que en el detalle del Tablero (trabajoMercado.js)
@@ -271,8 +271,8 @@ const VistaRedAutonomo = () => {
     }
 
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
-      const res = await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos/${jobId}`, {
+      const token = getToken();
+      const res = await api.delete(`${API_URL}/mercado-trabajos/${jobId}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.data?.success) {

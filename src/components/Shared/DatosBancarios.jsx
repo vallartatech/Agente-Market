@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../api';
 import { Landmark, Copy, Check, Pencil, X, Save } from 'lucide-react';
 import { mostrarAviso } from '../../utils/dialogos';
 import '../../styles/Shared/DatosBancarios.css';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 // Mismos valores que el backend usa por defecto, para mostrar algo aunque falle la red
 const POR_DEFECTO = { banco: 'Banorte', titular: '', cuenta: '1195878544', clabe: '072910011958785445' };
@@ -14,13 +14,13 @@ const suscriptores = new Set();
 const publicar = (datos) => { cache = datos; suscriptores.forEach((fn) => fn(datos)); };
 
 const headers = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
 const cargarDatos = async () => {
   try {
-    const res = await axios.get(`${API}/ui/settings/bank-info`, { headers: headers() });
+    const res = await api.get(`${API}/ui/settings/bank-info`, { headers: headers() });
     publicar({ ...POR_DEFECTO, ...(res.data?.data || {}) });
   } catch {
     if (!cache) publicar(POR_DEFECTO);
@@ -102,7 +102,7 @@ const DatosBancarios = ({ editable = false, monto = null, titulo = 'Datos para t
 
     setGuardando(true);
     try {
-      const res = await axios.post(`${API}/ui/settings/bank-info`, limpio, { headers: headers() });
+      const res = await api.post(`${API}/ui/settings/bank-info`, limpio, { headers: headers() });
       publicar({ ...POR_DEFECTO, ...(res.data?.data || limpio) });
       setEditando(false);
       mostrarAviso('Datos bancarios actualizados. Los clientes ya ven los nuevos datos.', 'success');

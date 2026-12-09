@@ -1,5 +1,6 @@
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import axios from "axios";
+import api from "../api";
 import { desvincularUsuarioOneSignal } from '../components/Shared/oneSignalPush';
 import { darDeBajaPushNativo } from '../components/Shared/pushNativo';
 import { mostrarAviso } from '../utils/dialogos';
@@ -65,39 +66,42 @@ export const AuthProvider = ({ children }) => {
 
   // INTERCEPTOR PARA MANEJAR EXPIRACIÓN DE TOKEN (401)
   useEffect(() => {
-    const interceptor = axios.interceptors.response.use(
-      (response) => response,
-      (error) => {
-        // Técnico de la red sin validar (el backend lo bloquea): se marca en la sesión
-        // y App.jsx lo manda a "Completa tu perfil"
-        if (error.response?.status === 403 && error.response.data?.reason === 'perfil_profesional_pendiente') {
-          setUser(prev => {
-            if (!prev || prev.perfil_profesional?.bloqueado) return prev;
-            const actualizado = { ...prev, perfil_profesional: { bloqueado: true, estado: error.response.data.estado } };
-            try {
-              const sesion = JSON.parse(localStorage.getItem('agente_session') || '{}');
-              localStorage.setItem('agente_session', JSON.stringify({ ...sesion, userData: actualizado }));
-            } catch { /* la sesión en memoria basta */ }
-            return actualizado;
-          });
-        }
-        // Cuenta de Agente Solutions (roles 1-3) con una sesión vieja: esta app no es para ella
-        if (error.response?.status === 403 && error.response.data?.reason === 'cuenta_interna') {
+    const alFallar = (error) => {
+      // Técnico de la red sin validar (el backend lo bloquea): se marca en la sesión
+      // y App.jsx lo manda a "Completa tu perfil"
+      if (error.response?.status === 403 && error.response.data?.reason === 'perfil_profesional_pendiente') {
+        setUser(prev => {
+          if (!prev || prev.perfil_profesional?.bloqueado) return prev;
+          const actualizado = { ...prev, perfil_profesional: { bloqueado: true, estado: error.response.data.estado } };
+          try {
+            const sesion = JSON.parse(localStorage.getItem('agente_session') || '{}');
+            localStorage.setItem('agente_session', JSON.stringify({ ...sesion, userData: actualizado }));
+          } catch { /* la sesión en memoria basta */ }
+          return actualizado;
+        });
+      }
+      // Cuenta de Agente Solutions (roles 1-3) con una sesión vieja: esta app no es para ella
+      if (error.response?.status === 403 && error.response.data?.reason === 'cuenta_interna') {
+        logoutGlobal();
+        window.location.href = "/";
+      }
+      if (error.response && error.response.status === 401) {
+        const url = error.config?.url || '';
+        // Si el 401 viene del login o rutas públicas, no forzar recarga de página para permitir mostrar el mensaje de error
+        if (!url.includes('/login') && !url.includes('/forgot-password') && !url.includes('/registro')) {
           logoutGlobal();
           window.location.href = "/";
         }
-        if (error.response && error.response.status === 401) {
-          const url = error.config?.url || '';
-          // Si el 401 viene del login o rutas públicas, no forzar recarga de página para permitir mostrar el mensaje de error
-          if (!url.includes('/login') && !url.includes('/forgot-password') && !url.includes('/registro')) {
-            logoutGlobal();
-            window.location.href = "/";
-          }
-        }
-        return Promise.reject(error);
       }
-    );
-    return () => axios.interceptors.response.eject(interceptor);
+      return Promise.reject(error);
+    };
+    // El axios global (llamadas viejas) y el cliente único del API
+    const enAxios = axios.interceptors.response.use((response) => response, alFallar);
+    const enApi = api.interceptors.response.use((response) => response, alFallar);
+    return () => {
+      axios.interceptors.response.eject(enAxios);
+      api.interceptors.response.eject(enApi);
+    };
   }, []);
 
   useEffect(() => {

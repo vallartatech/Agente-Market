@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react'; 
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import { useAuth } from "../../../context/AuthContext";
 import { ROLES_TECNICO_RED } from "../../../utils/entorno";
 import { motion, AnimatePresence } from 'framer-motion';
@@ -77,7 +77,7 @@ const TrabajosTecnico = () => {
         navigator.geolocation.getCurrentPosition(
           async (position) => {
             try {
-              await axios.post(`${import.meta.env.VITE_API_BASE_URL}/technician/update-location`, {
+              await api.post(`${API_URL}/technician/update-location`, {
                 latitude: position.coords.latitude,
                 longitude: position.coords.longitude
               });
@@ -121,7 +121,7 @@ const TrabajosTecnico = () => {
 
     try {
       const compositeId = item.composite_id || item.id;
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/work-orders/${compositeId}/confirm-arrival`, {
+      await api.post(`${API_URL}/work-orders/${compositeId}/confirm-arrival`, {
         latitude: lat,
         longitude: lng
       });
@@ -213,7 +213,7 @@ const TrabajosTecnico = () => {
 
   const fetchServicios = async () => {
     try {
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/tecnico/${user.id}/servicios`);
+      const res = await api.get(`${API_URL}/tecnico/${user.id}/servicios`);
       const filtrados = res.data.filter(s => s.status !== 'Rechazado' && s.status !== 'Cancelado');
       setServicios(filtrados);
     } catch (error) {
@@ -223,7 +223,7 @@ const TrabajosTecnico = () => {
 
   const fetchChecklistTemplate = async () => {
     try {
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/checklist-templates`);
+      const res = await api.get(`${API_URL}/checklist-templates`);
       if (res.data && res.data.length > 0) {
         // Intentamos buscar uno de "materiales", si no, agarramos el primero disponible ("Checklist asigando")
         const template = res.data.find(t => 

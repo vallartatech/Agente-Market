@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import '../../styles/AgenteMarket/Base/Admin/VistaCotizaciones.css'; // Reusing styles
 import CampoFechaHora from '../Shared/CampoFechaHora';
+import { API_URL, getToken } from '../../api';
 
 const AssignWorkModal = ({ cotizacion, onClose, onAssign }) => {
   const [tecnicos, setTecnicos] = useState([]);
@@ -30,8 +31,8 @@ const AssignWorkModal = ({ cotizacion, onClose, onAssign }) => {
 
   const fetchTecnicos = async () => {
     try {
-      const token = localStorage.getItem('agente_token');
-      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/usuarios/tecnicos`, {
+      const token = getToken();
+      const res = await fetch(`${API_URL}/usuarios/tecnicos`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       const data = await res.json();
@@ -43,8 +44,8 @@ const AssignWorkModal = ({ cotizacion, onClose, onAssign }) => {
 
   const fetchTemplates = async () => {
     try {
-      const token = localStorage.getItem('agente_token');
-      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/checklist-templates`, {
+      const token = getToken();
+      const res = await fetch(`${API_URL}/checklist-templates`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       if (res.ok) {
@@ -92,8 +93,8 @@ const AssignWorkModal = ({ cotizacion, onClose, onAssign }) => {
     if (!newTemplateName.trim()) return mostrarAviso("Por favor ingresa un nombre para la plantilla");
     setSavingTemplate(true);
     try {
-      const token = localStorage.getItem('agente_token');
-      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/checklist-templates`, {
+      const token = getToken();
+      const res = await fetch(`${API_URL}/checklist-templates`, {
         method: 'POST',
         headers: { 
           'Authorization': `Bearer ${token}`,
@@ -122,12 +123,12 @@ const AssignWorkModal = ({ cotizacion, onClose, onAssign }) => {
     }
     setLoading(true);
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       // The API uses the service ID. The cotizacion should have a service_id or be linked.
       // Wait, let's assume cotizacion has service_id.
       const serviceId = cotizacion.service_id || cotizacion.id; // Fallback
       
-      const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/servicios/${serviceId}/asignar-trabajo`, {
+      const res = await fetch(`${API_URL}/servicios/${serviceId}/asignar-trabajo`, {
         method: 'PUT',
         headers: { 
           'Authorization': `Bearer ${token}`,

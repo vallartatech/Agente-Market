@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import Header from '../../../components/Shared/Header';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../../context/AuthContext';
@@ -20,7 +20,7 @@ const VistaCodigoAutonomo = () => {
       try {
         if (user?.role_id !== 0) {
           try {
-            const resMy = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenants/my-membership-status`);
+            const resMy = await api.get(`${API_URL}/tenants/my-membership-status`);
             if (resMy.data.success && resMy.data.tenant) {
               setTenant(resMy.data.tenant);
               setLoading(false);
@@ -31,7 +31,7 @@ const VistaCodigoAutonomo = () => {
           }
         }
 
-        const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenants/public-list`);
+        const res = await api.get(`${API_URL}/tenants/public-list`);
         if (res.data.success && res.data.tenants) {
           const myTenant = res.data.tenants.find(
             (t) => Number(t.id) === Number(user?.tenant_id) || Number(t.owner_user_id) === Number(user?.id)

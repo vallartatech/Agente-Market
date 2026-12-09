@@ -18,7 +18,7 @@ import {
   Home,
   CheckCircle2,
 } from 'lucide-react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { useAuth } from '../../../context/AuthContext';
 import Header from '../../../components/Shared/Header';
 import '../../../styles/Shared/Profile.css';
@@ -48,9 +48,9 @@ const PerfilCliente = () => {
   useEffect(() => {
     const fetchProps = async () => {
       try {
-        const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+        const token = getToken();
         const authHeader = token ? { headers: { Authorization: `Bearer ${token}` } } : {};
-        const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/propiedades`, authHeader);
+        const res = await api.get(`${API_URL}/propiedades`, authHeader);
         const rawProps = Array.isArray(res.data) ? res.data : (res.data?.data || []);
         
         // Priorizar propiedades del usuario/tenant si existen filtros
@@ -87,7 +87,7 @@ const PerfilCliente = () => {
     if (typeof raw === 'string' && (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('data:image'))) {
       return raw;
     }
-    const apiBase = import.meta.env.VITE_API_BASE_URL || '';
+    const apiBase = API_URL || '';
     const hostBase = apiBase.replace(/\/api\/?$/, '');
     const cleanPath = String(raw).replace(/^\/?(storage\/)?/, '');
     return `${hostBase}/storage/${cleanPath}`;
@@ -115,9 +115,9 @@ const PerfilCliente = () => {
   const handleSaveProfile = async (e) => {
     e.preventDefault(); 
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/usuarios/update-profile`, {
+      await api.post(`${API_URL}/usuarios/update-profile`, {
         user_id: user.id,
         ...formData
       }, {
@@ -159,9 +159,9 @@ const PerfilCliente = () => {
 
     try {
       setIsUploading(true);
-      const token = localStorage.getItem('agente_token'); 
+      const token = getToken(); 
 
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/upload-profile-picture`, uploadData, {
+      const res = await api.post(`${API_URL}/upload-profile-picture`, uploadData, {
         headers: { 
           'Content-Type': 'multipart/form-data',
           'Authorization': `Bearer ${token}` 
@@ -198,8 +198,8 @@ const PerfilCliente = () => {
     setDeletingAccount(true);
     setDeleteError('');
     try {
-      const token = localStorage.getItem("agente_token");
-      const res = await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/users/delete-my-account`, {
+      const token = getToken();
+      const res = await api.delete(`${API_URL}/users/delete-my-account`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }

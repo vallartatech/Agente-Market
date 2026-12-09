@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../api';
 import { Sparkles, X, ArrowUp, RotateCcw, MousePointerClick, Home, Wrench, FileCheck2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { BOTONES_AYUDA, senalarBoton } from './senalarBoton';
@@ -12,7 +12,7 @@ import '../../styles/Shared/AsistenteAyuda.css';
 // La conversación la guarda el backend 30 días: aquí se carga al abrir y solo se manda la pregunta nueva.
 const ROLES_CON_ASISTENTE = [4];
 const RUTAS_SIN_ASISTENTE = ['/', '/completar-perfil', '/sin-cuadrilla', '/registro', '/registro-cliente'];
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 const SALUDO = {
   rol: 'assistant',
@@ -98,7 +98,7 @@ const AsistenteAyuda = () => {
     if (!abierto || !puedeUsarlo || cargadaDe === user.id) return;
     let vigente = true;
     const id = user.id;
-    axios.get(`${API}/asistente/conversacion`)
+    api.get(`${API}/asistente/conversacion`)
       .then(({ data }) => {
         if (!vigente) return;
         const guardados = Array.isArray(data?.mensajes) ? data.mensajes : [];
@@ -129,7 +129,7 @@ const AsistenteAyuda = () => {
     try {
       // El historial lo arma el backend con lo guardado; aquí solo va la pregunta nueva.
       // Los avisos de error y los de "no encontré el botón" son locales: no se guardan ni van a la IA
-      const { data } = await axios.post(`${API}/asistente/ayuda`, {
+      const { data } = await api.post(`${API}/asistente/ayuda`, {
         pregunta: limpia,
         pantalla: location.pathname,
       });
@@ -163,7 +163,7 @@ const AsistenteAyuda = () => {
   const reiniciar = async () => {
     setMensajes([SALUDO]);
     try {
-      await axios.delete(`${API}/asistente/conversacion`);
+      await api.delete(`${API}/asistente/conversacion`);
     } catch (err) {
       console.warn('No se pudo borrar la conversación del asistente', err);
     }

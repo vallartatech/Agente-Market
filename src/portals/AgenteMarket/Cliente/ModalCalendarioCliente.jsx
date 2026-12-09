@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import HojaCitasMovil from '../../../components/Shared/HojaCitasMovil';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { limpiarPropuesta } from '../Shared/versionesCotizacionChat';
 import { useAuth } from '../../../context/AuthContext';
 import ModalServicioAutonomo from '../Admin/ModalServicioAutonomo';
@@ -504,13 +504,13 @@ const ModalCalendarioCliente = ({ isOpen, onClose: onCloseProp, onSelectJob }) =
 
   const fetchJobs = async () => {
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
       const endpoint = isTechnician 
-        ? `${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos`
-        : `${import.meta.env.VITE_API_BASE_URL}/mercado-trabajos?only_mine=1`;
+        ? `${API_URL}/mercado-trabajos`
+        : `${API_URL}/mercado-trabajos?only_mine=1`;
 
-      const res = await axios.get(endpoint, { headers });
+      const res = await api.get(endpoint, { headers });
       
       if (res.data?.success) {
         const rawAccepted = Array.isArray(res.data.accepted_jobs) ? res.data.accepted_jobs : [];
@@ -557,9 +557,9 @@ const ModalCalendarioCliente = ({ isOpen, onClose: onCloseProp, onSelectJob }) =
       if (woId) sessionStorage.setItem('dismissed_cancellation_wo_' + woId, '1');
 
       try {
-        const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+        const token = getToken();
         if (token && cId) {
-          await axios.post(`${import.meta.env.VITE_API_BASE_URL}/client/dismiss-cancellation/${cId}`, {}, {
+          await api.post(`${API_URL}/client/dismiss-cancellation/${cId}`, {}, {
             headers: { Authorization: `Bearer ${token}` }
           });
         }

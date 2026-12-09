@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '../../../context/AuthContext';
 import FichaTecnicoQr from './FichaTecnicoQr';
 import ContratarTecnico from './ContratarTecnico';
 import '../../../styles/AgenteMarket/Shared/TecnicoQr.css';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 // Página a la que lleva el QR del técnico (/t/:codigo). Se abre aunque no haya sesión:
 // muestra el perfil público y, para contratar, pide entrar y regresa aquí.
@@ -22,7 +22,7 @@ const PerfilQrPublico = () => {
 
   const cargar = () => {
     setCargando(true);
-    axios.get(`${API}/red/qr/${codigo}`)
+    api.get(`${API}/red/qr/${codigo}`)
       .then((r) => { setPerfil(r.data.data); setRelacion(r.data.relacion || null); setError(null); })
       .catch((e) => setError(e.response?.status === 404
         ? 'Este código QR no corresponde a ningún técnico del Mercado.'

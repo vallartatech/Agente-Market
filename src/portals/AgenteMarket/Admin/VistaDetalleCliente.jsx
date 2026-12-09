@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import axios from "axios";
+import api, { API_URL } from "../../../api";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   ChevronLeft,
@@ -48,8 +48,8 @@ const VistaDetalleCliente = () => {
 
     const obtenerPropiedadesDelCliente = async () => {
       try {
-        const { data } = await axios.get(
-          `${import.meta.env.VITE_API_BASE_URL}/propiedades`
+        const { data } = await api.get(
+          `${API_URL}/propiedades`
         );
 
         // Buscamos propiedades que coincidan con el correo del cliente (forma más robusta)
@@ -91,8 +91,8 @@ const VistaDetalleCliente = () => {
         payload.password = formData.password;
       }
 
-      const { data } = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/usuarios/update-profile`,
+      const { data } = await api.post(
+        `${API_URL}/usuarios/update-profile`,
         payload
       );
 

@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import { HardHat, Users, Phone, Loader2, X, Check, CalendarClock } from 'lucide-react';
 import { mostrarAviso } from '../../../utils/dialogos';
 import '../../../styles/AgenteMarket/Tecnico/PanelCuadrillaTrabajo.css';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 const fechaCorta = (valor) => {
   const d = new Date(String(valor).replace(' ', 'T'));
@@ -74,7 +74,7 @@ const PanelCuadrillaTrabajo = ({ job, onCambio }) => {
     setAbierto(true);
     setCargando(true);
     try {
-      const { data } = await axios.get(`${API}/mercado-trabajos/${job.id}/cuadrilla`);
+      const { data } = await api.get(`${API}/mercado-trabajos/${job.id}/cuadrilla`);
       setDatos(data);
       setElegidos(data.equipo || []);
     } catch (e) {
@@ -90,7 +90,7 @@ const PanelCuadrillaTrabajo = ({ job, onCambio }) => {
   const guardar = async () => {
     setGuardando(true);
     try {
-      const { data } = await axios.post(`${API}/mercado-trabajos/${job.id}/cuadrilla`, { tecnicos: elegidos });
+      const { data } = await api.post(`${API}/mercado-trabajos/${job.id}/cuadrilla`, { tecnicos: elegidos });
       mostrarAviso(data?.message || 'Listo: el equipo quedó actualizado.', 'success');
       setAbierto(false);
       onCambio?.();

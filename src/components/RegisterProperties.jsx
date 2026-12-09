@@ -18,7 +18,7 @@ import {
   Camera,
   ChevronLeft
 } from "lucide-react";
-import axios from "axios";
+import api, { API_URL, getToken } from "../api";
 import {
   GoogleMap,
   useJsApiLoader,
@@ -48,8 +48,8 @@ const RegisterProperties = () => {
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem('agente_session') || '{}')?.userData;
     if (user?.role_id === 4) {
-      const token = localStorage.getItem('agente_token');
-      axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenant/subscription-status`, {
+      const token = getToken();
+      api.get(`${API_URL}/tenant/subscription-status`, {
         headers: { 'Authorization': `Bearer ${token}` }
       })
       .then(r => {
@@ -224,10 +224,10 @@ const RegisterProperties = () => {
 
     try {
       // ✅ LEYENDO EL TOKEN CORRECTO
-      const token = localStorage.getItem('agente_token'); 
+      const token = getToken(); 
       
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/registro-propiedad`, 
+      const res = await api.post(
+        `${API_URL}/registro-propiedad`, 
         dataToSend,
         {
           // ✅ AQUÍ ESTÁ LA MAGIA PARA SAFARI: Quitamos el Content-Type explícito

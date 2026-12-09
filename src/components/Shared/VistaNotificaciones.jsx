@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../api';
 import { ROLES_TECNICO, ROLES_CLIENTE_RED } from '../../utils/entorno';
 import { 
   Bell, 
@@ -36,9 +36,9 @@ const VistaNotificaciones = () => {
   useEffect(() => {
     const cargarHistorial = async () => {
       try {
-        const token = localStorage.getItem("agente_token") || localStorage.getItem("token");
+        const token = getToken();
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
-        const { data } = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/notifications/all`, { headers });
+        const { data } = await api.get(`${API_URL}/notifications/all`, { headers });
         let list = [];
         if (data?.success && Array.isArray(data?.notifications)) {
           list = data.notifications;
@@ -193,9 +193,9 @@ const VistaNotificaciones = () => {
     if (n.read_at !== null) return;
 
     try {
-      const token = localStorage.getItem("agente_token") || localStorage.getItem("token");
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      axios.put(`${import.meta.env.VITE_API_BASE_URL}/notifications/${n.id}/read`, {}, { headers }).catch(() => {});
+      api.put(`${API_URL}/notifications/${n.id}/read`, {}, { headers }).catch(() => {});
     } catch {
       // Fallback silencioso
     }
@@ -209,7 +209,7 @@ const VistaNotificaciones = () => {
     const noLeidas = notificaciones.filter(n => n.read_at === null);
     if (noLeidas.length === 0) return;
 
-    const token = localStorage.getItem("agente_token") || localStorage.getItem("token");
+    const token = getToken();
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
     setNotificaciones(prev =>
@@ -217,7 +217,7 @@ const VistaNotificaciones = () => {
     );
 
     noLeidas.forEach(n => {
-      axios.put(`${import.meta.env.VITE_API_BASE_URL}/notifications/${n.id}/read`, {}, { headers }).catch(() => {});
+      api.put(`${API_URL}/notifications/${n.id}/read`, {}, { headers }).catch(() => {});
     });
   };
 

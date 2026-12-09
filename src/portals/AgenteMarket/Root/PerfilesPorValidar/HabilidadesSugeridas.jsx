@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import axios from 'axios';
+import api, { API_URL } from '../../../../api';
 import { Lightbulb, Check, GitMerge, Ban, RefreshCw, Loader2, AlertCircle, Users } from 'lucide-react';
 import { mostrarAviso } from '../../../../utils/dialogos';
 import '../../../../styles/AgenteMarket/Root/HabilidadesSugeridas.css';
@@ -8,7 +8,7 @@ import '../../../../styles/AgenteMarket/Root/HabilidadesSugeridas.css';
 // las unen a una que ya existe o las rechazan. Al resolverlas, se agregan a los técnicos y se les avisa.
 // Copia propia de Agente Solutions: no usa archivos de AgenteMarket.
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 const ICONOS_RAPIDOS = ['🔧', '💻', '☀️', '🏊', '🚪', '🪟', '🧯', '📡', '🛗', '🐜'];
 
@@ -53,7 +53,7 @@ const Tarjeta = ({ s, catalogo, onResuelta }) => {
     }
     setEnviando(true);
     try {
-      const res = await axios.post(`${API}/admin/especialidades/sugerencias/${s.id}/${ruta}`, cuerpo);
+      const res = await api.post(`${API}/admin/especialidades/sugerencias/${s.id}/${ruta}`, cuerpo);
       onResuelta(s.id, res.data?.message);
     } catch (e) {
       setError(errorDe(e, 'No se pudo guardar. Intenta de nuevo.'));
@@ -149,8 +149,8 @@ const HabilidadesSugeridas = ({ onConteo }) => {
     setLista(null);
     try {
       const [res, cat] = await Promise.all([
-        axios.get(`${API}/admin/especialidades/sugerencias`, { params: { estado: vista } }),
-        axios.get(`${API}/specialties`),
+        api.get(`${API}/admin/especialidades/sugerencias`, { params: { estado: vista } }),
+        api.get(`${API}/specialties`),
       ]);
       const data = res.data?.data || [];
       setLista(data);

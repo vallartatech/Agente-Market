@@ -4,19 +4,19 @@
 // Si el trabajo no es del Mercado (orden interna, servicio o levantamiento) abre el expediente de siempre.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import Header from '../../../components/Shared/Header';
 import { useAuth } from '../../../context/AuthContext';
 import DetallePublicacionRed from './DetallePublicacionRed';
 import { armarTrabajoMercado, esPublicacionDelUsuario } from './trabajoMercado';
 import '../../../styles/AgenteMarket/Cliente/DetalleTrabajoMercado.css';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 const CADA_MS = 5000; // mismo ritmo que el Mercado
 const MINIMO_MS = 1500; // la página pide refrescar seguido: no más de una consulta cada 1.5 s
 
 const encabezados = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -45,7 +45,7 @@ const DetalleTrabajoMercado = () => {
     enCurso.current = true;
     ultima.current = Date.now();
     try {
-      const res = await axios.get(`${API}/mercado-trabajos?only_mine=1&con_terminados=1`, { headers: encabezados() });
+      const res = await api.get(`${API}/mercado-trabajos?only_mine=1&con_terminados=1`, { headers: encabezados() });
       if (!res.data?.success) return;
       const orden = (res.data.data || []).find(o => Number(o.id) === Number(id) && esPublicacionDelUsuario(o, user));
       if (orden) {

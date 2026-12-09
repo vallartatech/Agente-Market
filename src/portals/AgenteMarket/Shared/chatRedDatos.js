@@ -3,14 +3,14 @@
 // publicación del cliente y en el Mapa del técnico; aquí solo se juntan para llegar más rápido.
 //   Cliente: GET /mercado-trabajos?only_mine=1&con_terminados=1 (igual que su Mercado)
 //   Técnico: GET /mercado-trabajos (igual que su Mapa), solo los trabajos donde tiene cotización o chat
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { armarTrabajoMercado, esPublicacionDelUsuario, ESTADOS_TERMINADO } from '../Cliente/trabajoMercado';
 import { esMensajeCotizacionActualizada, limpiarPropuesta } from './versionesCotizacionChat';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 export const encabezados = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -160,7 +160,7 @@ export const conChat = (conv, chat) => {
 /** Todas las conversaciones del usuario, la de actividad más reciente primero. */
 export const cargarConversaciones = async (user, rol) => {
   const url = rol === 'cliente' ? `${API}/mercado-trabajos?only_mine=1&con_terminados=1` : `${API}/mercado-trabajos`;
-  const res = await axios.get(url, { headers: encabezados() });
+  const res = await api.get(url, { headers: encabezados() });
   if (!res.data?.success) return [];
   const lista = rol === 'cliente'
     ? conversacionesCliente(res.data.data || [], user)
@@ -169,12 +169,12 @@ export const cargarConversaciones = async (user, rol) => {
 };
 
 export const cargarChat = async (quoteId) => {
-  const res = await axios.get(`${API}/network-quotes/${quoteId}/chat`, { headers: encabezados() });
+  const res = await api.get(`${API}/network-quotes/${quoteId}/chat`, { headers: encabezados() });
   return res.data?.success ? (res.data.chat_history || []) : null;
 };
 
 export const enviarMensaje = async (quoteId, message) => {
-  const res = await axios.post(`${API}/network-quotes/${quoteId}/chat`, { message }, { headers: encabezados() });
+  const res = await api.post(`${API}/network-quotes/${quoteId}/chat`, { message }, { headers: encabezados() });
   return res.data?.chat_history || null;
 };
 

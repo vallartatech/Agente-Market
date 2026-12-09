@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api from '../../../api';
 import {
   Layers, ArrowLeft, RefreshCw, AlertCircle, ClipboardList, Clock, CheckCircle2, XCircle,
   Search, Building2, CalendarDays, Hammer, UserRound, ChevronRight, FilterX, ListChecks, SlidersHorizontal, X
@@ -103,9 +103,9 @@ const VistaTableroGlobal = () => {
     setCargando(true);
     try {
       const headers = authHeaders();
-      const res = await axios.get(`${API}/propiedades`, { headers });
+      const res = await api.get(`${API}/propiedades`, { headers });
       const listaProps = Array.isArray(res.data) ? res.data : (res.data?.data || []);
-      const expedientes = await enLotes(listaProps, (p) => axios.get(`${API}/propiedades/${p.id}/expediente`, { headers }));
+      const expedientes = await enLotes(listaProps, (p) => api.get(`${API}/propiedades/${p.id}/expediente`, { headers }));
       const todos = [];
       listaProps.forEach((p, i) => {
         const r = expedientes[i];

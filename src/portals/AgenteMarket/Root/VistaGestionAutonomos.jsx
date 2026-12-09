@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import Header from '../../../components/Shared/Header';
 import { useNavigate } from 'react-router-dom';
 import { CheckCircle, ArrowRightLeft, RefreshCw, AlertCircle, Phone, Mail } from 'lucide-react';
@@ -47,7 +47,7 @@ const VistaGestionAutonomos = () => {
     e.preventDefault();
     if (!editingPlanTenant) return;
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/tenants/${editingPlanTenant.id}/update-subscription-plan`, planForm);
+      const res = await api.post(`${API_URL}/tenants/${editingPlanTenant.id}/update-subscription-plan`, planForm);
       if (res.data.success) {
         mostrarAviso('✅ ' + res.data.message);
         setEditingPlanTenant(null);
@@ -64,12 +64,12 @@ const VistaGestionAutonomos = () => {
     setLoading(true);
     setMessage('');
     try {
-      const resActive = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenants/public-list`);
+      const resActive = await api.get(`${API_URL}/tenants/public-list`);
       if (resActive.data.success) {
         setActiveTenants(resActive.data.tenants);
       }
 
-      const resPending = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenants/pending-memberships`);
+      const resPending = await api.get(`${API_URL}/tenants/pending-memberships`);
       if (resPending.data.success) {
         setPendingTenants(resPending.data.pending_tenants);
       }
@@ -90,7 +90,7 @@ const VistaGestionAutonomos = () => {
       return;
     }
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/tenants/${id}/approve`);
+      const res = await api.post(`${API_URL}/tenants/${id}/approve`);
       if (res.data.success) {
         mostrarAviso(res.data.message);
         fetchData();
@@ -117,7 +117,7 @@ const VistaGestionAutonomos = () => {
 
     setTransfering(true);
     try {
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/tenants/transfer-portfolio`, {
+      const res = await api.post(`${API_URL}/tenants/transfer-portfolio`, {
         from_tenant_id: parseInt(fromTenantId),
         to_tenant_id: toTenantId ? parseInt(toTenantId) : null,
         suspend_old_tenant: suspendOld

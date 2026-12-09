@@ -6,12 +6,12 @@
 // Se abre sola, una por trabajo. Se puede dejar para después: vuelve a aparecer en la siguiente sesión.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import Swal from 'sweetalert2';
 import ModalCalificarTecnico from '../../../components/Shared/ModalCalificarTecnico';
 import { fechaConfirmacionAuto } from '../../../utils/confirmacionReporte';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 const CADA_MS = 30000;
 const CLAVE_DESPUES = 'red_calificar_despues_';
 const CLAVE_REPORTE_DESPUES = 'red_reporte_despues_';
@@ -61,10 +61,10 @@ const AvisoCalificarTecnico = ({ onCalificado }) => {
 
   const revisar = useCallback(async () => {
     if (ventanaAbierta) return;
-    const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+    const token = getToken();
     if (!token) return;
     try {
-      const res = await axios.get(`${API}/red/calificaciones-tecnico/pendientes`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await api.get(`${API}/red/calificaciones-tecnico/pendientes`, { headers: { Authorization: `Bearer ${token}` } });
       if (ventanaAbierta) return;
       // En la pantalla de reportes el cliente confirma ahí mismo
       const reporte = !enReportes && (res.data?.por_confirmar || []).find((p) => !leer(CLAVE_REPORTE_DESPUES + p.work_order_id));

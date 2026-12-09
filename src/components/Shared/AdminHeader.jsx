@@ -8,7 +8,7 @@ import NotificationBell from './NotificationBell';
 import ModalCalendarioCliente from '../../portals/AgenteMarket/Cliente/ModalCalendarioCliente';
 import MobileBottomNav from './MobileBottomNav';
 import { AlertaReportesFlotante, MascotaAlerta } from './AlertaValidacion';
-import axios from 'axios';
+import api, { API_URL } from '../../api';
 import { nombreRol } from '../../utils/roles';
 import '../../styles/Shared/Header.css';
 import '../../styles/Shared/EncabezadoMovil.css';
@@ -29,7 +29,7 @@ const AdminHeader = ({ activeModule, navTabs, navBack }) => {
   useEffect(() => {
     const fetchDynamicSettings = async () => {
       try {
-        const resSettings = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/ui/settings/login-settings`);
+        const resSettings = await api.get(`${API_URL}/ui/settings/login-settings`);
         if (resSettings.data?.logo_url) {
           setAppLogo(resSettings.data.logo_url);
         } else if (resSettings.data?.settings?.appLogo) {

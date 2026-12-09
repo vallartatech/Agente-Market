@@ -1,7 +1,7 @@
 // Galería de evidencias de la Red: mismo diseño que la app interna (AgenteSolutions/Tecnico/GaleriaReportes).
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, useParams } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import "../../../styles/AgenteMarket/Tecnico/GaleriaReportes.css";
 import {
   FileText, Camera, CheckCircle2, Trash2, Edit3, Loader2, Upload, Video, Images,
@@ -101,9 +101,9 @@ const GaleriaReportes = () => {
       return;
     }
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const response = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios/${trabajoId}/reportes`, { headers });
+      const response = await api.get(`${API_URL}/servicios/${trabajoId}/reportes`, { headers });
       const todas = response.data || [];
       setReportes(todas.filter(r => !esFaseDos(r)));
       setReportesFaseDos(todas.filter(esFaseDos));
@@ -120,7 +120,7 @@ const GaleriaReportes = () => {
 
   useEffect(() => {
     if (!trabajoId) return;
-    axios.get(`${import.meta.env.VITE_API_BASE_URL}/servicios/${encodeURIComponent(String(trabajoId))}`)
+    api.get(`${API_URL}/servicios/${encodeURIComponent(String(trabajoId))}`)
       .then(({ data }) => {
         const detalle = data?.data || data;
         setDetalleTrabajo(detalle);
@@ -134,7 +134,7 @@ const GaleriaReportes = () => {
       setCargandoElementos(false);
       return;
     }
-    axios.get(`${import.meta.env.VITE_API_BASE_URL}/work-orders/${String(trabajoId).match(/\d+/)?.[0]}/elementos`)
+    api.get(`${API_URL}/work-orders/${String(trabajoId).match(/\d+/)?.[0]}/elementos`)
       .then(({ data }) => {
         setElementos(data || []);
         setElementoActivo(data?.[0]?.id ?? null);
@@ -195,13 +195,13 @@ const GaleriaReportes = () => {
     if (existingReport && existingReport.id) {
       // Actualizar reporte existente
       formData.append('_method', 'PUT');
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/reportes/${existingReport.id}`, formData, {
+      await api.post(`${API_URL}/reportes/${existingReport.id}`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
     } else {
       // Crear nuevo reporte
       if (porElemento && !stage.esTicket) formData.append('work_order_component_id', elementoActivo);
-      await axios.post(`${import.meta.env.VITE_API_BASE_URL}/servicios/${trabajoId}/reportes`, formData, {
+      await api.post(`${API_URL}/servicios/${trabajoId}/reportes`, formData, {
         headers: { 'Content-Type': 'multipart/form-data' }
       });
     }
@@ -342,7 +342,7 @@ const GaleriaReportes = () => {
 
     if (result.isConfirmed) {
       try {
-        await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/reportes/${reportId}`);
+        await api.delete(`${API_URL}/reportes/${reportId}`);
         Swal.fire({
           icon: 'success',
           title: 'Eliminado',
@@ -405,7 +405,7 @@ const GaleriaReportes = () => {
     setEnviandoAprobacion(true);
     try {
       const realId = String(trabajoId).match(/\d+/)?.[0];
-      const res = await axios.put(`${import.meta.env.VITE_API_BASE_URL}/work-orders/${realId}/status`, { status: 'Listo' });
+      const res = await api.put(`${API_URL}/work-orders/${realId}/status`, { status: 'Listo' });
       setEstadoOrden(res.data?.status || 'Listo');
       Swal.fire({
         icon: 'success',

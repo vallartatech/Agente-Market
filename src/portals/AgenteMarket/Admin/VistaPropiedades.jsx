@@ -1,7 +1,7 @@
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useNavigate, useOutletContext } from "react-router-dom";
-import axios from "axios";
+import api, { API_URL, getToken } from "../../../api";
 import Swal from "sweetalert2";
 import UniversalSearch from "../../../components/Shared/UniversalSearch"; 
 import Header from "../../../components/Shared/Header"; 
@@ -144,8 +144,8 @@ const VistaPropiedades = () => {
   const obtenerCarpetas = async () => {
     if (!puedeOrganizar) return;
     try {
-      const token = localStorage.getItem('agente_token');
-      const { data } = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/property-folders`, {
+      const token = getToken();
+      const { data } = await api.get(`${API_URL}/property-folders`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       setCarpetas(Array.isArray(data) ? data : []);
@@ -157,9 +157,9 @@ const VistaPropiedades = () => {
   const obtenerPropiedades = async () => {
     obtenerCarpetas();
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
 
-      const propsRes = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/propiedades`, {
+      const propsRes = await api.get(`${API_URL}/propiedades`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
 
@@ -167,7 +167,7 @@ const VistaPropiedades = () => {
       setListaPropiedades(rawProps);
 
       if (user?.role_id === 4) {
-        axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenant/subscription-status`, {
+        api.get(`${API_URL}/tenant/subscription-status`, {
           headers: { 'Authorization': `Bearer ${token}` }
         })
           .then(r => { if (r.data.success) setSubInfo(r.data); })
@@ -221,8 +221,8 @@ const VistaPropiedades = () => {
 
     if (result.isConfirmed) {
       try {
-        const token = localStorage.getItem('agente_token');
-        await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/propiedades/${id}`, {
+        const token = getToken();
+        await api.delete(`${API_URL}/propiedades/${id}`, {
           headers: {
             'Authorization': `Bearer ${token}`
           }
@@ -250,9 +250,9 @@ const VistaPropiedades = () => {
     }
     setLoadingZonas(true);
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/properties/${propId}/areas`, { headers });
+      const res = await api.get(`${API_URL}/properties/${propId}/areas`, { headers });
       setZonasDisponibles(res.data || []);
     } catch (error) {
       console.error("Error cargando zonas:", error);
@@ -323,8 +323,8 @@ const VistaPropiedades = () => {
     if (areaId) {
       setLoadingEquipos(true);
       try {
-        const token = localStorage.getItem('agente_token');
-        const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/areas/${areaId}/components`, {
+        const token = getToken();
+        const res = await api.get(`${API_URL}/areas/${areaId}/components`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         
@@ -386,7 +386,7 @@ const VistaPropiedades = () => {
 
     setLoadingSubmitProblema(true);
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       const formData = new FormData();
       formData.append('property_id', propiedadReporteId);
       formData.append('type', nuevoProblema.tipo);
@@ -403,7 +403,7 @@ const VistaPropiedades = () => {
         formData.append(`evidence_${index + 1}`, foto);
       });
 
-      const res = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/work-orders/cliente`, formData, {
+      const res = await api.post(`${API_URL}/work-orders/cliente`, formData, {
         headers: { 
           'Content-Type': 'multipart/form-data',
           'Authorization': `Bearer ${token}`
@@ -535,8 +535,8 @@ const VistaPropiedades = () => {
     if (!nombre) return;
     setGuardandoCarpeta(true);
     try {
-      const token = localStorage.getItem('agente_token');
-      const { data } = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-folders`,
+      const token = getToken();
+      const { data } = await api.post(`${API_URL}/property-folders`,
         { name: nombre, color: nuevaCarpetaColor },
         { headers: { 'Authorization': `Bearer ${token}` } }
       );
@@ -563,8 +563,8 @@ const VistaPropiedades = () => {
     });
     if (!nombre || nombre.trim() === carpeta.name) return;
     try {
-      const token = localStorage.getItem('agente_token');
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/property-folders/${carpeta.id}`,
+      const token = getToken();
+      await api.put(`${API_URL}/property-folders/${carpeta.id}`,
         { name: nombre.trim() },
         { headers: { 'Authorization': `Bearer ${token}` } }
       );
@@ -586,8 +586,8 @@ const VistaPropiedades = () => {
     });
     if (!result.isConfirmed) return;
     try {
-      const token = localStorage.getItem('agente_token');
-      await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/property-folders/${carpeta.id}`, {
+      const token = getToken();
+      await api.delete(`${API_URL}/property-folders/${carpeta.id}`, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       setCarpetas(prev => prev.filter(c => c.id !== carpeta.id));
@@ -625,8 +625,8 @@ const VistaPropiedades = () => {
       logoInputRef.current?.click();
     } else if (r.isDenied) {
       try {
-        const token = localStorage.getItem('agente_token');
-        await axios.delete(`${import.meta.env.VITE_API_BASE_URL}/property-folders/${carpeta.id}/logo`, {
+        const token = getToken();
+        await api.delete(`${API_URL}/property-folders/${carpeta.id}/logo`, {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         setCarpetas(prev => prev.map(c => c.id === carpeta.id ? { ...c, logo_url: null } : c));
@@ -643,10 +643,10 @@ const VistaPropiedades = () => {
     if (!archivo || !carpeta) return;
     setSubiendoLogo(carpeta.id);
     try {
-      const token = localStorage.getItem('agente_token');
+      const token = getToken();
       const fd = new FormData();
       fd.append('logo', archivo);
-      const { data } = await axios.post(`${import.meta.env.VITE_API_BASE_URL}/property-folders/${carpeta.id}/logo`, fd, {
+      const { data } = await api.post(`${API_URL}/property-folders/${carpeta.id}/logo`, fd, {
         headers: { 'Authorization': `Bearer ${token}` }
       });
       setCarpetas(prev => prev.map(c => c.id === carpeta.id ? { ...c, logo_url: data.logo_url } : c));
@@ -661,8 +661,8 @@ const VistaPropiedades = () => {
     if (!propiedadAMover) return;
     setMoviendoPropiedad(true);
     try {
-      const token = localStorage.getItem('agente_token');
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/propiedades/${propiedadAMover.id}/folder`,
+      const token = getToken();
+      await api.put(`${API_URL}/propiedades/${propiedadAMover.id}/folder`,
         { folder_id: folderId },
         { headers: { 'Authorization': `Bearer ${token}` } }
       );

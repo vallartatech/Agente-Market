@@ -2,10 +2,10 @@
 // Es obligatoria (no se puede cerrar) y desde ahí el cliente elige reenviar a la red o cancelar el servicio.
 // Se monta en varias pantallas del cliente; solo una a la vez muestra la ventana.
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import ModalCalificarTecnico from '../../../components/Shared/ModalCalificarTecnico';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 const CADA_MS = 15000;
 
 // Evita que dos pantallas montadas a la vez (p. ej. inicio + calendario) abran la ventana dos veces
@@ -20,10 +20,10 @@ const AvisoCancelacionTecnico = ({ onResuelto }) => {
 
   const revisar = useCallback(async () => {
     if (ventanaAbierta) return;
-    const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+    const token = getToken();
     if (!token) return;
     try {
-      const res = await axios.get(`${API}/client/pending-cancellations`, { headers: { Authorization: `Bearer ${token}` } });
+      const res = await api.get(`${API}/client/pending-cancellations`, { headers: { Authorization: `Bearer ${token}` } });
       const primera = res.data?.success ? (res.data.cancellations || []).find(c => c.technician?.id && c.work_order_id) : null;
       if (primera && !ventanaAbierta) {
         ventanaAbierta = true;

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../api';
 import { X, Home, User, AlertCircle, CalendarClock } from 'lucide-react';
 import { mostrarAviso } from '../../utils/dialogos';
 import CampoFechaHora from './CampoFechaHora';
@@ -54,12 +54,12 @@ const ModalSolicitarLevantamientoRed = ({ propiedad = null, propiedades = [], pr
 
     setEnviando(true);
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const sesion = JSON.parse(localStorage.getItem('agente_session') || '{}')?.userData || {};
       const nombreUsuario = `${sesion.first_name || ''} ${sesion.last_name || ''}`.trim();
 
-      const res = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/servicios`,
+      const res = await api.post(
+        `${API_URL}/servicios`,
         {
           property_id: Number(propiedadId),
           title: 'Levantamiento Inicial',

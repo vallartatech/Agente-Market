@@ -3,7 +3,7 @@ import '../../../styles/AgenteMarket/Admin/VistaInicioMarket.css';
 import { useNavigate, Navigate } from 'react-router-dom';
 import Header from '../../../components/Shared/Header'; 
 import { useAuth } from '../../../context/AuthContext';
-import axios from 'axios';
+import api, { API_URL } from '../../../api';
 import ModalCompraEspacios from '../../../components/Shared/ModalCompraEspacios';
 import { sinVentasDigitales, sinPrecio } from '../../../plataforma';
 import VistaClienteParticular from '../Cliente/VistaClienteParticular';
@@ -52,7 +52,7 @@ const VistaInicioAdmin = () => {
 
   useEffect(() => {
     if (isMarketAccount) {
-      axios.get(`${import.meta.env.VITE_API_BASE_URL}/tenant/subscription-status`)
+      api.get(`${API_URL}/tenant/subscription-status`)
         .then(r => { if (r.data.success) setSubInfo(r.data); })
         .catch(() => {});
     }

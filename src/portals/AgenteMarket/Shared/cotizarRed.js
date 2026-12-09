@@ -2,13 +2,13 @@
 // Lo usan el formulario del Mapa (MercadoTrabajos) y el chat flotante (ChatRedFlotante),
 // así los dos siguen exactamente el mismo flujo: misma validación, mismo endpoint y mismo
 // mensaje de "versión anterior" en el chat. Lo que se cotiza en uno aparece en el otro.
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { mensajeCotizacionActualizada, limpiarPropuesta } from './versionesCotizacionChat';
 
-const API = import.meta.env.VITE_API_BASE_URL;
+const API = API_URL;
 
 const encabezados = () => {
-  const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+  const token = getToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
 };
 
@@ -28,7 +28,7 @@ export const validarCotizacion = (job, { precio, horario }) => {
  * (409 calificacion_cliente_pendiente, horario inválido, trabajo no disponible…).
  */
 export const enviarCotizacionRed = async (job, { precio, mensaje, horario }) => {
-  const res = await axios.post(
+  const res = await api.post(
     `${API}/mercado-trabajos/${job.id}/cotizar`,
     { price: precio, message: mensaje, ...(job.flujo_horario ? { horario } : {}) },
     { headers: encabezados() }
@@ -44,7 +44,7 @@ export const enviarCotizacionRed = async (job, { precio, mensaje, horario }) => 
     const quoteIdChat = res.data.quote?.id || res.data.data?.id || anterior?.id;
     if (cambio && quoteIdChat) {
       try {
-        await axios.post(
+        await api.post(
           `${API}/network-quotes/${quoteIdChat}/chat`,
           { message: mensajeCotizacionActualizada(precioAnterior, Number(precio), mensajeAnterior) },
           { headers: encabezados() }

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../api';
 import Swal from 'sweetalert2';
 import { Star, Clock, X, Award, Sparkles, MessageSquare, AlertCircle, Trash2, Globe } from 'lucide-react';
 import '../../styles/Shared/ModalCalificarTecnico.css';
@@ -77,7 +77,7 @@ const ModalCalificarTecnico = ({
     }
 
     setIsSubmitting(true);
-    const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+    const token = getToken();
     const headers = token ? { Authorization: `Bearer ${token}` } : {};
     const session = JSON.parse(localStorage.getItem('agente_session') || '{}');
     const currentUserId = session?.userData?.id || null;
@@ -90,8 +90,8 @@ const ModalCalificarTecnico = ({
     try {
       // 1. Guardar la calificación de los 5 relojes
       try {
-        await axios.post(
-          `${import.meta.env.VITE_API_BASE_URL}/technician-reviews`,
+        await api.post(
+          `${API_URL}/technician-reviews`,
           {
             technician_id: technician.id,
             client_id: currentUserId,
@@ -111,14 +111,14 @@ const ModalCalificarTecnico = ({
       // 2. Ejecutar la acción sobre la orden de trabajo
       if (workOrderId) {
         if (actionType === 'reopen') {
-          await axios.post(
-            `${import.meta.env.VITE_API_BASE_URL}/client/resolve-cancelled-work-order/${workOrderId}`,
+          await api.post(
+            `${API_URL}/client/resolve-cancelled-work-order/${workOrderId}`,
             { action: 'reopen' },
             { headers }
           );
         } else if (actionType === 'delete') {
-          await axios.post(
-            `${import.meta.env.VITE_API_BASE_URL}/client/resolve-cancelled-work-order/${workOrderId}`,
+          await api.post(
+            `${API_URL}/client/resolve-cancelled-work-order/${workOrderId}`,
             { action: 'delete' },
             { headers }
           );
@@ -170,7 +170,7 @@ const ModalCalificarTecnico = ({
     setIsSubmitting(true);
 
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const session = JSON.parse(localStorage.getItem('agente_session') || '{}');
       const currentUserId = session?.userData?.id || null;
 
@@ -179,8 +179,8 @@ const ModalCalificarTecnico = ({
         sessionStorage.setItem('dismissed_cancellation_wo_' + workOrderId, '1');
       }
 
-      const response = await axios.post(
-        `${import.meta.env.VITE_API_BASE_URL}/technician-reviews`,
+      const response = await api.post(
+        `${API_URL}/technician-reviews`,
         {
           technician_id: technician.id,
           client_id: currentUserId,

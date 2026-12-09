@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import axios from 'axios';
+import api from '../../../../api';
 import { CheckCircle2, Eye, FilePlus, HardHat, Loader2, Lock, ShoppingCart, User } from 'lucide-react';
 import { API, authHeaders, dinero, fechaHora, totalCotizacion } from '../Expediente/flujoTrabajo';
 import { confirmarAccion, mostrarAviso } from '../../../../utils/dialogos';
@@ -20,7 +20,7 @@ const CarritoCotizaciones = ({ ordenId, onVer, onCambio }) => {
   const [recotizando, setRecotizando] = useState(null); // propuesta del técnico precargada en el formulario
 
   const cargar = useCallback(() => (
-    axios.get(`${API}/work-orders/${ordenId}/carrito`, { headers: authHeaders() })
+    api.get(`${API}/work-orders/${ordenId}/carrito`, { headers: authHeaders() })
       .then(({ data }) => setCarrito(data))
   ), [ordenId]);
 
@@ -45,7 +45,7 @@ const CarritoCotizaciones = ({ ordenId, onVer, onCambio }) => {
     if (!base) return;
     setAbriendo(e.id);
     try {
-      const { data } = await axios.get(`${API}/cotizaciones`, { headers: authHeaders() });
+      const { data } = await api.get(`${API}/cotizaciones`, { headers: authHeaders() });
       const lista = Array.isArray(data) ? data : (data?.data || []);
       const completa = lista.find((c) => String(c.id) === String(base.id));
       if (!completa) throw new Error('no encontrada');
@@ -58,7 +58,7 @@ const CarritoCotizaciones = ({ ordenId, onVer, onCambio }) => {
   };
 
   const guardarSeleccion = async (aceptados) => {
-    const { data } = await axios.put(`${API}/work-orders/${ordenId}/carrito`, { aceptados }, { headers: authHeaders() });
+    const { data } = await api.put(`${API}/work-orders/${ordenId}/carrito`, { aceptados }, { headers: authHeaders() });
     setCarrito(data);
     return data;
   };
@@ -90,7 +90,7 @@ const CarritoCotizaciones = ({ ordenId, onVer, onCambio }) => {
     if (!ok) return;
     setGuardando(true);
     try {
-      const { data } = await axios.post(`${API}/work-orders/${ordenId}/carrito/finalizar`, { aceptados: elegidos }, { headers: authHeaders() });
+      const { data } = await api.post(`${API}/work-orders/${ordenId}/carrito/finalizar`, { aceptados: elegidos }, { headers: authHeaders() });
       setCarrito(data);
       onCambio?.();
     } catch (err) {

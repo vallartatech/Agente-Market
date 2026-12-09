@@ -22,7 +22,7 @@ import NotificationBell from './NotificationBell';
 import ModalCalendarioCliente from '../../portals/AgenteMarket/Cliente/ModalCalendarioCliente';
 import MobileBottomNav from './MobileBottomNav';
 import { usaSelectorRed, esTecnicoRed } from '../../utils/entorno';
-import axios from 'axios';
+import api, { API_URL } from '../../api';
 import { NOMBRES_ROLES } from '../../utils/roles';
 import '../../styles/Shared/Header.css';
 import '../../styles/Shared/EncabezadoMovil.css';
@@ -40,7 +40,7 @@ const ClienteHeader = ({ activeModule }) => {
   useEffect(() => {
     const fetchDynamicSettings = async () => {
       try {
-        const resSettings = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/ui/settings/login-settings`);
+        const resSettings = await api.get(`${API_URL}/ui/settings/login-settings`);
         if (resSettings.data?.logo_url) {
           setAppLogo(resSettings.data.logo_url);
         } else if (resSettings.data?.settings?.appLogo) {

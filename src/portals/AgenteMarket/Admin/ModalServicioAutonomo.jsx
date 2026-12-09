@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import axios from 'axios';
+import api, { API_URL, getToken } from '../../../api';
 import { 
   X, FileText, Home, Wrench, MessageSquare, Camera, Trash2, PlusCircle, Globe, Users, Shield, AlertCircle, CheckCircle2, UserCheck, Clock, Calendar, Check, HelpCircle, Sparkles
 } from 'lucide-react';
@@ -124,7 +124,7 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
   useEffect(() => {
     cargarPropiedades();
     cargarTecnicosVinculados();
-    axios.get(`${import.meta.env.VITE_API_BASE_URL}/specialties`)
+    api.get(`${API_URL}/specialties`)
       .then(res => setCatalogoHabilidades(Array.isArray(res.data) ? res.data : []))
       .catch(() => setCatalogoHabilidades([]));
   }, []);
@@ -173,8 +173,8 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
   const cargarPropiedades = async () => {
     setLoadingPropiedades(true);
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/propiedades`, {
+      const token = getToken();
+      const res = await api.get(`${API_URL}/propiedades`, {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
       const raw = Array.isArray(res.data) ? res.data : (res.data?.data || []);
@@ -192,11 +192,11 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
   const cargarTecnicosVinculados = async () => {
     setLoadingTecnicos(true);
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+      const token = getToken();
       const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
       if (esClienteRed) {
-        const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/mis-tecnicos`, { headers });
+        const res = await api.get(`${API_URL}/mis-tecnicos`, { headers });
         const favoritos = (res.data?.tecnicos || [])
           .filter(t => t.estado === 'favorito')
           .map(t => ({ id: t.id, name: t.nombre, profile_picture: t.foto, rolTexto: t.rol, especialidades: t.especialidades || [] }));
@@ -211,7 +211,7 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
       // Intentar primero endpoint de técnicos vinculados
       let techs = [];
       try {
-        const resTecnicos = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/usuarios/tecnicos`, { headers });
+        const resTecnicos = await api.get(`${API_URL}/usuarios/tecnicos`, { headers });
         if (Array.isArray(resTecnicos.data)) {
           techs = soloTecnicosRed(resTecnicos.data);
         }
@@ -220,7 +220,7 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
       }
 
       if (techs.length === 0) {
-        const resUsuarios = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/usuarios`, { headers });
+        const resUsuarios = await api.get(`${API_URL}/usuarios`, { headers });
         const all = Array.isArray(resUsuarios.data) ? resUsuarios.data : [];
         techs = soloTecnicosRed(all);
       }
@@ -239,8 +239,8 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
   const cargarZonas = async (pId) => {
     setLoadingZonas(true);
     try {
-      const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
-      const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/properties/${pId}/areas`, {
+      const token = getToken();
+      const res = await api.get(`${API_URL}/properties/${pId}/areas`, {
         headers: token ? { 'Authorization': `Bearer ${token}` } : {}
       });
       setZonasDisponibles(res.data || []);
@@ -285,8 +285,8 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
     if (areaId) {
       setLoadingEquipos(true);
       try {
-        const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
-        const res = await axios.get(`${import.meta.env.VITE_API_BASE_URL}/areas/${areaId}/components`, {
+        const token = getToken();
+        const res = await api.get(`${API_URL}/areas/${areaId}/components`, {
           headers: token ? { 'Authorization': `Bearer ${token}` } : {}
         });
         
@@ -400,7 +400,7 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
     }
 
     setLoadingSubmit(true);
-    const token = localStorage.getItem('agente_token') || localStorage.getItem('token');
+    const token = getToken();
     const loteId = `LOTE-${Math.random().toString(36).substr(2, 4).toUpperCase()}`;
     const total = lote.length;
 
@@ -459,7 +459,7 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
           formData.append(`evidence_${i + 1}`, foto);
         });
 
-        return axios.post(`${import.meta.env.VITE_API_BASE_URL}/work-orders/cliente`, formData, {
+        return api.post(`${API_URL}/work-orders/cliente`, formData, {
           headers: { 
             'Content-Type': 'multipart/form-data',
             'Authorization': `Bearer ${token}`

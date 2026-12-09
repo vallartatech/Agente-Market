@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate } from 'react-router-dom';
-import axios from 'axios';
+import api, { API_URL } from '../../api';
 import { X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import '../../styles/Shared/AlertaValidacion.css';
@@ -16,7 +16,7 @@ let enCurso = null;
 
 const consultar = () => {
   if (!enCurso) {
-    enCurso = axios.get(`${import.meta.env.VITE_API_BASE_URL}/validacion/pendientes`)
+    enCurso = api.get(`${API_URL}/validacion/pendientes`)
       .then(res => {
         estado = { ...estado, ...res.data };
         suscriptores.forEach(fn => fn(estado));
@@ -137,7 +137,7 @@ export const SelectorMascota = () => {
     fijarMascotaLocal(id);
     setGuardando(true);
     try {
-      await axios.put(`${import.meta.env.VITE_API_BASE_URL}/mi-mascota-alerta`, { mascota: id });
+      await api.put(`${API_URL}/mi-mascota-alerta`, { mascota: id });
     } catch {
       fijarMascotaLocal(anterior);
     } finally {
