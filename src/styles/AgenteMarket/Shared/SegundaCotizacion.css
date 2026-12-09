@@ -294,3 +294,6 @@
 .sgc-titulo > .coc-plegable-cab { flex: 1; flex-wrap: wrap; row-gap: 6px; font-size: inherit; }
 .sgc-titulo > .coc-plegable-cab > strong { font-size: inherit; }
 .sgc-titulo .coc-plegable-flecha svg { color: inherit; }
+
+/* Reporte 2 en la galería del técnico: mismo carrusel que el reporte 1, dentro del panel (16px de relleno) */
+.sgc-carrusel { --ce-sangria: 16px; }
