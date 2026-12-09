@@ -227,6 +227,8 @@
   overflow: hidden;
   cursor: pointer;
 }
+/* Sin foto: un recuadro compacto para tocar; con foto crece hasta el tope de arriba */
+.sgc-foto:not(.llena) { aspect-ratio: auto; height: 160px; }
 .sgc-foto.llena { border-style: solid; }
 .sgc-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sgc-foto:disabled { cursor: default; }
