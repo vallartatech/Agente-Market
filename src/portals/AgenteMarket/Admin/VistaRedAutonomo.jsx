@@ -11,7 +11,7 @@ import ModalServicioAutonomo from './ModalServicioAutonomo';
 import DetallePublicacionRed, { getJobScheduleStatus } from '../Cliente/DetallePublicacionRed';
 import '../../../styles/AgenteMarket/Admin/VistaRedAutonomo.css';
 import '../../../styles/AgenteMarket/Tecnico/MercadoTrabajos.css';
-import { Plus, MapPin, Clock, User, Calendar, List, Map as MapIcon, MessageCircle, Trash2, ChevronLeft, ChevronRight, Sun, Moon, Globe, Maximize, Minimize, Search, SlidersHorizontal, ChevronDown, ChevronUp, Zap, Wrench, X, SearchX, BadgeCheck, RefreshCw, BellRing, ArrowLeft, MoreHorizontal, CheckCircle2 } from 'lucide-react';
+import { Plus, MapPin, Clock, User, Calendar, List, Map as MapIcon, MessageCircle, Trash2, ChevronLeft, ChevronRight, Sun, Moon, Globe, Maximize, Minimize, Search, SlidersHorizontal, ChevronDown, ChevronUp, Zap, Wrench, X, SearchX, BadgeCheck, RefreshCw, BellRing, MoreHorizontal, CheckCircle2 } from 'lucide-react';
 import { DARK_MAP_STYLES, getCategoryIcon, ICONOS_CATEGORIA, descripcionTarjeta, fechaDeseada } from '../Tecnico/MercadoTrabajos';
 import { mostrarAviso, confirmarAccion } from '../../../utils/dialogos';
 
@@ -308,7 +308,7 @@ const VistaRedAutonomo = () => {
         headers: { Authorization: `Bearer ${token}` }
       });
       if (res.data?.success) {
-        mostrarAviso("✅ Publicación eliminada y cancelada con éxito.");
+        mostrarAviso('Publicación eliminada y cancelada con éxito.', 'success');
         setShowQuotesModal(false);
         setSelectedJob(null);
         fetchJobs();
@@ -573,7 +573,7 @@ const VistaRedAutonomo = () => {
                     <div className="mercado-info-window">
                       <h4>{selectedJob.titulo}</h4>
                       <p style={{ margin: '4px 0', fontWeight: 'bold', color: selectedJob.is_accepted ? '#16a34a' : '#ff6600' }}>
-                        {selectedJob.is_accepted ? '✓ Asignado a Técnico' : selectedJob.estado}
+                        {selectedJob.is_accepted ? <><BadgeCheck size={12} /> Asignado a técnico</> : selectedJob.estado}
                       </p>
                       <p style={{ color: '#ea580c', fontWeight: '700' }}><MapPin size={11} /> {selectedJob.zona}</p>
                       <p><Clock size={11} /> {selectedJob.fecha}</p>
@@ -638,6 +638,20 @@ const VistaRedAutonomo = () => {
           )}
         </div>
 
+        {/* PC: flecha pegada al borde derecho del panel. Abierto apunta a la izquierda (ocultar);
+            oculto queda en la orilla y apunta a la derecha (mostrar). Va fuera del panel
+            porque el panel se desplaza y la recortaría. */}
+        <button
+          type="button"
+          className={`rd-pestana-borde ${isSidebarCollapsed ? 'oculto' : ''}`}
+          onClick={() => setIsSidebarCollapsed(v => !v)}
+          title={isSidebarCollapsed ? 'Mostrar panel' : 'Ocultar panel'}
+          aria-label={isSidebarCollapsed ? 'Mostrar panel' : 'Ocultar panel'}
+          aria-expanded={!isSidebarCollapsed}
+        >
+          {isSidebarCollapsed ? <ChevronRight size={18} strokeWidth={2.6} /> : <ChevronLeft size={18} strokeWidth={2.6} />}
+        </button>
+
         {/* ─── Sidebar (Tipo Uber) con soporte de arrastre táctil ─── */}
         <div 
           className={`mercado-sidebar rd-panel ${mobileDrawerOpen ? 'mobile-open' : ''} ${mobileDrawerOpen && hojaCompleta ? 'hoja-completa' : ''} ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${isDraggingSheet ? 'is-dragging' : ''}`}
@@ -687,15 +701,6 @@ const VistaRedAutonomo = () => {
           {/* ─── Encabezado oscuro: ocultar panel, buscar, filtrar y saludo ─── */}
           <div className="rd-top">
             <div className="rd-top-fila">
-              <button
-                type="button"
-                className="rd-icono-btn rd-ocultar"
-                onClick={() => setIsSidebarCollapsed(true)}
-                title="Ocultar panel"
-                aria-label="Ocultar panel"
-              >
-                <ArrowLeft size={17} />
-              </button>
               <div className="rd-top-acciones">
                 <button
                   type="button"
@@ -705,7 +710,7 @@ const VistaRedAutonomo = () => {
                   aria-label="Buscar trabajo o colonia"
                   aria-expanded={buscadorAbierto}
                 >
-                  <Search size={16} />
+                  <Search size={14} />
                 </button>
                 <div className="red-filtro" ref={filtroRef}>
                   <button
@@ -717,7 +722,7 @@ const VistaRedAutonomo = () => {
                     title="Buscar por fecha y hora"
                     aria-label="Buscar por fecha y hora"
                   >
-                    <SlidersHorizontal size={16} />
+                    <SlidersHorizontal size={14} />
                     {filtroFechaActivo && <span className="rd-icono-punto" />}
                   </button>
 
@@ -790,14 +795,17 @@ const VistaRedAutonomo = () => {
           {/* ─── Resumen: cuántos hay en cada estado (tocar uno abre esa pestaña) ─── */}
           <div className="rd-resumen">
             <button type="button" className="rd-cifra naranja" onClick={() => setActiveTab('en_red')}>
+              <span className="rd-cifra-icono"><Globe size={13} /></span>
               <strong>{enRedJobs.length}</strong>
               <span>En mercado</span>
             </button>
             <button type="button" className="rd-cifra" onClick={() => setActiveTab('en_red')}>
+              <span className="rd-cifra-icono"><MessageCircle size={13} /></span>
               <strong>{ofertasPorRevisar}</strong>
               <span>Ofertas por revisar</span>
             </button>
             <button type="button" className="rd-cifra" onClick={() => setActiveTab('aceptados')}>
+              <span className="rd-cifra-icono"><BadgeCheck size={13} /></span>
               <strong>{aceptadosJobs.length}</strong>
               <span>Aceptados</span>
             </button>
@@ -813,7 +821,7 @@ const VistaRedAutonomo = () => {
               onClick={() => setActiveTab('en_red')}
               data-ayuda="pestana-en-red"
             >
-              En mercado
+              <Globe size={14} /> En mercado
             </button>
             <button
               type="button"
@@ -823,7 +831,7 @@ const VistaRedAutonomo = () => {
               onClick={() => setActiveTab('aceptados')}
               data-ayuda="pestana-aceptados"
             >
-              Aceptados
+              <BadgeCheck size={14} /> Aceptados
             </button>
             <button
               type="button"
@@ -832,7 +840,7 @@ const VistaRedAutonomo = () => {
               className={activeTab === 'urgentes' ? 'activo' : ''}
               onClick={() => setActiveTab('urgentes')}
             >
-              Urgentes
+              <Zap size={14} /> Urgentes
             </button>
           </div>
 

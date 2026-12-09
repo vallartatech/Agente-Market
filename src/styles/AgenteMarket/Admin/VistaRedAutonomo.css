@@ -3049,7 +3049,9 @@
    ══════════════════════════════════════════════════════════════════════ */
 .red-mapa-vivo .mercado-sidebar.rd-panel {
   --rd-fondo: #f7f3ee;
-  --rd-oscuro: #1f1a17;
+  /* Color de la página: pizarra oscura del encabezado de la app */
+  --rd-oscuro: #1e2430;
+  --rd-oscuro-degradado: linear-gradient(145deg, #353c4a 0%, #1c212b 55%, #2a303c 100%);
   --rd-texto: #1c1917;
   --rd-suave: #78716c;
   --rd-borde: #ece4dc;
@@ -3057,29 +3059,37 @@
   background: var(--rd-fondo) !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  border: 1px solid rgba(255, 255, 255, 0.6) !important;
+  border: none !important;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35), 0 4px 14px rgba(0, 0, 0, 0.12) !important;
   color: var(--rd-texto);
 }
 
 /* Encabezado oscuro */
 .rd-panel .rd-top {
-  padding: 18px 20px 52px;
-  background: var(--rd-oscuro);
+  align-self: stretch;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px 38px;
+  background: var(--rd-oscuro-degradado);
+  border: none;
   color: #ffffff;
 }
+/* Todo el contenido a lo ancho del panel (el panel centra a sus hijos) */
+.red-mapa-vivo .mercado-sidebar.rd-panel > * { align-self: stretch; }
 .rd-panel .rd-top-fila {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
+  justify-content: flex-end;
+  margin-bottom: 0;
 }
-.rd-panel .rd-top-acciones { display: flex; align-items: center; gap: 8px; }
+.rd-panel .rd-top-acciones { display: flex; align-items: center; gap: 6px; }
 .rd-panel .red-filtro { position: relative; }
 .rd-panel .rd-icono-btn {
   position: relative;
-  width: 38px;
-  height: 38px;
+  padding: 0;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: none;
   display: inline-flex;
@@ -3090,23 +3100,24 @@
   cursor: pointer;
   transition: background-color 0.2s ease;
 }
+.rd-panel .rd-icono-btn svg { flex-shrink: 0; }
 .rd-panel .rd-icono-btn:hover,
-.rd-panel .rd-icono-btn.activo { background: rgba(255, 255, 255, 0.2); }
+.rd-panel .rd-icono-btn.activo { background: rgba(255, 255, 255, 0.2); border: none; }
 .rd-panel .rd-icono-btn:focus-visible { outline: 2px solid #fb923c; outline-offset: 2px; }
 .rd-panel .rd-icono-punto {
   position: absolute;
-  top: 7px;
-  right: 7px;
+  top: 5px;
+  right: 5px;
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: #fb923c;
 }
-.rd-panel .rd-hola { display: block; color: #d6d3d1; font-size: 0.85rem; }
+.rd-panel .rd-hola { display: block; color: #cbd5e1; font-size: 0.78rem; margin-top: -22px; }
 .rd-panel .rd-titulo {
-  margin: 2px 0 0;
+  margin: 0;
   color: #ffffff;
-  font-size: 1.5rem;
+  font-size: 1.2rem;
   font-weight: 800;
   letter-spacing: -0.01em;
 }
@@ -3114,12 +3125,12 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 10px;
   padding: 0 12px;
-  height: 40px;
+  height: 36px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.1);
-  color: #d6d3d1;
+  color: #cbd5e1;
 }
 .rd-panel .rd-buscar input {
   flex: 1;
@@ -3131,12 +3142,13 @@
   font: inherit;
   font-size: 0.88rem;
 }
-.rd-panel .rd-buscar input::placeholder { color: #a8a29e; }
+.rd-panel .rd-buscar input::placeholder { color: #94a3b8; }
 .rd-panel .rd-buscar button {
   display: inline-flex;
   border: none;
+  border-radius: 50%;
   background: none;
-  color: #d6d3d1;
+  color: #cbd5e1;
   cursor: pointer;
   padding: 4px;
 }
@@ -3146,19 +3158,20 @@
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  margin: -36px 16px 14px;
-  padding: 12px 4px;
-  border-radius: 18px;
+  margin: -26px 16px 12px;
+  padding: 8px 4px;
+  border-radius: 14px;
   background: #ffffff;
   border: 1px solid var(--rd-borde);
   box-shadow: 0 8px 22px rgba(28, 25, 23, 0.08);
 }
 .rd-panel .rd-cifra {
+  border-radius: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: 4px 6px;
+  gap: 1px;
+  padding: 2px 6px;
   border: none;
   background: none;
   font: inherit;
@@ -3166,9 +3179,13 @@
   cursor: pointer;
 }
 .rd-panel .rd-cifra + .rd-cifra { border-left: 1px solid var(--rd-borde); }
-.rd-panel .rd-cifra strong { font-size: 1.45rem; font-weight: 600; line-height: 1.2; }
+.rd-panel .rd-cifra:hover { border-color: transparent; }
+.rd-panel .rd-cifra + .rd-cifra:hover { border-left-color: var(--rd-borde); }
+.rd-panel .rd-cifra-icono { display: inline-flex; color: var(--rd-suave); margin-bottom: 1px; }
+.rd-panel .rd-cifra.naranja .rd-cifra-icono { color: var(--rd-naranja); }
+.rd-panel .rd-cifra strong { font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
 .rd-panel .rd-cifra.naranja strong { color: var(--rd-naranja); }
-.rd-panel .rd-cifra span { color: var(--rd-suave); font-size: 0.74rem; text-align: center; }
+.rd-panel .rd-cifra span { color: var(--rd-suave); font-size: 0.68rem; line-height: 1.25; text-align: center; }
 .rd-panel .rd-cifra:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Pestañas en píldora */
@@ -3182,6 +3199,9 @@
 .rd-panel .rd-pestanas::-webkit-scrollbar { display: none; }
 .rd-panel .rd-pestanas button {
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   padding: 8px 15px;
   border-radius: 999px;
   border: 1px solid var(--rd-borde);
@@ -3193,6 +3213,7 @@
   cursor: pointer;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
+.rd-panel .rd-pestanas button svg { flex-shrink: 0; }
 .rd-panel .rd-pestanas button:hover { border-color: #d6cfc7; }
 .rd-panel .rd-pestanas button.activo { background: var(--rd-oscuro); border-color: var(--rd-oscuro); color: #ffffff; }
 
@@ -3362,6 +3383,7 @@
 /* Menú "⋯" */
 .rd-panel .rd-menu { position: relative; flex-shrink: 0; }
 .rd-panel .rd-menu-btn {
+  padding: 0;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -3439,6 +3461,7 @@
   background: linear-gradient(180deg, rgba(247, 243, 238, 0) 0%, var(--rd-fondo) 30%);
 }
 .rd-panel .rd-publicar-btn {
+  padding: 0 16px;
   width: 100%;
   height: 52px;
   display: inline-flex;
@@ -3461,15 +3484,83 @@
 .rd-panel .rd-publicar-btn:focus-visible { outline: 2px solid var(--rd-oscuro); outline-offset: 3px; }
 
 /* Escritorio: la flecha del encabezado oculta el panel; la pestaña del borde solo sirve para volver a abrirlo */
+/* Flecha para ocultar / mostrar el panel (solo PC) */
+.red-mapa-vivo .rd-pestana-borde { display: none; }
 @media (min-width: 901px) {
-  .red-mapa-vivo .mercado-sidebar.rd-panel:not(.sidebar-collapsed) .mercado-sidebar-edge-tab { display: none !important; }
+  /* La pestaña vieja del panel ya no se usa: la reemplaza .rd-pestana-borde */
+  .red-mapa-vivo .mercado-sidebar.rd-panel .mercado-sidebar-edge-tab { display: none !important; }
+
+  .red-mapa-vivo .rd-pestana-borde {
+    position: absolute;
+    top: 50%;
+    left: 396px; /* borde derecho del panel: 16 de margen + 380 de ancho */
+    z-index: 11;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 64px;
+    padding: 0;
+    border: none;
+    border-radius: 0 14px 14px 0;
+    background: linear-gradient(145deg, #353c4a 0%, #1c212b 100%);
+    color: #ffffff;
+    box-shadow: 6px 6px 18px rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: left 0.35s cubic-bezier(0.16, 1, 0.3, 1), width 0.2s ease, background-color 0.2s ease;
+  }
+  .red-mapa-vivo .rd-pestana-borde:hover { width: 30px; color: #fdba74; border: none; }
+  .red-mapa-vivo .rd-pestana-borde:focus-visible { outline: 2px solid #fb923c; outline-offset: 2px; }
+  /* Panel oculto: la flecha queda en la orilla izquierda del mapa */
+  .red-mapa-vivo .rd-pestana-borde.oculto { left: 0; }
+  /* La barrita para arrastrar es solo de celular: en computadora dejaba una franja clara arriba */
+  .red-mapa-vivo .mercado-sidebar.rd-panel .mercado-sidebar-header { display: none !important; }
 }
 
-/* Celular: la hoja se arrastra con la barrita; sin flecha de ocultar */
+/* ── Celular: la hoja se arrastra con la barrita; todo más compacto ── */
 @media (max-width: 900px) {
-  .rd-panel .rd-ocultar { visibility: hidden; }
+
+  /* La barrita y el encabezado forman un solo bloque oscuro, de orilla a orilla */
   .red-mapa-vivo .mercado-content .mercado-sidebar.rd-panel .mercado-sidebar-header {
-    background: var(--rd-oscuro) !important;
+    background: #353c4a !important;
+    padding: 8px 16px 4px !important;
   }
-  .rd-panel .rd-top { padding-top: 6px; }
+  .red-mapa-vivo .mercado-content .mercado-sidebar.rd-panel .red-grabber-txt { color: #e2e8f0; margin-bottom: 0; }
+  .red-mapa-vivo .mercado-content .mercado-sidebar.rd-panel .mercado-mobile-drag-handle { background: rgba(255, 255, 255, 0.4) !important; }
+
+  .rd-panel .rd-top { padding: 0 14px 30px; background: linear-gradient(180deg, #353c4a 0%, #262c37 100%); }
+  .rd-panel .rd-hola { font-size: 0.74rem; }
+  .rd-panel .rd-titulo { font-size: 1.08rem; }
+  .rd-panel .rd-buscar { height: 34px; margin-top: 8px; }
+
+  .rd-panel .rd-resumen { margin: -20px 12px 10px; padding: 6px 2px; border-radius: 12px; }
+  .rd-panel .rd-cifra strong { font-size: 1rem; }
+  .rd-panel .rd-cifra span { font-size: 0.64rem; }
+
+  .rd-panel .rd-pestanas { padding: 0 12px 4px; gap: 6px; }
+  .rd-panel .rd-pestanas button { padding: 6px 12px; font-size: 0.78rem; }
+
+  .red-mapa-vivo .mercado-sidebar.rd-panel .rd-lista { padding: 8px 12px 4px; gap: 10px; }
+  .rd-panel .rd-card { border-radius: 16px; }
+  .rd-panel .rd-card-cab { gap: 10px; padding: 12px 12px 0; }
+  .rd-panel .rd-icono { width: 40px; height: 40px; border-radius: 11px; }
+  .rd-panel .rd-card-tit h4 { font-size: 0.92rem; }
+  .rd-panel .rd-card-sub { font-size: 0.74rem; }
+  .rd-panel .rd-desc { margin: 8px 12px 0; font-size: 0.82rem; }
+  .rd-panel .rd-progreso { padding: 10px 12px; }
+  .rd-panel .rd-progreso-textos { font-size: 0.68rem; }
+  .rd-panel .rd-pie { padding: 8px 6px 8px 12px; font-size: 0.76rem; gap: 8px; }
+
+  /* Botón principal más bajo: tapa menos la lista en la hoja */
+  .red-mapa-vivo .mercado-sidebar.rd-panel .rd-publicar {
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+  .rd-panel .rd-publicar-btn { height: 44px; border-radius: 14px; font-size: 0.92rem; }
+}
+
+/* Celulares angostos */
+@media (max-width: 380px) {
+  .rd-panel .rd-cifra span { font-size: 0.6rem; }
+  .rd-panel .rd-progreso-textos { font-size: 0.62rem; }
 }
