@@ -184,6 +184,8 @@ export const armarTrabajoMercado = (order, user) => {
     terminado,
     // Reporte enviado que el cliente todavía no confirma
     reporte_por_confirmar: Boolean(terminado && order.report_sent_at && !order.client_confirmed_at),
+    // Precio de la segunda cotización que el técnico envió y el cliente aún no responde (null si no hay)
+    segunda_por_responder: order.segunda_por_responder != null ? Number(order.segunda_por_responder) : null,
     // Estado real y datos de cancelación / reenvío a la red
     status: order.status,
     tecnico_id: order.tecnico_id,

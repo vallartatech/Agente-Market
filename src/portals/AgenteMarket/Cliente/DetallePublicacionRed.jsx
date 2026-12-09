@@ -768,12 +768,14 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
       {job.is_accepted && (
         <CotizacionesOrdenCliente key={`cot-${job.id}`} workOrderId={job.id} onCambio={refrescar} />
       )}
-      {/* Segunda cotización (tras confirmar el reporte 1): aceptarla o rechazarla y el total del trabajo */}
-      {job.is_accepted && (
-        <SegundaCotizacionCliente key={`segunda-${job.id}`} workOrderId={job.id} onCambio={refrescar} />
-      )}
     </>
   );
+
+  // Segunda cotización (tras confirmar el reporte 1): aceptarla o rechazarla y el total del trabajo.
+  // Va hasta arriba: es lo más reciente del trabajo y lo que puede estar esperando al cliente.
+  const seccionSegunda = job.is_accepted ? (
+    <SegundaCotizacionCliente key={`segunda-${job.id}`} workOrderId={job.id} onCambio={refrescar} />
+  ) : null;
 
   const seccionAcceso = (
     <>
@@ -800,13 +802,15 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
   const encabezadoCotizaciones = (
     <div style={{ marginBottom: '16px' }}>
       <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', fontWeight: '800', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <ClipboardList size={17} color="#f26522" /> Cotizaciones de Técnicos
+        <ClipboardList size={17} color="#f26522" /> {job.is_accepted ? 'Tu técnico y su oferta' : 'Cotizaciones de Técnicos'}
         <span style={{ fontSize: '12px', background: '#ff6600', color: '#ffffff', padding: '2px 8px', borderRadius: '12px' }}>
           {job.cotizaciones_list?.length || 0}
         </span>
       </h4>
       <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
-        Revisa las propuestas de los técnicos. Puedes chatear con ellos o coordinar los detalles del servicio.
+        {job.is_accepted
+          ? 'La oferta que aceptaste en el Mercado: aquí ves la visita, el chat con el técnico y su perfil.'
+          : 'Revisa las propuestas de los técnicos. Puedes chatear con ellos o coordinar los detalles del servicio.'}
       </p>
     </div>
   );
@@ -1188,6 +1192,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
               {/* Panel derecho: proceso del servicio y ofertas */}
               <div className="mercado-premium-form" style={{ background: '#ffffff', overflowY: 'auto', padding: 0, display: 'flex', flexDirection: 'column' }}>
                 <div className="red-lista-cotizaciones" style={{ padding: '20px', flex: 1, overflowY: 'auto' }}>
+                  {seccionSegunda}
                   {seccionLlegada}
                   {seccionTerminado}
                   {seccionAvisosHorario}
@@ -1280,6 +1285,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
 
         {/* Lo que espera una respuesta del cliente (si no hay nada, no se muestra) */}
         <section className="dtm-atencion">
+          {seccionSegunda}
           {seccionAjuste}
           {llegadaPendiente && seccionLlegada}
           {job.reporte_por_confirmar && seccionTerminado}

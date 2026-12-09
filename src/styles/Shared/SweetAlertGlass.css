@@ -148,12 +148,12 @@
 
 .swal2-container .swal2-styled:active { transform: scale(0.97); }
 
+/* Sin aro de color al enfocar (SweetAlert enfoca el botón al abrir y se veía un brillo naranja
+   alrededor de botones verdes, rojos...): cada botón conserva solo su propio color */
 .swal2-container .swal2-styled:focus,
 .swal2-container .swal2-styled:focus-visible {
   outline: none !important;
-  box-shadow:
-    0 0 0 3px rgba(242, 101, 34, 0.25),
-    0 6px 16px rgba(15, 23, 42, 0.16) !important;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16) !important;
 }
 
 /* Cancelar: vidrio claro con texto oscuro, sin importar cancelButtonColor */
