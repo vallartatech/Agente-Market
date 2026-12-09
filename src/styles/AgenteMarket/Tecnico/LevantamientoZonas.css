@@ -494,13 +494,26 @@ button.lz-ruta-item:hover { background: rgba(255, 247, 237, 0.95); color: #ea580
 }
 
 .lz-cat:hover { border-color: #fdba74; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07); transform: translateY(-1px); }
-.lz-cat-emoji { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: rgba(242, 101, 34, 0.1); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
+.lz-cat-emoji { flex-shrink: 0; width: 40px; height: 40px; border-radius: 12px; background: rgba(242, 101, 34, 0.1); color: #ea580c; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; }
 /* Parte entre palabras, nunca a media palabra */
 .lz-cat-nombre { flex: 1; min-width: 0; font-size: 0.9rem; font-weight: 800; color: #0f172a; overflow-wrap: break-word; line-height: 1.25; }
 .lz-cat > svg { flex-shrink: 0; color: #f26522; }
 
 .lz-opcion-emoji { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 8px; }
 .lz-opcion-emoji span:first-child { font-size: 1.6rem; }
+/* Ícono de la categoría (antes emoji): cuadro naranja suave; blanco cuando está elegida */
+.lz-opcion-emoji .lz-opcion-icono {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(242, 101, 34, 0.1);
+  color: #ea580c;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.lz-opcion-emoji.on .lz-opcion-icono { background: rgba(255, 255, 255, 0.22); color: #ffffff; }
 
 /* Menú: tomar foto / galería */
 .lz-fuente { z-index: 10000005 !important; align-items: center !important; padding: 16px !important; }

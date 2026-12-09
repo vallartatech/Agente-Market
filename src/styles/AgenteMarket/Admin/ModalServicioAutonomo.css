@@ -2150,3 +2150,13 @@
 .msa-compacta .sl-success .msa-btn-submit-orange {
   margin-top: 8px !important;
 }
+
+/* Abierta desde el calendario ("Publicar"): va encima de él. En celular el calendario está a
+   99999999 y en PC a 1000005, y esta ventana a 1000010: en celular quedaba detrás. */
+body:has(.cal-modal-backdrop) .msa-overlay,
+body:has(.cal-modal-backdrop) .msa-photo-source-overlay {
+  z-index: 100000010 !important;
+}
+body:has(.cal-modal-backdrop) .msa-pregunta-acceso-overlay {
+  z-index: 100000020 !important;
+}

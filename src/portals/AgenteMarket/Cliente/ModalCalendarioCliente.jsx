@@ -608,19 +608,24 @@ const ModalCalendarioCliente = ({ isOpen, onClose: onCloseProp, onSelectJob }) =
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase();
+      const tiene = (v) => String(v || '').toLowerCase().includes(q);
       result = result.filter(e =>
-        e.titulo?.toLowerCase().includes(q) ||
-        e.cliente?.toLowerCase().includes(q) ||
-        e.calle?.toLowerCase().includes(q) ||
-        e.zona?.toLowerCase().includes(q) ||
-        e.lugar?.toLowerCase().includes(q) ||
-        e.assigned_tech_name?.toLowerCase().includes(q) ||
-        e.descripcion?.toLowerCase().includes(q)
+        tiene(e.titulo) ||
+        tiene(e.calle) ||
+        tiene(e.zona) ||
+        tiene(e.lugar) ||
+        tiene(e.descripcion) ||
+        tiene(e.assigned_tech_name) ||
+        // El cliente busca sus trabajos y a los técnicos que le cotizaron o trabajaron (su historial);
+        // no tiene caso buscarse a sí mismo. El técnico sí busca por cliente.
+        (isTechnician
+          ? tiene(e.cliente)
+          : (e.cotizaciones_list || []).some(c => tiene(c.technicianName)))
       );
     }
 
     return result;
-  }, [selectedFilter, searchQuery, soloMios, user?.id]);
+  }, [selectedFilter, searchQuery, soloMios, user?.id, isTechnician]);
 
   const filteredEvents = useMemo(() => applyFilters(networkJobs), [networkJobs, applyFilters]);
 
@@ -1103,7 +1108,7 @@ const ModalCalendarioCliente = ({ isOpen, onClose: onCloseProp, onSelectJob }) =
                   <Search size={15} className="cal-search-icon" />
                   <input
                     type="text"
-                    placeholder="Buscar servicio o cliente..."
+                    placeholder={isTechnician ? 'Buscar servicio o cliente...' : 'Buscar trabajo o técnico...'}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                   />

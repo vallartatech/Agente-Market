@@ -1,5 +1,7 @@
 // Botón flotante que se puede mover: en celular se mantiene presionado y se arrastra; en computadora,
 // se arrastra con el mouse. Al soltarlo se pega al lado más cercano y recuerda su lugar.
+// También se puede ocultar a un lado (flechita del botón, o soltándolo en la orilla):
+// queda una pestañita en la orilla que lo vuelve a mostrar (PestanaFlotante.jsx).
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const ESPERA_TOQUE_MS = 350; // mantener presionado para empezar a moverlo (celular)
@@ -7,6 +9,7 @@ const UMBRAL_MOUSE = 6;      // px que hay que mover el mouse para que cuente co
 const UMBRAL_SCROLL = 10;    // si el dedo se mueve antes de tiempo, era scroll: no se arrastra
 const MARGEN = 12;           // separación de las orillas de la pantalla
 const MARGEN_ABAJO = 84;     // la barra de navegación de abajo
+const ORILLA_OCULTAR = 18;   // soltarlo a menos de esto de la orilla lo oculta
 
 const leer = (clave) => {
   try { return JSON.parse(localStorage.getItem(clave) || 'null'); } catch { return null; }
@@ -25,6 +28,7 @@ const useBotonArrastrable = (clave) => {
   const ref = useRef(null);
   const [pos, setPos] = useState(() => leer(clave)); // { lado: 'izq' | 'der', top } o null (lugar de siempre)
   const [libre, setLibre] = useState(null);           // { left, top } mientras se arrastra
+  const [oculto, setOculto] = useState(() => leer(`${clave}_oculto`) === true);
   const estado = useRef(null);
   const acabaDeMover = useRef(false);
 
@@ -96,6 +100,11 @@ const useBotonArrastrable = (clave) => {
         setPos(nueva);
         guardar(clave, nueva);
         acabaDeMover.current = true; // el clic que sigue no abre el asistente
+        // Soltado en la orilla: se oculta a ese lado
+        if (s.clientX <= ORILLA_OCULTAR || s.clientX >= window.innerWidth - ORILLA_OCULTAR) {
+          setOculto(true);
+          guardar(`${clave}_oculto`, true);
+        }
       }
       setLibre(null);
       terminar();
@@ -127,7 +136,27 @@ const useBotonArrastrable = (clave) => {
     };
   }
 
-  return { ref, style, moviendo: Boolean(libre), onPointerDown, onClickCapture };
+  // Ocultar a un lado: si nunca se ha movido, se toma su lugar actual para que la pestaña quede ahí
+  const ocultar = () => {
+    const el = ref.current;
+    if (!pos && el) {
+      const caja = el.getBoundingClientRect();
+      const nueva = { lado: caja.left + caja.width / 2 < window.innerWidth / 2 ? 'izq' : 'der', top: limitarAlto(caja.top, caja.height) };
+      setPos(nueva);
+      guardar(clave, nueva);
+    }
+    setOculto(true);
+    guardar(`${clave}_oculto`, true);
+  };
+  const mostrar = () => {
+    setOculto(false);
+    guardar(`${clave}_oculto`, false);
+  };
+  const lado = pos?.lado || 'der';
+  // Lugar de la pestañita: misma altura que el botón, pegada a su orilla
+  const pestanaStyle = { top: limitarAlto(pos?.top ?? (window.innerHeight - 160), 56) };
+
+  return { ref, style, moviendo: Boolean(libre), onPointerDown, onClickCapture, oculto, ocultar, mostrar, lado, pestanaStyle };
 };
 
 export default useBotonArrastrable;

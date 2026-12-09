@@ -3569,3 +3569,14 @@
   .mtj-panel .mtj-cifra span { font-size: 0.6rem; }
   .mtj-panel .mtj-progreso-textos { font-size: 0.62rem; }
 }
+
+/* Sin el cuadro del navegador al presionar con el mouse o el dedo (venía de button:focus en index.css).
+   Con teclado (Tab) se ve un aro naranja suave para saber dónde estás. */
+.mtj-panel button:focus:not(:focus-visible),
+.mtj-panel .mtj-card:focus:not(:focus-visible),
+.red-mapa-vivo .mtj-pestana-borde:focus:not(:focus-visible) { outline: none; }
+.mtj-panel .mtj-cifra:focus-visible {
+  outline: 2px solid rgba(234, 88, 12, 0.45);
+  outline-offset: -2px;
+  border-radius: 10px;
+}

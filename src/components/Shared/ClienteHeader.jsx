@@ -21,6 +21,7 @@ import logo from '../../assets/Logo4.png';
 import NotificationBell from './NotificationBell';
 import ModalCalendarioCliente from '../../portals/AgenteMarket/Cliente/ModalCalendarioCliente';
 import MobileBottomNav from './MobileBottomNav';
+import usePildoraNav from './usePildoraNav';
 import { usaSelectorRed, esTecnicoRed } from '../../utils/entorno';
 import api, { API_URL } from '../../api';
 import { NOMBRES_ROLES } from '../../utils/roles';
@@ -28,6 +29,8 @@ import '../../styles/Shared/Header.css';
 import '../../styles/Shared/EncabezadoMovil.css';
 
 const ClienteHeader = ({ activeModule }) => {
+  // Píldora naranja que se desliza al botón activo del menú (como la barra de celular)
+  const navPcRef = usePildoraNav();
   const { user, logout, logoutGlobal } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -135,7 +138,8 @@ const ClienteHeader = ({ activeModule }) => {
         </div>
 
         {/* SECCIÓN CENTRAL: Navegación Principal con Iconos */}
-        <nav className="vcp-header-nav">
+        <nav ref={navPcRef} className="vcp-header-nav">
+          <span className="vcp-nav-pildora" aria-hidden="true" />
           <button
             type="button"
             className={`vcp-nav-btn ${isInicioActive ? 'active' : ''}`}

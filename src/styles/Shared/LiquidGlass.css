@@ -224,6 +224,12 @@
 
 /* Móvil: el borde superior del bottom sheet como filo de luz */
 @media (max-width: 600px) {
+  /* Ventanas sin barrita de arrastre (p. ej. las del levantamiento): el encabezado se pega
+     hasta arriba. Con top: 23px (reservado para la barrita) bajaba y tapaba el contenido. */
+  .rp-overlay .rp-modal > .rp-header:first-child {
+    top: 0 !important;
+  }
+
   /* Franja de la pastilla (fija arriba) del mismo vidrio que el encabezado */
   .mri-overlay .mri-grabber-area,
   .rp-overlay .rp-grabber-area {

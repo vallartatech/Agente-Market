@@ -7,6 +7,7 @@ import defaultLogo from '../../assets/Logo4.png';
 import ModalCalendarioCliente from '../../portals/AgenteMarket/Cliente/ModalCalendarioCliente';
 import NotificationBell from './NotificationBell';
 import MobileBottomNav from './MobileBottomNav';
+import usePildoraNav from './usePildoraNav';
 import api, { API_URL, getToken } from '../../api';
 import { NOMBRES_ROLES } from '../../utils/roles';
 import { esTecnicoRed, esContratista, cotizaEnRed } from '../../utils/entorno';
@@ -15,6 +16,8 @@ import '../../styles/AgenteMarket/Tecnico/MercadoTrabajos.css';
 import '../../styles/Shared/EncabezadoMovil.css';
 
 const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, usersCount }) => {
+  // Píldora naranja que se desliza al botón activo del menú (como la barra de celular)
+  const navPcRef = usePildoraNav();
   const navigate = useNavigate();
   const location = useLocation();
   const { user, logoutGlobal } = useAuth();
@@ -147,7 +150,8 @@ const TecnicoHeader = ({ activeTab = 'tablero', onTabChange, acceptedCount, user
         </div>
 
         {/* Center Nav Links */}
-        <nav className="vcp-header-nav">
+        <nav ref={navPcRef} className="vcp-header-nav">
+          <span className="vcp-nav-pildora" aria-hidden="true" />
           {(
             /* Menú para los Técnicos de la Red (Roles 6, 7 y 8): no tienen pantalla de inicio */
             <>

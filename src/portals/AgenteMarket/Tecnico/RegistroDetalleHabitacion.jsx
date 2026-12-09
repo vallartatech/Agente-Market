@@ -345,7 +345,7 @@ const RegistroDetalleHabitacion = ({ habitacion, categoriaActiva, propertyCurp, 
                           const colorHex = obtenerColorHex(reg.model_or_color) || obtenerColorHex(reg.serial_number);
                           return colorHex
                             ? <span className="lz-color" style={{ backgroundColor: colorHex }} title={`Color detectado: ${colorHex}`} />
-                            : <span style={{ marginRight: '6px' }}>🎨</span>;
+                            : <Palette size={14} color="#94a3b8" style={{ marginRight: '6px', verticalAlign: '-2px' }} aria-hidden="true" />;
                         })()}
                         {reg.model_or_color || 'N/A'}
                       </span>

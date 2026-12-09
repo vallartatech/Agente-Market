@@ -319,7 +319,7 @@ const DetalleZona = ({ zona, propertyCurp, alVolver, servicioId, ruta }) => {
                 <Plus size={18} strokeWidth={2.8} /> Agregar área
               </button>
               <button type="button" className="lz-btn lz-btn-glass" onClick={() => {
-                mostrarAviso("✅ Datos de la zona guardados correctamente.");
+                mostrarAviso('Datos de la zona guardados correctamente.', 'success');
                 if (alVolver) alVolver();
               }}>
                 <SaveIcon size={18} /> Guardar

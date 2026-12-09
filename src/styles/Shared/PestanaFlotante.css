@@ -1,0 +1,96 @@
+/* Botones flotantes (Ayuda, Chat) ocultos a un lado — ver PestanaFlotante.jsx */
+
+/* Pestañita pegada a la orilla: asoma el ícono; al tocarla regresa el botón */
+.flot-pestana {
+  position: fixed;
+  z-index: 1000003; /* mismo nivel que los botones flotantes */
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  width: 30px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  background: linear-gradient(145deg, #f26522 0%, #ea580c 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 18px rgba(234, 88, 12, 0.35);
+  cursor: pointer;
+  opacity: 0.92;
+  transition: width 0.2s ease, opacity 0.2s ease;
+  animation: flotPestanaEntra 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+.flot-pestana.der { right: 0; border-radius: 14px 0 0 14px; }
+.flot-pestana.izq { left: 0; border-radius: 0 14px 14px 0; }
+.flot-pestana:hover { width: 36px; opacity: 1; border: none; }
+.flot-pestana:focus { outline: none; }
+.flot-pestana:focus-visible { outline: 2px solid #ffffff; outline-offset: -4px; }
+
+.flot-pestana-icono { display: inline-flex; }
+.flot-pestana-icono svg { width: 15px; height: 15px; }
+
+/* Número de mensajes nuevos (chat) */
+.flot-pestana-aviso {
+  position: absolute;
+  top: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #dc2626;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 14px;
+  text-align: center;
+  box-sizing: border-box;
+}
+.flot-pestana.der .flot-pestana-aviso { left: -6px; }
+.flot-pestana.izq .flot-pestana-aviso { right: -6px; }
+
+@keyframes flotPestanaEntra {
+  from { transform: translateX(var(--flot-desde, 100%)); }
+  to { transform: translateX(0); }
+}
+.flot-pestana.izq { --flot-desde: -100%; }
+
+/* Flechita para ocultar: círculo blanco en la esquina de abajo que da a la orilla */
+.flot-ocultar {
+  position: absolute;
+  bottom: -4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+  color: #ea580c;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.3);
+  cursor: pointer;
+  z-index: 2;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.flot-ocultar.der { right: -4px; }
+.flot-ocultar.izq { left: -4px; }
+.flot-ocultar:hover { transform: scale(1.12); }
+.flot-ocultar:focus { outline: none; }
+.flot-ocultar:focus-visible { outline: 2px solid #ffffff; outline-offset: 1px; }
+
+/* En computadora aparece al pasar el mouse sobre el botón; en celular siempre se ve */
+@media (hover: hover) and (pointer: fine) {
+  .flot-ocultar { opacity: 0; }
+  .asis-boton:hover .flot-ocultar,
+  .chr-boton:hover .flot-ocultar,
+  .flot-ocultar:focus-visible { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flot-pestana { animation: none; }
+}
+
+/* Chat dentro del detalle de un trabajo: encima de esa ventana, igual que su botón */
+.flot-pestana.en-trabajo { z-index: 1000000010; }

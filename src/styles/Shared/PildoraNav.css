@@ -1,0 +1,83 @@
+/* ==========================================================================
+   MENÚ SUPERIOR DE PC: PÍLDORA NARANJA QUE SE DESLIZA AL BOTÓN ACTIVO
+   Misma idea que el brillo de la barra de celular (MobileBottomNav.css):
+   viaja con rebote, se estira como gota mientras se mueve y el ícono salta al llegar.
+   Medidas en variables (--pil-x/y/w/h) que pone usePildoraNav.js.
+   ========================================================================== */
+.vcp-nav-pildora { display: none; }
+
+.vcp-header-nav.con-pildora {
+  position: relative;
+}
+
+.vcp-header-nav.con-pildora > .vcp-nav-pildora {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--pil-w, 0px);
+  height: var(--pil-h, 0px);
+  transform: translate(var(--pil-x, 0px), var(--pil-y, 0px));
+  transition:
+    transform 0.5s cubic-bezier(0.34, 1.25, 0.64, 1),
+    width 0.5s cubic-bezier(0.34, 1.25, 0.64, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* El color va en ::before para poder estirarlo sin mover la posición */
+.vcp-header-nav.con-pildora > .vcp-nav-pildora::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #f26522 0%, #ea580c 100%);
+  border: 1px solid rgba(242, 101, 34, 0.4);
+  box-shadow: 0 4px 14px rgba(242, 101, 34, 0.4);
+}
+
+/* Mientras viaja: se estira como gota y luego se asienta */
+.vcp-header-nav.con-pildora.moviendo > .vcp-nav-pildora::before {
+  animation: vcpPildoraGota 0.5s cubic-bezier(0.34, 1.2, 0.64, 1);
+}
+@keyframes vcpPildoraGota {
+  0%   { transform: scale(1, 1); }
+  35%  { transform: scale(1.18, 0.84); }
+  70%  { transform: scale(0.96, 1.05); }
+  100% { transform: scale(1, 1); }
+}
+
+/* Al montar o al cambiar el tamaño: se coloca sin animar */
+.vcp-header-nav.con-pildora.pildora-quieta > .vcp-nav-pildora { transition: none; }
+
+/* Los botones van encima de la píldora */
+.vcp-header-nav.con-pildora > .vcp-nav-btn {
+  position: relative;
+  z-index: 1;
+}
+
+/* El botón activo ya no pinta su propio fondo: lo pone la píldora.
+   (Varias pantallas definen .vcp-nav-btn.active con !important: aquí con más clases para ganarles) */
+.vcp-header-nav.con-pildora > .vcp-nav-btn.vcp-nav-btn.active {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  color: #ffffff !important;
+  transform: none !important;
+}
+
+/* El ícono salta un poco cuando llega la píldora */
+.vcp-header-nav.con-pildora.moviendo > .vcp-nav-btn.active .vcp-nav-icon {
+  animation: vcpPildoraPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
+}
+@keyframes vcpPildoraPop {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(1.2) translateY(-1px); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vcp-header-nav.con-pildora > .vcp-nav-pildora { transition: none; }
+  .vcp-header-nav.con-pildora.moviendo > .vcp-nav-pildora::before,
+  .vcp-header-nav.con-pildora.moviendo > .vcp-nav-btn.active .vcp-nav-icon { animation: none; }
+}

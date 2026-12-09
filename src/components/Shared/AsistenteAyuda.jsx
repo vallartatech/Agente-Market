@@ -6,6 +6,7 @@ import { useAuth } from '../../context/AuthContext';
 import { BOTONES_AYUDA, senalarBoton } from './senalarBoton';
 import useBotonArrastrable from './useBotonArrastrable';
 import '../../styles/Shared/AsistenteAyuda.css';
+import { PestanaFlotante, FlechaOcultar } from './PestanaFlotante';
 
 // Asistente de ayuda con IA: explica cómo usar la app y consulta los datos del propio usuario
 // (trabajos, técnicos, citas, Mercado). Solo el Cliente particular (rol 4) por ahora.
@@ -172,7 +173,11 @@ const AsistenteAyuda = () => {
 
   return (
     <>
-      {!abierto && (
+      {!abierto && arrastre.oculto && (
+        <PestanaFlotante arrastre={arrastre} icono={<Sparkles />} etiqueta="la ayuda" />
+      )}
+
+      {!abierto && !arrastre.oculto && (
         <button
           type="button"
           ref={arrastre.ref}
@@ -187,6 +192,7 @@ const AsistenteAyuda = () => {
         >
           <Sparkles size={24} />
           <span className="asis-boton-txt">Ayuda</span>
+          <FlechaOcultar arrastre={arrastre} etiqueta="la ayuda" />
         </button>
       )}
 

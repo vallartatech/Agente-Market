@@ -4,7 +4,7 @@ import api, { API_URL, getToken } from '../../../api';
 import "../../../styles/AgenteMarket/Admin/VistaPropiedadesBase.css";
 import "../../../styles/Shared/LiquidGlass.css";
 import "../../../styles/AgenteMarket/Tecnico/LevantamientoZonas.css";
-import { Plus, ArrowLeft, ImageIcon, Loader2, Edit3, Eye, X, CheckCircle, Trash2, Camera, DoorOpen, Wrench, ChevronRight, Save } from 'lucide-react';
+import { Plus, ArrowLeft, ImageIcon, Loader2, Edit3, Eye, X, CheckCircle, Trash2, Camera, DoorOpen, Wrench, ChevronRight, Save, Plug, Droplets, Snowflake, Tv, Armchair, Hammer, Paintbrush, Lightbulb, BrickWall, Sparkles } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 // IMPORTAMOS LA VISTA DEL NIVEL 5
@@ -13,16 +13,21 @@ import Header from '../../../components/Shared/Header';
 import RutaLevantamiento from './RutaLevantamiento';
 import { mostrarAviso, confirmarAccion, pedirTexto } from '../../../utils/dialogos';
 
+// Ícono de cada categoría (sin emojis); las que escribe el técnico usan la llave
 const ICONOS_CATEGORIAS = {
-  "ELÉCTRICO": "🔌",
-  "PLOMERÍA": "🚰",
-  "AIRE ACONDICIONADO": "❄️",
-  "ELECTRODOMÉSTICOS": "📺",
-  "MUEBLES": "🪑",
-  "CARPINTERÍA": "🔨",
-  "PINTURA": "🎨",
-  "ILUMINACIÓN": "💡",
-  "ACABADOS": "🧱"
+  "ELÉCTRICO": Plug,
+  "PLOMERÍA": Droplets,
+  "AIRE ACONDICIONADO": Snowflake,
+  "ELECTRODOMÉSTICOS": Tv,
+  "MUEBLES": Armchair,
+  "CARPINTERÍA": Hammer,
+  "PINTURA": Paintbrush,
+  "ILUMINACIÓN": Lightbulb,
+  "ACABADOS": BrickWall
+};
+const IconoCategoria = ({ nombre, size = 20 }) => {
+  const Icono = ICONOS_CATEGORIAS[nombre] || Wrench;
+  return <Icono size={size} strokeWidth={2} aria-hidden="true" />;
 };
 
 const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, ruta }) => {
@@ -369,7 +374,7 @@ const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, rut
             <div className="lz-cats">
               {categorias.map((cat) => (
                 <div key={cat.id} className="lz-cat" onClick={() => setCategoriaActiva(cat)}>
-                  <span className="lz-cat-emoji">{ICONOS_CATEGORIAS[cat.name] || '🛠️'}</span>
+                  <span className="lz-cat-emoji"><IconoCategoria nombre={cat.name} /></span>
                   <span className="lz-cat-nombre">{cat.name}</span>
                   <button type="button" className="lz-icon-btn" onClick={(e) => { e.stopPropagation(); editarCategoria(cat.id, cat.name); }} title="Editar nombre">
                     <Edit3 size={15} />
@@ -415,7 +420,7 @@ const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, rut
                       className={`lz-opcion lz-opcion-emoji ${categoriasSeleccionadas.includes(opc) ? 'on' : ''}`}
                       onClick={() => toggleCatSelection(opc)}
                     >
-                      <span>{ICONOS_CATEGORIAS[opc] || '🛠️'}</span>
+                      <span className="lz-opcion-icono"><IconoCategoria nombre={opc} size={22} /></span>
                       <span>{opc}</span>
                     </button>
                   ))}
@@ -424,7 +429,7 @@ const DetalleHabitacion = ({ habitacion, propertyCurp, alVolver, servicioId, rut
                     className={`lz-opcion lz-opcion-emoji ${creandoNuevaCategoria ? 'on' : ''}`}
                     onClick={() => setCreandoNuevaCategoria(!creandoNuevaCategoria)}
                   >
-                    <span>✨</span>
+                    <span className="lz-opcion-icono"><Sparkles size={22} strokeWidth={2} aria-hidden="true" /></span>
                     <span>OTRA...</span>
                   </button>
                 </div>

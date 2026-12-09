@@ -18,6 +18,7 @@ import { usaSelectorRed, cotizaEnRed } from '../../../utils/entorno';
 import useBotonArrastrable from '../../../components/Shared/useBotonArrastrable';
 import useScrollHorizontal from '../../../components/Shared/useScrollHorizontal';
 import EntradaMensaje from '../../../components/Shared/EntradaMensaje';
+import { PestanaFlotante, FlechaOcultar } from '../../../components/Shared/PestanaFlotante';
 import CampoFechaHora from '../../../components/Shared/CampoFechaHora';
 import { mostrarAviso, confirmarAccion } from '../../../utils/dialogos';
 import {
@@ -564,7 +565,17 @@ const ChatRedFlotante = () => {
 
   return (
     <>
-      {!abierto && (
+      {!abierto && arrastre.oculto && (
+        <PestanaFlotante
+          arrastre={arrastre}
+          icono={<MessageCircle />}
+          aviso={totalNuevos}
+          etiqueta="el chat"
+          clase={enTrabajo ? 'en-trabajo' : ''}
+        />
+      )}
+
+      {!abierto && !arrastre.oculto && (
         <button
           type="button"
           ref={arrastre.ref}
@@ -578,6 +589,7 @@ const ChatRedFlotante = () => {
         >
           <MessageCircle size={22} strokeWidth={2.3} />
           {totalNuevos > 0 && <span className="chr-boton-badge">{totalNuevos > 9 ? '9+' : totalNuevos}</span>}
+          <FlechaOcultar arrastre={arrastre} etiqueta="el chat" />
         </button>
       )}
 
