@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { GoogleMap, useJsApiLoader, Marker, Circle, InfoWindow } from '@react-google-maps/api';
 import { GOOGLE_MAPS_LOADER } from "../../../components/Shared/googleMapsConfig";
 import Header from '../../../components/Shared/Header';
@@ -11,7 +11,7 @@ import ModalServicioAutonomo from './ModalServicioAutonomo';
 import DetallePublicacionRed, { getJobScheduleStatus } from '../Cliente/DetallePublicacionRed';
 import '../../../styles/AgenteMarket/Admin/VistaRedAutonomo.css';
 import '../../../styles/AgenteMarket/Tecnico/MercadoTrabajos.css';
-import { Plus, MapPin, Clock, User, Calendar, List, Map as MapIcon, MessageCircle, Trash2, ChevronLeft, ChevronRight, Sun, Moon, Globe, Briefcase, Maximize, Minimize, Search, SlidersHorizontal, ChevronDown, ChevronUp, Zap, Wrench, X, SearchX, BadgeCheck, Wallet, RefreshCw } from 'lucide-react';
+import { Plus, MapPin, Clock, User, Calendar, List, Map as MapIcon, MessageCircle, Trash2, ChevronLeft, ChevronRight, Sun, Moon, Globe, Maximize, Minimize, Search, SlidersHorizontal, ChevronDown, ChevronUp, Zap, Wrench, X, SearchX, BadgeCheck, RefreshCw, BellRing, ArrowLeft, MoreHorizontal, CheckCircle2 } from 'lucide-react';
 import { DARK_MAP_STYLES, getCategoryIcon, ICONOS_CATEGORIA, descripcionTarjeta, fechaDeseada } from '../Tecnico/MercadoTrabajos';
 import { mostrarAviso, confirmarAccion } from '../../../utils/dialogos';
 
@@ -52,6 +52,23 @@ const recotizacionesDe = (jobs) => jobs.flatMap(job => {
     };
   }).filter(Boolean);
 });
+// Pasos de la barra de avance de cada tarjeta
+const PASOS_TRABAJO = ['Publicado', 'Ofertas', 'Asignado', 'Listo'];
+// "hace 4 días", "hace 3 h", "hace un momento"
+const haceCuanto = (fecha) => {
+  const ms = Date.now() - new Date(fecha).getTime();
+  if (!Number.isFinite(ms)) return '';
+  const min = Math.floor(ms / 60000);
+  if (min < 1) return 'hace un momento';
+  if (min < 60) return `hace ${min} min`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `hace ${h} h`;
+  const d = Math.floor(h / 24);
+  if (d === 1) return 'hace 1 día';
+  if (d < 30) return `hace ${d} días`;
+  const m = Math.floor(d / 30);
+  return m === 1 ? 'hace 1 mes' : `hace ${m} meses`;
+};
 const pesos = (n) => `$${Number(n || 0).toLocaleString('es-MX', { maximumFractionDigits: 2 })}`;
 
 const VistaRedAutonomo = () => {
@@ -78,7 +95,7 @@ const VistaRedAutonomo = () => {
   const [hojaCompleta, setHojaCompleta] = useState(false);
   useEffect(() => { if (!mobileDrawerOpen) setHojaCompleta(false); }, [mobileDrawerOpen]);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [activeTab, setActiveTab] = useState('en_red'); // 'en_red' | 'aceptados'
+  const [activeTab, setActiveTab] = useState('en_red'); // 'en_red' | 'aceptados' | 'urgentes'
 
   // Buscador y menú de filtro de la tarjeta lateral (mismo diseño que Mapa en vivo)
   const [busqueda, setBusqueda] = useState('');
@@ -91,6 +108,21 @@ const VistaRedAutonomo = () => {
   const limpiarFiltroFecha = () => { setFiltroFecha(''); setHoraDesde(''); setHoraHasta(''); };
   const [filtroAbierto, setFiltroAbierto] = useState(false);
   const filtroRef = useRef(null);
+  // El buscador se abre con la lupa del encabezado
+  const [buscadorAbierto, setBuscadorAbierto] = useState(false);
+  // Menú "⋯" de una tarjeta (id del trabajo abierto)
+  const [menuTrabajo, setMenuTrabajo] = useState(null);
+  useEffect(() => {
+    if (menuTrabajo == null) return undefined;
+    const cerrar = (e) => { if (!e.target.closest?.('.rd-menu')) setMenuTrabajo(null); };
+    const conTecla = (e) => { if (e.key === 'Escape') setMenuTrabajo(null); };
+    document.addEventListener('pointerdown', cerrar);
+    document.addEventListener('keydown', conTecla);
+    return () => {
+      document.removeEventListener('pointerdown', cerrar);
+      document.removeEventListener('keydown', conTecla);
+    };
+  }, [menuTrabajo]);
   useEffect(() => {
     if (!filtroAbierto) return;
     const cerrar = (e) => { if (!filtroRef.current?.contains(e.target)) setFiltroAbierto(false); };
@@ -301,7 +333,14 @@ const VistaRedAutonomo = () => {
   // Técnicos que van en camino a mis trabajos: pin en vivo y tarjeta arriba del mapa
   const tecnicosEnCamino = useTecnicosEnCamino(true);
   const mapaRef = useRef(null);
+  const [mapaListo, setMapaListo] = useState(false);
   const encuadradosRef = useRef(new Set());
+  // En escritorio la tarjeta lateral flota encima del mapa (16 de margen + 380 de ancho):
+  // al acomodar el mapa, los marcadores quedan a su derecha y no debajo de ella
+  const margenMapa = useCallback(() => {
+    const tarjetaVisible = window.matchMedia('(min-width: 901px)').matches && !isSidebarCollapsed;
+    return { top: 80, right: 70, bottom: 80, left: tarjetaVisible ? 396 + 50 : 60 };
+  }, [isSidebarCollapsed]);
   // Cuando aparece un técnico en camino, el mapa se acomoda para verlo junto con la propiedad (una vez)
   useEffect(() => {
     const mapa = mapaRef.current;
@@ -316,11 +355,11 @@ const VistaRedAutonomo = () => {
       const limites = new g.LatLngBounds();
       limites.extend(nuevo.ubicacion);
       limites.extend(destino);
-      mapa.fitBounds(limites, 90);
+      mapa.fitBounds(limites, margenMapa());
     } else {
       mapa.panTo(nuevo.ubicacion);
     }
-  }, [tecnicosEnCamino, networkJobs]);
+  }, [tecnicosEnCamino, networkJobs]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const abrirTrabajoEnCamino = (item, trabajo) => {
     if (trabajo) openQuotesModal(trabajo);
@@ -372,11 +411,39 @@ const VistaRedAutonomo = () => {
     if (horaHasta && hora > horaHasta) return false;
     return true;
   };
-  const displayedJobs = (activeTab === 'en_red' ? enRedJobs : aceptadosJobs).filter(j =>
+  const urgentesJobs = networkJobs.filter(j => j.is_urgent && !j.terminado);
+  const ofertasPorRevisar = enRedJobs.reduce((total, j) => total + (Number(j.cotizaciones) || 0), 0);
+  const nombreCorto = String(user?.first_name || user?.name || '').trim().split(/\s+/)[0] || '';
+  const displayedJobs = (activeTab === 'en_red' ? enRedJobs : activeTab === 'urgentes' ? urgentesJobs : aceptadosJobs).filter(j =>
     (!textoBusqueda ||
       [j.titulo, j.zona, j.descripcion, j.assigned_tech_name].some(v => String(v || '').toLowerCase().includes(textoBusqueda)))
     && coincideFechaHora(j)
   );
+
+  // Acomodar el mapa para ver todos los trabajos de la lista, a la derecha de la tarjeta.
+  // Solo cuando cambia QUÉ trabajos se ven (pestaña, búsqueda, filtros) o se abre/oculta la tarjeta,
+  // no en cada recarga de datos: así no le mueve el mapa al cliente mientras lo explora.
+  const claveTrabajosMapa = displayedJobs.map(j => j.id).join(',');
+  useEffect(() => {
+    const mapa = mapaRef.current;
+    const g = window.google?.maps;
+    if (!mapaListo || !mapa || !g) return undefined;
+    const margen = margenMapa();
+    if (!displayedJobs.length) {
+      // Sin trabajos: Mérida en la parte visible (corre el centro la mitad de lo que tapa la tarjeta)
+      mapa.setCenter(defaultCenter);
+      mapa.panBy(-(margen.left - margen.right) / 2, 0);
+      return undefined;
+    }
+    const limites = new g.LatLngBounds();
+    displayedJobs.forEach(j => limites.extend({ lat: j.lat, lng: j.lng }));
+    mapa.fitBounds(limites, margen);
+    // Con uno o pocos trabajos juntos, fitBounds acerca de más: tope de zoom 15
+    const escucha = g.event.addListenerOnce(mapa, 'idle', () => {
+      if (mapa.getZoom() > 15) mapa.setZoom(15);
+    });
+    return () => g.event.removeListener(escucha);
+  }, [mapaListo, claveTrabajosMapa, margenMapa]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sidebarDragTransform = isDraggingSheet
     ? mobileDrawerOpen
@@ -449,8 +516,8 @@ const VistaRedAutonomo = () => {
                 mapContainerStyle={mapContainerStyle}
                 center={defaultCenter}
                 zoom={13}
-                onLoad={(mapa) => { mapaRef.current = mapa; }}
-                onUnmount={() => { mapaRef.current = null; }}
+                onLoad={(mapa) => { mapaRef.current = mapa; setMapaListo(true); }}
+                onUnmount={() => { mapaRef.current = null; setMapaListo(false); }}
                 options={{
                   disableDefaultUI: false,
                   styles: mapTheme === 'dark' ? DARK_MAP_STYLES : [],
@@ -573,7 +640,7 @@ const VistaRedAutonomo = () => {
 
         {/* ─── Sidebar (Tipo Uber) con soporte de arrastre táctil ─── */}
         <div 
-          className={`mercado-sidebar ${mobileDrawerOpen ? 'mobile-open' : ''} ${mobileDrawerOpen && hojaCompleta ? 'hoja-completa' : ''} ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${isDraggingSheet ? 'is-dragging' : ''}`}
+          className={`mercado-sidebar rd-panel ${mobileDrawerOpen ? 'mobile-open' : ''} ${mobileDrawerOpen && hojaCompleta ? 'hoja-completa' : ''} ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${isDraggingSheet ? 'is-dragging' : ''}`}
           style={
             isDraggingSheet && sidebarDragTransform
               ? { '--sidebar-drag-transform': sidebarDragTransform }
@@ -617,87 +684,127 @@ const VistaRedAutonomo = () => {
             </span>
           </div>
 
-          {/* Título: fuera del encabezado para que en celular se desplace con la lista */}
-          <div className="red-sidebar-head">
-            <h2><Globe size={18} /> Trabajos en Mercado</h2>
-            <p>
-              <span className="mercado-map-live-dot" />
-              {activeTab === 'en_red'
-                ? `${enRedJobs.length} ${enRedJobs.length === 1 ? 'publicación' : 'publicaciones'} en Mercado`
-                : `${aceptadosJobs.length} ${aceptadosJobs.length === 1 ? 'trabajo asignado' : 'trabajos asignados'}`}
-            </p>
-          </div>
-
-          {/* Buscador + filtro de fecha y hora */}
-          <div className="red-buscador">
-            <label className="red-search">
-              <Search size={15} />
-              <input
-                type="text"
-                placeholder="Buscar trabajo o colonia..."
-                value={busqueda}
-                onChange={(e) => setBusqueda(e.target.value)}
-              />
-            </label>
-
-            <div className="red-filtro" ref={filtroRef}>
+          {/* ─── Encabezado oscuro: ocultar panel, buscar, filtrar y saludo ─── */}
+          <div className="rd-top">
+            <div className="rd-top-fila">
               <button
                 type="button"
-                className={`red-filtro-btn ${filtroAbierto ? 'abierto' : ''} ${filtroFechaActivo ? 'con-filtro' : ''}`}
-                onClick={() => setFiltroAbierto(v => !v)}
-                aria-haspopup="true"
-                aria-expanded={filtroAbierto}
-                title="Buscar por fecha y hora"
-                aria-label="Buscar por fecha y hora"
+                className="rd-icono-btn rd-ocultar"
+                onClick={() => setIsSidebarCollapsed(true)}
+                title="Ocultar panel"
+                aria-label="Ocultar panel"
               >
-                <SlidersHorizontal size={16} />
+                <ArrowLeft size={17} />
               </button>
+              <div className="rd-top-acciones">
+                <button
+                  type="button"
+                  className={`rd-icono-btn ${buscadorAbierto || busqueda ? 'activo' : ''}`}
+                  onClick={() => setBuscadorAbierto(v => !v)}
+                  title="Buscar trabajo o colonia"
+                  aria-label="Buscar trabajo o colonia"
+                  aria-expanded={buscadorAbierto}
+                >
+                  <Search size={16} />
+                </button>
+                <div className="red-filtro" ref={filtroRef}>
+                  <button
+                    type="button"
+                    className={`rd-icono-btn ${filtroAbierto || filtroFechaActivo ? 'activo' : ''}`}
+                    onClick={() => setFiltroAbierto(v => !v)}
+                    aria-haspopup="true"
+                    aria-expanded={filtroAbierto}
+                    title="Buscar por fecha y hora"
+                    aria-label="Buscar por fecha y hora"
+                  >
+                    <SlidersHorizontal size={16} />
+                    {filtroFechaActivo && <span className="rd-icono-punto" />}
+                  </button>
 
-              {filtroAbierto && (
-                <div className="red-filtro-panel red-filtro-fecha">
-                  <span className="red-filtro-titulo">Buscar por fecha y hora</span>
-                  <div className="red-filtro-segmento">
-                    <button
-                      type="button"
-                      className={campoFecha === 'publicacion' ? 'activo' : ''}
-                      onClick={() => setCampoFecha('publicacion')}
-                    >
-                      Publicación
-                    </button>
-                    <button
-                      type="button"
-                      className={campoFecha === 'visita' ? 'activo' : ''}
-                      onClick={() => setCampoFecha('visita')}
-                    >
-                      Visita
-                    </button>
-                  </div>
-                  <label className="red-filtro-campo">
-                    <span><Calendar size={13} /> Fecha</span>
-                    <input type="date" value={filtroFecha} onChange={(e) => setFiltroFecha(e.target.value)} />
-                  </label>
-                  <div className="red-filtro-horas">
-                    <label className="red-filtro-campo">
-                      <span><Clock size={13} /> Desde</span>
-                      <input type="time" value={horaDesde} onChange={(e) => setHoraDesde(e.target.value)} />
-                    </label>
-                    <label className="red-filtro-campo">
-                      <span><Clock size={13} /> Hasta</span>
-                      <input type="time" value={horaHasta} onChange={(e) => setHoraHasta(e.target.value)} />
-                    </label>
-                  </div>
-                  {filtroFechaActivo && (
-                    <button type="button" className="red-filtro-limpiar" onClick={limpiarFiltroFecha}>
-                      <X size={14} /> Quitar filtro
-                    </button>
+                  {filtroAbierto && (
+                    <div className="red-filtro-panel red-filtro-fecha">
+                      <span className="red-filtro-titulo">Buscar por fecha y hora</span>
+                      <div className="red-filtro-segmento">
+                        <button
+                          type="button"
+                          className={campoFecha === 'publicacion' ? 'activo' : ''}
+                          onClick={() => setCampoFecha('publicacion')}
+                        >
+                          Publicación
+                        </button>
+                        <button
+                          type="button"
+                          className={campoFecha === 'visita' ? 'activo' : ''}
+                          onClick={() => setCampoFecha('visita')}
+                        >
+                          Visita
+                        </button>
+                      </div>
+                      <label className="red-filtro-campo">
+                        <span><Calendar size={13} /> Fecha</span>
+                        <input type="date" value={filtroFecha} onChange={(e) => setFiltroFecha(e.target.value)} />
+                      </label>
+                      <div className="red-filtro-horas">
+                        <label className="red-filtro-campo">
+                          <span><Clock size={13} /> Desde</span>
+                          <input type="time" value={horaDesde} onChange={(e) => setHoraDesde(e.target.value)} />
+                        </label>
+                        <label className="red-filtro-campo">
+                          <span><Clock size={13} /> Hasta</span>
+                          <input type="time" value={horaHasta} onChange={(e) => setHoraHasta(e.target.value)} />
+                        </label>
+                      </div>
+                      {filtroFechaActivo && (
+                        <button type="button" className="red-filtro-limpiar" onClick={limpiarFiltroFecha}>
+                          <X size={14} /> Quitar filtro
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
+              </div>
             </div>
+
+            <span className="rd-hola">Hola{nombreCorto ? `, ${nombreCorto}` : ''}</span>
+            <h2 className="rd-titulo">Tus trabajos</h2>
+
+            {(buscadorAbierto || busqueda) && (
+              <label className="rd-buscar">
+                <Search size={15} />
+                <input
+                  type="text"
+                  placeholder="Buscar trabajo o colonia..."
+                  value={busqueda}
+                  onChange={(e) => setBusqueda(e.target.value)}
+                  autoFocus
+                />
+                {busqueda && (
+                  <button type="button" onClick={() => setBusqueda('')} aria-label="Borrar búsqueda" title="Borrar búsqueda">
+                    <X size={14} />
+                  </button>
+                )}
+              </label>
+            )}
           </div>
 
-          {/* En red / Aceptados: botones a la vista (antes estaban dentro del filtro) */}
-          <div className="red-vista-botones" role="tablist">
+          {/* ─── Resumen: cuántos hay en cada estado (tocar uno abre esa pestaña) ─── */}
+          <div className="rd-resumen">
+            <button type="button" className="rd-cifra naranja" onClick={() => setActiveTab('en_red')}>
+              <strong>{enRedJobs.length}</strong>
+              <span>En mercado</span>
+            </button>
+            <button type="button" className="rd-cifra" onClick={() => setActiveTab('en_red')}>
+              <strong>{ofertasPorRevisar}</strong>
+              <span>Ofertas por revisar</span>
+            </button>
+            <button type="button" className="rd-cifra" onClick={() => setActiveTab('aceptados')}>
+              <strong>{aceptadosJobs.length}</strong>
+              <span>Aceptados</span>
+            </button>
+          </div>
+
+          {/* ─── Pestañas ─── */}
+          <div className="rd-pestanas" role="tablist">
             <button
               type="button"
               role="tab"
@@ -706,7 +813,7 @@ const VistaRedAutonomo = () => {
               onClick={() => setActiveTab('en_red')}
               data-ayuda="pestana-en-red"
             >
-              <Globe size={15} /> En Mercado <span>{enRedJobs.length}</span>
+              En mercado
             </button>
             <button
               type="button"
@@ -716,41 +823,44 @@ const VistaRedAutonomo = () => {
               onClick={() => setActiveTab('aceptados')}
               data-ayuda="pestana-aceptados"
             >
-              <Briefcase size={15} /> Aceptados <span>{aceptadosJobs.length}</span>
+              Aceptados
             </button>
-          </div>
-
-          {/* Acción principal a la vista (antes estaba escondida dentro del filtro) */}
-          <div className="red-publicar-fila">
             <button
               type="button"
-              className="red-publicar-btn"
-              data-ayuda="publicar-problema"
-              onClick={() => { setFiltroAbierto(false); setShowModal(true); }}
+              role="tab"
+              aria-selected={activeTab === 'urgentes'}
+              className={activeTab === 'urgentes' ? 'activo' : ''}
+              onClick={() => setActiveTab('urgentes')}
             >
-              <Plus size={17} strokeWidth={2.8} /> Publicar problema
+              Urgentes
             </button>
           </div>
 
-          <div className="mercado-job-list">
+          <div className="mercado-job-list rd-lista">
             {displayedJobs.length === 0 && (
-              <div style={{ color: '#64748b', textAlign: 'center', padding: '40px 20px', fontSize: '14px' }}>
+              <div className="rd-vacio">
                 {textoBusqueda || filtroFechaActivo ? (
                   <>
-                    <div className="red-vacio-icono"><SearchX size={24} /></div>
-                    <p style={{ margin: '0 0 6px 0', fontWeight: '700', color: '#ffffff' }}>Ningún trabajo coincide con la búsqueda o el filtro</p>
+                    <div className="rd-vacio-icono"><SearchX size={22} /></div>
+                    <p>Ningún trabajo coincide con la búsqueda o el filtro</p>
                   </>
                 ) : activeTab === 'en_red' ? (
                   <>
-                    <div className="red-vacio-icono"><Globe size={24} /></div>
-                    <p style={{ margin: '0 0 6px 0', fontWeight: '700', color: '#ffffff' }}>No tienes publicaciones abiertas en el Mercado</p>
-                    <span style={{ fontSize: '12.5px', color: '#94a3b8' }}>Toca "Publicar problema" para solicitar cotizaciones de técnicos.</span>
+                    <div className="rd-vacio-icono"><Globe size={22} /></div>
+                    <p>No tienes publicaciones abiertas en el Mercado</p>
+                    <span>Toca &ldquo;Publicar un problema&rdquo; para pedir cotizaciones a los técnicos.</span>
+                  </>
+                ) : activeTab === 'urgentes' ? (
+                  <>
+                    <div className="rd-vacio-icono"><Zap size={22} /></div>
+                    <p>No tienes trabajos urgentes</p>
+                    <span>Aquí aparecen las publicaciones que marcaste como urgentes.</span>
                   </>
                 ) : (
                   <>
-                    <div className="red-vacio-icono"><BadgeCheck size={24} /></div>
-                    <p style={{ margin: '0 0 6px 0', fontWeight: '700', color: '#ffffff' }}>No tienes trabajos asignados</p>
-                    <span style={{ fontSize: '12.5px', color: '#94a3b8' }}>Cuando aceptes la cotización de un técnico, tu servicio aparecerá aquí para coordinar visita y chatear directamente.</span>
+                    <div className="rd-vacio-icono"><BadgeCheck size={22} /></div>
+                    <p>No tienes trabajos asignados</p>
+                    <span>Cuando aceptes la cotización de un técnico, tu servicio aparecerá aquí para coordinar la visita y chatear.</span>
                   </>
                 )}
               </div>
@@ -761,12 +871,8 @@ const VistaRedAutonomo = () => {
               const IconoCategoria = ICONOS_CATEGORIA[cat.label] || Wrench;
               const sched = job.scheduled_at ? getJobScheduleStatus(job) : null;
               const desc = descripcionTarjeta(job.descripcion);
-              // Fechas legibles: "sáb 22 nov, 2:05 a.m." y "17 nov 2026"
               const visitaBonita = job.scheduled_at
                 ? new Date(job.scheduled_at).toLocaleString('es-MX', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
-                : '';
-              const publicadoBonito = job.created_at
-                ? new Date(job.created_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })
                 : '';
               const estadoVisita = !sched
                 ? { texto: 'Por coordinar', tono: 'gris' }
@@ -775,144 +881,136 @@ const VistaRedAutonomo = () => {
                   : sched.isScheduleConfirmed
                     ? { texto: 'Confirmada', tono: 'verde' }
                     : { texto: 'Por confirmar', tono: 'azul' };
+              // Avance: Publicado → Ofertas → Asignado → Listo
+              const paso = job.terminado ? 3 : job.is_accepted ? 2 : job.cotizaciones > 0 ? 1 : 0;
+              const tePendiente = job.segunda_por_responder != null || job.reporte_por_confirmar;
+              const atencion = tePendiente || job.hasNewTechMessage;
+              const borrable = job.is_mine && !job.is_accepted;
+              const paraCuando = !job.is_urgent && !sched?.isScheduleConfirmed ? fechaDeseada(job.descripcion) : null;
+
+              // Franja de abajo: lo más importante del trabajo en este momento
+              let pie;
+              if (job.segunda_por_responder != null) {
+                pie = { tono: 'accion', icono: <BellRing size={15} />, texto: <><b>Te toca:</b> responde la segunda cotización · {pesos(job.segunda_por_responder)}</> };
+              } else if (job.reporte_por_confirmar) {
+                pie = { tono: 'accion', icono: <BellRing size={15} />, texto: <><b>Te toca:</b> revisa y confirma el reporte</> };
+              } else if (job.hasNewTechMessage) {
+                pie = { tono: 'mensaje', icono: <MessageCircle size={15} />, texto: <><b>{job.lastTechMsg?.sender_name || 'Técnico'}:</b> &ldquo;{sinEmojis(job.lastTechMsg?.message)}&rdquo;</> };
+              } else if (job.terminado) {
+                pie = { tono: 'ok', icono: <CheckCircle2 size={15} />, texto: <>Trabajo terminado{job.assigned_tech_name ? ` · ${job.assigned_tech_name}` : ''}</> };
+              } else if (job.is_accepted) {
+                pie = {
+                  tono: 'ok',
+                  icono: <User size={15} />,
+                  texto: <>{job.assigned_tech_name || 'Técnico asignado'}{job.agreed_price > 0 ? ` · ${pesos(job.agreed_price)}` : ''} · {visitaBonita || 'visita por coordinar'} <span className={`rd-chip-visita ${estadoVisita.tono}`}>{estadoVisita.texto}</span></>,
+                };
+              } else if (job.cotizaciones > 0) {
+                pie = { tono: 'accion', icono: <MessageCircle size={15} />, texto: <><b>{job.cotizaciones} {job.cotizaciones === 1 ? 'oferta' : 'ofertas'}</b> por revisar</> };
+              } else {
+                pie = { tono: 'espera', icono: null, texto: <>Avisamos a técnicos cerca de ti</> };
+              }
+
               return (
                 <div
                   key={job.id}
-                  className={`mercado-job-card red-job-card ${job.is_accepted ? 'accepted-job' : ''} ${job.is_urgent ? 'es-urgente' : ''}`}
+                  className={`rd-card ${tePendiente ? 'con-pendiente' : ''}`}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => openQuotesModal(job)}
+                  onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openQuotesModal(job); } }}
                 >
-                  {/* Encabezado: ícono de categoría, título y estado */}
-                  <div className="rj-head">
-                    <div
-                      className="rj-avatar"
-                      style={{ '--rj-cat': cat.color }}
-                      title={cat.label}
-                    >
-                      <IconoCategoria size={19} strokeWidth={2.2} />
+                  <div className="rd-card-cab">
+                    <div className="rd-icono" style={{ '--rd-cat': cat.color }} title={cat.label}>
+                      <IconoCategoria size={20} strokeWidth={2.2} />
                     </div>
-
-                    <div className="rj-head-text">
-                      <h4 className="rj-title">{job.titulo}</h4>
-                      <div className="rj-meta">
-                        <span className="rj-meta-item">
-                          <MapPin size={12} />
-                          {job.zona}
+                    <div className="rd-card-tit">
+                      <h4>{job.titulo}</h4>
+                      <span className="rd-card-sub">
+                        {job.zona}{job.created_at ? ` · ${haceCuanto(job.created_at)}` : ''}
+                      </span>
+                      {(job.is_urgent || paraCuando) && (
+                        <span className="rd-etiquetas">
+                          {job.is_urgent && <span className="rd-etq urgente"><Zap size={11} /> Urgente</span>}
+                          {paraCuando && (
+                            <span className="rd-etq" title="Fecha estimada en que necesitas el trabajo">
+                              <Calendar size={11} /> Para: {paraCuando.texto}
+                            </span>
+                          )}
                         </span>
-                        {/* Con la visita confirmada la fecha solo se muestra una vez (aviso verde "Visita confirmada") */}
-                        {job.is_urgent ? (
-                          <span className="rj-chip urgente"><Zap size={11} /> Urgente</span>
-                        ) : sched?.isScheduleConfirmed ? null : fechaDeseada(job.descripcion) ? (
-                          <span className="rj-chip programado" title="Fecha estimada en que necesitas el trabajo">
-                            <Calendar size={11} /> Para: {fechaDeseada(job.descripcion).texto}
-                          </span>
-                        ) : (job.scheduled_at || job.priority === 'Programado') ? (
-                          <span className="rj-chip programado"><Calendar size={11} /> Programado</span>
-                        ) : null}
-                      </div>
+                      )}
                     </div>
-
-                    <span className={`rj-estado ${job.terminado ? (job.reporte_por_confirmar ? 'por-confirmar' : 'finalizado') : (job.is_accepted ? 'asignado' : '')}`}>
-                      {job.terminado ? (job.reporte_por_confirmar ? 'Revisa el reporte' : 'Finalizado') : (job.is_accepted ? 'Asignado' : job.estado)}
-                    </span>
+                    {atencion ? (
+                      <span className="rd-punto" title={tePendiente ? 'Tienes algo pendiente' : 'Mensaje nuevo'} />
+                    ) : job.terminado ? (
+                      <span className="rd-chip gris">Finalizado</span>
+                    ) : job.is_accepted ? (
+                      <span className="rd-chip verde">Asignado</span>
+                    ) : job.cotizaciones > 0 ? (
+                      <span className="rd-chip">{job.cotizaciones} {job.cotizaciones === 1 ? 'oferta' : 'ofertas'}</span>
+                    ) : null}
                   </div>
 
-                  {desc && <p className="rj-desc">{desc}</p>}
+                  {desc && <p className="rd-desc">{desc}</p>}
 
-                  {/* Aceptado: ficha con etiquetas (quién, cuánto, cuándo) */}
-                  {job.is_accepted ? (
-                    <div className="rj-ficha">
-                      <div className="rj-ficha-fila">
-                        <span className="rj-ficha-etq"><User size={13} /> Técnico</span>
-                        <span className="rj-ficha-val">{job.assigned_tech_name || 'Asignado'}</span>
-                      </div>
-                      {job.agreed_price > 0 && (
-                        <div className="rj-ficha-fila">
-                          <span className="rj-ficha-etq"><Wallet size={13} /> Precio acordado</span>
-                          <span className="rj-ficha-val precio">
-                            ${job.agreed_price.toLocaleString('es-MX', { minimumFractionDigits: 2 })}
-                          </span>
+                  <div className="rd-progreso" aria-label={`Avance: ${PASOS_TRABAJO[paso]}`}>
+                    <div className="rd-progreso-barras">
+                      {PASOS_TRABAJO.map((p, i) => <span key={p} className={i <= paso ? 'lleno' : ''} />)}
+                    </div>
+                    <div className="rd-progreso-textos">
+                      {PASOS_TRABAJO.map((p, i) => (
+                        <span key={p} className={i === paso ? 'actual' : i < paso ? 'hecho' : ''}>{p}</span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className={`rd-pie ${pie.tono}`} data-ayuda="ver-ofertas">
+                    {pie.icono ? (
+                      <span className="rd-pie-icono">{pie.icono}</span>
+                    ) : (
+                      <span className="rd-pie-avatares" aria-hidden="true"><i /><i /></span>
+                    )}
+                    <span className="rd-pie-texto">{pie.texto}</span>
+                    <div className="rd-menu" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                      <button
+                        type="button"
+                        className="rd-menu-btn"
+                        onClick={() => setMenuTrabajo(m => (m === job.id ? null : job.id))}
+                        aria-haspopup="true"
+                        aria-expanded={menuTrabajo === job.id}
+                        title="Más opciones"
+                        aria-label="Más opciones"
+                      >
+                        <MoreHorizontal size={17} />
+                      </button>
+                      {menuTrabajo === job.id && (
+                        <div className="rd-menu-lista" role="menu">
+                          <button type="button" role="menuitem" onClick={() => { setMenuTrabajo(null); openQuotesModal(job); }}>
+                            <ChevronRight size={14} /> {job.terminado ? 'Ver detalle' : (job.is_accepted ? 'Coordinar' : 'Ver ofertas')}
+                          </button>
+                          {borrable && (
+                            <button type="button" role="menuitem" className="peligro" onClick={() => { setMenuTrabajo(null); handleDeleteJob(job.id); }}>
+                              <Trash2 size={14} /> Eliminar publicación
+                            </button>
+                          )}
                         </div>
                       )}
-                      <div className="rj-ficha-fila">
-                        <span className="rj-ficha-etq"><Calendar size={13} /> Visita</span>
-                        <span className="rj-ficha-val">
-                          {visitaBonita || 'Sin fecha'}
-                          <span className={`rj-ficha-chip ${estadoVisita.tono}`}>{estadoVisita.texto}</span>
-                        </span>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="rj-ficha">
-                      <div className="rj-ficha-fila">
-                        <span className="rj-ficha-etq"><MessageCircle size={13} /> Ofertas recibidas</span>
-                        <span className="rj-ficha-val">
-                          {job.cotizaciones}
-                          <span className={`rj-ficha-chip ${job.cotizaciones > 0 ? 'naranja' : 'gris'}`}>
-                            {job.cotizaciones > 0 ? 'Por revisar' : 'Esperando técnicos'}
-                          </span>
-                        </span>
-                      </div>
-                      <div className="rj-ficha-fila">
-                        <span className="rj-ficha-etq"><Clock size={13} /> Publicado</span>
-                        <span className="rj-ficha-val">{publicadoBonito || job.fecha}</span>
-                      </div>
-                      {sched && (
-                        <div className="rj-ficha-fila">
-                          <span className="rj-ficha-etq"><Calendar size={13} /> Visita</span>
-                          <span className="rj-ficha-val">
-                            {visitaBonita}
-                            <span className={`rj-ficha-chip ${estadoVisita.tono}`}>{estadoVisita.texto}</span>
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Mensaje de técnico */}
-                  {job.hasNewTechMessage && (
-                    <div className="rj-mensaje">
-                      <MessageCircle size={15} className="rj-mensaje-icono" />
-                      <div className="rj-mensaje-texto">
-                        <strong>Último mensaje del técnico <span className="red-msg-dot-pulse" /></strong>
-                        <span>&ldquo;{sinEmojis(job.lastTechMsg?.message)}&rdquo;</span>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Pie: ofertas y fecha a la izquierda, acciones a la derecha */}
-                  <div className="rj-footer">
-                    <div className="rj-footer-info">
-                      {job.is_accepted && (
-                        <span className="rj-fecha" title="Fecha en que publicaste el trabajo">
-                          <Clock size={11} /> Publicado {publicadoBonito || job.fecha}
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="rj-footer-acciones">
-                      {job.is_mine && !job.is_accepted && (
-                        <button
-                          type="button"
-                          className="rj-btn-eliminar"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleDeleteJob(job.id);
-                          }}
-                          title="Eliminar mi publicación"
-                          aria-label="Eliminar mi publicación"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      )}
-                      <span className={`rj-btn-ver ${job.is_accepted ? 'verde' : ''}`} data-ayuda="ver-ofertas">
-                        {job.terminado ? 'Ver detalle' : (job.is_accepted ? 'Coordinar' : 'Ver ofertas')}
-                        <ChevronRight size={14} />
-                      </span>
                     </div>
                   </div>
                 </div>
               );
             })}
+          </div>
+
+          {/* Acción principal: fija abajo del panel */}
+          <div className="rd-publicar">
+            <button
+              type="button"
+              className="rd-publicar-btn"
+              data-ayuda="publicar-problema"
+              onClick={() => { setFiltroAbierto(false); setShowModal(true); }}
+            >
+              <Plus size={18} strokeWidth={2.6} /> Publicar un problema
+            </button>
           </div>
         </div>
       </div>

@@ -768,12 +768,14 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
       {job.is_accepted && (
         <CotizacionesOrdenCliente key={`cot-${job.id}`} workOrderId={job.id} onCambio={refrescar} />
       )}
-      {/* Segunda cotización (tras confirmar el reporte 1): aceptarla o rechazarla y el total del trabajo */}
-      {job.is_accepted && (
-        <SegundaCotizacionCliente key={`segunda-${job.id}`} workOrderId={job.id} onCambio={refrescar} />
-      )}
     </>
   );
+
+  // Segunda cotización (tras confirmar el reporte 1): aceptarla o rechazarla y el total del trabajo.
+  // Va hasta arriba: es lo más reciente del trabajo y lo que puede estar esperando al cliente.
+  const seccionSegunda = job.is_accepted ? (
+    <SegundaCotizacionCliente key={`segunda-${job.id}`} workOrderId={job.id} onCambio={refrescar} />
+  ) : null;
 
   const seccionAcceso = (
     <>
@@ -1190,6 +1192,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
               {/* Panel derecho: proceso del servicio y ofertas */}
               <div className="mercado-premium-form" style={{ background: '#ffffff', overflowY: 'auto', padding: 0, display: 'flex', flexDirection: 'column' }}>
                 <div className="red-lista-cotizaciones" style={{ padding: '20px', flex: 1, overflowY: 'auto' }}>
+                  {seccionSegunda}
                   {seccionLlegada}
                   {seccionTerminado}
                   {seccionAvisosHorario}
@@ -1282,6 +1285,7 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
 
         {/* Lo que espera una respuesta del cliente (si no hay nada, no se muestra) */}
         <section className="dtm-atencion">
+          {seccionSegunda}
           {seccionAjuste}
           {llegadaPendiente && seccionLlegada}
           {job.reporte_por_confirmar && seccionTerminado}

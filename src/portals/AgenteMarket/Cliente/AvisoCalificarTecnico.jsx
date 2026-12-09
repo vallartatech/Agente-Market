@@ -2,7 +2,8 @@
 //  1. Al cliente le llega el aviso "Te llegó el reporte": lo lleva a revisarlo y confirmarlo.
 //     Si no lo confirma, el backend lo confirma solo a las 48 horas.
 //  2. Ya confirmado, el cliente califica al técnico: estrellas (calidad) y relojes (puntualidad).
-//  3. Segunda cotización: el aviso del segundo reporte y, ya confirmado, actualizar la misma calificación.
+//  3. Segunda cotización: el aviso de que llegó (para aceptarla o rechazarla), el del segundo reporte
+//     y, ya confirmado, actualizar la misma calificación.
 // Se abre sola, una por trabajo. Se puede dejar para después: vuelve a aparecer en la siguiente sesión.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -10,6 +11,7 @@ import api, { API_URL, getToken } from '../../../api';
 import Swal from 'sweetalert2';
 import ModalCalificarTecnico from '../../../components/Shared/ModalCalificarTecnico';
 import { fechaConfirmacionAuto } from '../../../utils/confirmacionReporte';
+import { leerTrabajoDelChat } from '../Shared/chatRedDatos';
 
 const API = API_URL;
 const CADA_MS = 30000;
@@ -17,6 +19,8 @@ const CLAVE_DESPUES = 'red_calificar_despues_';
 const CLAVE_REPORTE_DESPUES = 'red_reporte_despues_';
 const CLAVE_REPORTE2_DESPUES = 'red_reporte2_despues_';
 const CLAVE_ACTUALIZAR_DESPUES = 'red_actualizar_calif_despues_';
+// Por id de la segunda cotización: si el técnico manda otra versión, se vuelve a avisar
+const CLAVE_SEGUNDA_DESPUES = 'red_segunda_cot_despues_';
 
 // Evita que dos pantallas montadas a la vez abran la ventana dos veces
 let ventanaAbierta = false;
@@ -27,6 +31,8 @@ const leer = (clave) => {
 const guardar = (clave) => {
   try { sessionStorage.setItem(clave, '1'); } catch { /* sin almacenamiento: se vuelve a preguntar */ }
 };
+
+const dinero = (n) => `$${Number(n || 0).toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 const escapar = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -59,6 +65,26 @@ const AvisoCalificarTecnico = ({ onCalificado }) => {
     else guardar((segundo ? CLAVE_REPORTE2_DESPUES : CLAVE_REPORTE_DESPUES) + reporte.work_order_id);
   }, [navigate]);
 
+  // El técnico envió la segunda cotización: el cliente la acepta o la rechaza en el detalle del trabajo
+  const avisarSegunda = useCallback(async (segunda) => {
+    ventanaAbierta = true;
+    const r = await Swal.fire({
+      icon: 'info',
+      title: 'Te llegó la segunda cotización',
+      html: `<b>${escapar(segunda.tecnico?.nombre || 'El técnico')}</b> te envió la cotización del trabajo adicional de <b>"${escapar(segunda.titulo)}"</b> por <b>${dinero(segunda.precio)}</b>.`
+        + (segunda.descripcion ? `<br><br><i>"${escapar(segunda.descripcion)}"</i>` : '')
+        + '<br><br>Revísala para aceptarla o rechazarla. La primera cotización no cambia.',
+      showCancelButton: true,
+      confirmButtonText: 'Revisar cotización',
+      cancelButtonText: 'Después',
+      confirmButtonColor: '#16a34a',
+      cancelButtonColor: '#64748b',
+    });
+    ventanaAbierta = false;
+    if (r.isConfirmed) navigate(`/red-autonomos?trabajo=${segunda.work_order_id}`);
+    else guardar(CLAVE_SEGUNDA_DESPUES + segunda.segunda_cotizacion_id);
+  }, [navigate]);
+
   const revisar = useCallback(async () => {
     if (ventanaAbierta) return;
     const token = getToken();
@@ -77,6 +103,13 @@ const AvisoCalificarTecnico = ({ onCalificado }) => {
         avisarReporte(segundo, true);
         return;
       }
+      // Segunda cotización por responder (no si ya está viendo el detalle de ese trabajo)
+      const porResponder = (res.data?.segunda_por_responder || []).find((p) => !leer(CLAVE_SEGUNDA_DESPUES + p.segunda_cotizacion_id)
+        && String(leerTrabajoDelChat()) !== String(p.work_order_id));
+      if (porResponder) {
+        avisarSegunda(porResponder);
+        return;
+      }
       const primera = (res.data?.data || []).find((p) => p.tecnico?.id && !leer(CLAVE_DESPUES + p.work_order_id));
       // Segundo reporte confirmado: actualizar la calificación que ya dejó (la misma, no otra)
       const actualizar = !primera && (res.data?.actualizar_calificacion || [])
@@ -89,7 +122,7 @@ const AvisoCalificarTecnico = ({ onCalificado }) => {
     } catch {
       // Sin conexión o sin la ruta todavía: se vuelve a intentar en la siguiente vuelta
     }
-  }, [enReportes, avisarReporte]);
+  }, [enReportes, avisarReporte, avisarSegunda]);
 
   useEffect(() => {
     revisar();
