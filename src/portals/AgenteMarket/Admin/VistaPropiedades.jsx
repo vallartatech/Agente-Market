@@ -274,6 +274,12 @@ const VistaPropiedades = () => {
       return;
     }
     const targetId = listaPropiedades[0]?.id;
+    // Red: el formulario interno no publica en el Mercado ni asigna técnico (la orden quedaba huérfana).
+    // Se usa el de la red, donde el cliente elige "Al Mercado" o "A mis técnicos".
+    if (enRed) {
+      setServicioRedPropId(targetId);
+      return;
+    }
     setPropiedadReporteId(targetId);
     setNuevoProblema({ tipo: '', zona: '', area_id: '', equipo: '', descripcion: '', fotos: [] });
     setEquiposDisponibles({});

@@ -2092,3 +2092,61 @@
   font-weight: 600;
 }
 .msa-hab-nota > svg { color: #ea580c; }
+
+/* Aviso: la solicitud se edita o borra solo mientras no haya cotización aceptada */
+.msa-ficha-aviso-edicion {
+  margin: 12px 0 0 !important;
+  padding: 10px 12px !important;
+  border-radius: 12px !important;
+  background: #fff7ed !important;
+  border: 1px solid #fed7aa !important;
+  color: #9a3412 !important;
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  text-align: left !important;
+}
+
+/* ══════════════════════════════════════════
+   SOLICITAR LEVANTAMIENTO (red): mismo modal, una sola columna
+   ══════════════════════════════════════════ */
+.msa-content.msa-compacta {
+  max-width: 520px !important;
+}
+
+.msa-compacta .sl-form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 14px !important;
+  margin: 0 !important;
+}
+
+.msa-compacta .sl-form .msa-col-left {
+  display: flex !important;
+  flex-direction: column !important;
+}
+
+.msa-compacta .sl-ayuda {
+  color: #64748b !important;
+  font-size: 0.74rem !important;
+  line-height: 1.4 !important;
+}
+
+.msa-compacta .sl-propiedad-fija {
+  margin: 0 !important;
+  padding: 10px 14px !important;
+  border-radius: 12px !important;
+  background: #fff7ed !important;
+  border: 1.5px solid #fed7aa !important;
+  color: #0f172a !important;
+  font-size: 0.88rem !important;
+  font-weight: 700 !important;
+}
+
+.msa-compacta .sl-aviso-costo {
+  margin: 0 !important;
+}
+
+.msa-compacta .sl-success .msa-btn-submit-orange {
+  margin-top: 8px !important;
+}

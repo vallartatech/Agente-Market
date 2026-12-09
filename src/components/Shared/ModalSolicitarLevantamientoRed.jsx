@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import api, { API_URL, getToken } from '../../api';
-import { X, Home, User, AlertCircle, CalendarClock } from 'lucide-react';
+import { X, Home, User, AlertCircle, CalendarClock, ClipboardList } from 'lucide-react';
 import { mostrarAviso } from '../../utils/dialogos';
 import CampoFechaHora from './CampoFechaHora';
 import { fechaPreferidaLegible } from '../../utils/fechaPreferida';
 import '../../styles/AgenteMarket/Admin/VistaPropiedades.css';
 import '../../styles/AgenteMarket/Admin/ExpedientePropiedad.css';
 import '../../styles/AgenteMarket/Shared/SelectorFechaRed.css';
+import '../../styles/AgenteMarket/Admin/ModalServicioAutonomo.css';
 
 /**
  * Solicitar levantamiento desde la Red.
@@ -100,82 +101,85 @@ const ModalSolicitarLevantamientoRed = ({ propiedad = null, propiedades = [], pr
   ];
 
   return createPortal(
-    <div className="rp-overlay" onClick={cerrar}>
-      <div className="rp-modal" onClick={(e) => e.stopPropagation()}>
-        <div className="rp-header">
-          <div className="rp-header-text">
-            <span className="rp-tag">NUEVO SERVICIO</span>
-            <h2 className="rp-title">Solicitar Levantamiento</h2>
+    <div className="msa-overlay" onClick={cerrar}>
+      {/* Mismo diseño que "Reportar Problema" (ModalServicioAutonomo), en una sola columna */}
+      <div className="msa-content msa-compacta" role="dialog" aria-modal="true" aria-label="Solicitar levantamiento" onClick={(e) => e.stopPropagation()}>
+        <div className="msa-header">
+          <div className="msa-header-left">
+            <div className="msa-badge-tag">
+              <ClipboardList size={12} /> NUEVO SERVICIO
+            </div>
+            <h2 className="msa-title">Solicitar Levantamiento</h2>
+            <p className="msa-subtitle">Un técnico visitará la propiedad para registrar sus zonas y equipos</p>
           </div>
-          <button type="button" className="rp-close" onClick={cerrar} aria-label="Cerrar">
-            <X size={18} color="#ffffff" strokeWidth={2.6} />
+          <button type="button" className="msa-close-btn" onClick={cerrar} title="Cerrar" aria-label="Cerrar">
+            <X size={18} strokeWidth={2.5} />
           </button>
         </div>
 
         {!exito ? (
-          <form className="rp-form" onSubmit={enviar}>
-            {propiedad ? (
-              <p className="xp-rp-propiedad">
-                <Home size={15} color="#ff8c42" />
-                {nombreDe(propiedad)}
-              </p>
-            ) : (
-              <div className="rp-group">
-                <label className="rp-label"><Home size={16} color="#ff8c42" /> Propiedad *</label>
-                <select
-                  className="xp-rp-input"
-                  value={propiedadId}
-                  onChange={(e) => setPropiedadId(e.target.value)}
-                  required
-                >
-                  <option value="">Selecciona una propiedad...</option>
-                  {propiedades.map(p => (
-                    <option key={p.id} value={p.id}>{nombreDe(p)}</option>
-                  ))}
-                </select>
+          <form className="msa-body sl-form" onSubmit={enviar}>
+            <div className="msa-col-left">
+              <div className="msa-form-group">
+                <label className="msa-label" htmlFor="sl-propiedad"><Home size={14} color="#ea580c" /> Propiedad *</label>
+                {propiedad ? (
+                  <p className="sl-propiedad-fija">{nombreDe(propiedad)}</p>
+                ) : (
+                  <select
+                    id="sl-propiedad"
+                    className="msa-select"
+                    value={propiedadId}
+                    onChange={(e) => setPropiedadId(e.target.value)}
+                    required
+                  >
+                    <option value="">Selecciona una propiedad...</option>
+                    {propiedades.map(p => (
+                      <option key={p.id} value={p.id}>{nombreDe(p)}</option>
+                    ))}
+                  </select>
+                )}
               </div>
-            )}
 
-            <div className="rp-group">
-              <label className="rp-label"><CalendarClock size={16} color="#ff8c42" /> ¿Cuándo quieres la visita? *</label>
-              <CampoFechaHora
-                type="datetime-local"
-                value={fechaPreferida}
-                min={hoyLocal()}
-                onChange={(e) => setFechaPreferida(e.target.value)}
-                className="campo-fecha-red"
-                overlayClassName="mdtp-tema-red"
-                placeholder="Elige fecha y hora"
-                required
-              />
-              <small>Agente Solutions confirmará la cita con el técnico según tu preferencia.</small>
+              <div className="msa-form-group">
+                <label className="msa-label"><CalendarClock size={14} color="#ea580c" /> ¿Cuándo quieres la visita? *</label>
+                <CampoFechaHora
+                  type="datetime-local"
+                  value={fechaPreferida}
+                  min={hoyLocal()}
+                  onChange={(e) => setFechaPreferida(e.target.value)}
+                  className="campo-fecha-red"
+                  overlayClassName="mdtp-tema-red"
+                  placeholder="Elige fecha y hora"
+                  required
+                />
+                <small className="sl-ayuda">Agente Solutions confirmará la cita con el técnico según tu preferencia.</small>
+              </div>
+
+              <div className="msa-form-group">
+                <label className="msa-label" htmlFor="sl-supervisor"><User size={14} color="#ea580c" /> Supervisor en sitio (opcional)</label>
+                <input
+                  id="sl-supervisor"
+                  type="text"
+                  className="msa-input"
+                  placeholder="Ej. Juan Pérez (Conserje)"
+                  value={supervisor}
+                  onChange={(e) => setSupervisor(e.target.value)}
+                />
+                <small className="sl-ayuda">Si el dueño no estará en la propiedad, asigna a alguien responsable de atender la visita.</small>
+              </div>
+
+              <p className="sl-aviso-costo">
+                <AlertCircle size={16} />
+                <span>La valoración tiene un costo que se te informará al confirmar la visita.</span>
+              </p>
             </div>
 
-            <div className="rp-group">
-              <label className="rp-label"><User size={16} color="#ff8c42" /> Supervisor en sitio (Opcional)</label>
-              <input
-                type="text"
-                className="xp-rp-input"
-                placeholder="Ej. Juan Pérez (Conserje)"
-                value={supervisor}
-                onChange={(e) => setSupervisor(e.target.value)}
-              />
-              <small>Si el dueño no estará en la propiedad, asigna a alguien responsable de atender la visita.</small>
-            </div>
-
-            <p className="sl-aviso-costo">
-              <AlertCircle size={16} />
-              <span>La valoración tiene un costo que se te informará al confirmar la visita.</span>
-            </p>
-
-            <div className="rp-footer">
-              <button type="submit" className="xp-btn-primary" disabled={enviando || (!propiedad && !propiedades.length)}>
-                {enviando ? 'Solicitando...' : 'Solicitar levantamiento'}
-              </button>
-            </div>
+            <button type="submit" className="msa-btn-submit-orange" disabled={enviando || (!propiedad && !propiedades.length)}>
+              {enviando ? 'Solicitando...' : 'Solicitar levantamiento'}
+            </button>
           </form>
         ) : (
-          <div className="rp-form sl-success">
+          <div className="msa-body sl-success">
             {/* Palomita animada: el círculo se dibuja, luego la palomita y un destello alrededor */}
             <div className="sl-check" aria-hidden="true">
               <span className="sl-check-halo" />
@@ -217,8 +221,8 @@ const ModalSolicitarLevantamientoRed = ({ propiedad = null, propiedades = [], pr
               <span>La valoración tiene un costo que se te informará al confirmar la visita.</span>
             </p>
 
-            <div className="rp-footer sl-anim" style={{ '--d': '1.3s' }}>
-              <button type="button" className="xp-btn-primary" onClick={cerrar}>
+            <div className="sl-anim" style={{ '--d': '1.3s' }}>
+              <button type="button" className="msa-btn-submit-orange" onClick={cerrar}>
                 Entendido
               </button>
             </div>
