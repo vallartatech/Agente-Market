@@ -6,10 +6,11 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Swal from 'sweetalert2';
 import {
   FilePlus2, Hourglass, XCircle, CheckCircle2, Undo2, Camera, Loader2, Send, Edit3, Trash2, Lock, ClipboardList,
+  ChevronDown, ChevronUp,
 } from 'lucide-react';
 import {
   obtenerSegunda, retirarSegunda, enviarReporteDos, guardarFotoReporteDos, borrarFotoReporteDos,
-  errorDeSegunda, fechaCorta, conPunto,
+  errorDeSegunda, fechaCorta, conPunto, dinero,
 } from '../Shared/segundaCotizacionApi';
 import DetalleSegundaCotizacion, { TotalesSegunda } from '../Shared/DetalleSegundaCotizacion';
 import ModalSegundaCotizacion from './ModalSegundaCotizacion';
@@ -106,6 +107,8 @@ const SegundaCotizacionTecnico = ({ workOrderId, reportes, onRecargarReportes, o
   const [ocupado, setOcupado] = useState(false);
   const [local, setLocal] = useState({ antes: VACIO, despues: VACIO });
   const [guardando, setGuardando] = useState(null);
+  // Con el segundo reporte confirmado el panel arranca plegado; el técnico lo abre con la flecha
+  const [desplegado, setDesplegado] = useState(false);
 
   const cargar = useCallback(async () => {
     if (!workOrderId) return;
@@ -130,6 +133,9 @@ const SegundaCotizacionTecnico = ({ workOrderId, reportes, onRecargarReportes, o
   const fotoDe = (stage) => reportes.find((r) => r.stage === stage) || null;
   const abierto = Boolean(reporte?.abierto);
   const completas = ETAPAS.every((e) => fotoDe(e.stage));
+  // Todo cerrado: el cliente aceptó la segunda cotización y confirmó el segundo reporte
+  const confirmado = Boolean(aceptada && reporte?.confirmado_at);
+  const plegado = confirmado && !desplegado;
 
   const cambiar = (stage, cambios) => setLocal((prev) => ({ ...prev, [stage]: { ...prev[stage], ...cambios } }));
 
@@ -198,112 +204,136 @@ const SegundaCotizacionTecnico = ({ workOrderId, reportes, onRecargarReportes, o
 
   return (
     <section className="sgc-panel" aria-labelledby="sgc-tec-titulo">
-      <h3 className="sgc-titulo" id="sgc-tec-titulo"><ClipboardList size={18} /> Segunda cotización</h3>
+      <h3 className="sgc-titulo" id="sgc-tec-titulo">
+        {confirmado ? (
+          <button
+            type="button"
+            className="coc-plegable-cab"
+            onClick={() => setDesplegado((v) => !v)}
+            aria-expanded={!plegado}
+            aria-controls="sgc-tec-cuerpo"
+          >
+            <ClipboardList size={18} />
+            <strong>Segunda cotización</strong>
+            <span className="coc-plegable-precio">{dinero(Number(datos.precio_primera || 0) + Number(aceptada.precio || 0))}</span>
+            <span className="sgc-estado aceptado">Reporte confirmado</span>
+            <span className="coc-plegable-flecha" aria-hidden="true">
+              {plegado ? <ChevronDown size={18} /> : <ChevronUp size={18} />}
+            </span>
+          </button>
+        ) : (
+          <><ClipboardList size={18} /> Segunda cotización</>
+        )}
+      </h3>
 
-      {!datos.habilitada && (
-        <div className="sgc-aviso info">
-          <Lock size={16} />
-          <div>
-            <strong>Se habilita cuando el cliente confirme este reporte</strong>
-            <span>Si acordaron más trabajo, entonces podrás enviarle la segunda cotización.</span>
-          </div>
-        </div>
-      )}
-
-      {pendiente && (
-        <>
-          <div className="sgc-aviso pendiente">
-            <Hourglass size={16} />
-            <div>
-              <strong>Esperando que el cliente la acepte</strong>
-              <span>{conPunto(`Enviada ${fechaCorta(pendiente.created_at)}`)}</span>
-            </div>
-            <button type="button" className="sgc-link" onClick={retirar} disabled={ocupado}><Undo2 size={14} /> Retirar</button>
-          </div>
-          <DetalleSegundaCotizacion segunda={pendiente} onVerFoto={onVerFoto} />
-        </>
-      )}
-
-      {rechazada && (
-        <div className="sgc-aviso rechazado">
-          <XCircle size={16} />
-          <div>
-            <strong>El cliente rechazó la segunda cotización{rechazada.version > 1 ? ` v${rechazada.version}` : ''}</strong>
-            {rechazada.motivo_rechazo && <span>Motivo: "{rechazada.motivo_rechazo}"</span>}
-            <span>Puedes corregirla y enviarla de nuevo.</span>
-          </div>
-        </div>
-      )}
-
-      {datos.puede_enviar && (
-        <button type="button" className="sgc-btn-enviar" onClick={() => setAbrirModal(true)}>
-          <FilePlus2 size={20} />
-          <span>
-            <strong>{rechazada ? 'Corregir y reenviar la segunda cotización' : 'Enviar segunda cotización'}</strong>
-            <small>¿Acordaron con el cliente más trabajo? Mándale la cotización para que la acepte.</small>
-          </span>
-        </button>
-      )}
-
-      {aceptada && (
-        <>
-          <TotalesSegunda primera={datos.precio_primera} segunda={aceptada.precio} />
-          <DetalleSegundaCotizacion segunda={aceptada} neutro onVerFoto={onVerFoto} />
-
-          <h4 className="sgc-titulo"><Camera size={17} /> Segundo reporte</h4>
-          {abierto ? (
-            <p className="sgc-sub">El cliente aceptó. Sube la foto de antes y la de después del segundo trabajo y envía el reporte.</p>
-          ) : reporte?.confirmado_at ? (
-            <div className="sgc-aviso aceptado">
-              <CheckCircle2 size={16} />
-              <div><strong>El cliente confirmó el segundo reporte</strong><span>{fechaCorta(reporte.confirmado_at)}</span></div>
-            </div>
-          ) : (
-            <div className="sgc-aviso pendiente">
-              <Hourglass size={16} />
+      {!plegado && (
+        <div className="sgc-cuerpo" id="sgc-tec-cuerpo">
+          {!datos.habilitada && (
+            <div className="sgc-aviso info">
+              <Lock size={16} />
               <div>
-                <strong>Segundo reporte enviado al cliente</strong>
-                {fechaConfirmacionAuto(reporte?.confirma_solo_at) && <span>{conPunto(`Si no lo confirma, se confirmará solo el ${fechaConfirmacionAuto(reporte.confirma_solo_at)}`)}</span>}
+                <strong>Se habilita cuando el cliente confirme este reporte</strong>
+                <span>Si acordaron más trabajo, entonces podrás enviarle la segunda cotización.</span>
               </div>
             </div>
           )}
 
-          <div className="sgc-etapas">
-            {ETAPAS.map((etapa) => (
-              <TarjetaEtapa
-                key={etapa.stage}
-                etapa={etapa}
-                reporte={fotoDe(etapa.stage)}
-                abierto={abierto}
-                local={local[etapa.stage]}
-                guardando={guardando === etapa.stage}
-                onElegir={(file) => elegir(etapa.stage, file)}
-                onDesc={(desc) => cambiar(etapa.stage, { desc })}
-                onGuardar={() => guardar(etapa)}
-                onEditar={() => cambiar(etapa.stage, { editando: true, desc: limpiarEtiqueta(fotoDe(etapa.stage)?.description) })}
-                onCancelar={() => setLocal((prev) => ({ ...prev, [etapa.stage]: VACIO }))}
-                onBorrar={() => borrar(etapa)}
-                onVerFoto={onVerFoto}
-              />
-            ))}
-          </div>
+          {pendiente && (
+            <>
+              <div className="sgc-aviso pendiente">
+                <Hourglass size={16} />
+                <div>
+                  <strong>Esperando que el cliente la acepte</strong>
+                  <span>{conPunto(`Enviada ${fechaCorta(pendiente.created_at)}`)}</span>
+                </div>
+                <button type="button" className="sgc-link" onClick={retirar} disabled={ocupado}><Undo2 size={14} /> Retirar</button>
+              </div>
+              <DetalleSegundaCotizacion segunda={pendiente} onVerFoto={onVerFoto} />
+            </>
+          )}
 
-          {abierto && (
-            <button type="button" className="sgc-btn exito ancho" onClick={enviarReporte} disabled={!completas || ocupado}>
-              {ocupado ? <Loader2 size={17} className="sgc-girar" /> : <Send size={17} />}
-              {completas ? 'Enviar segundo reporte al cliente' : 'Faltan fotos para enviar el segundo reporte'}
+          {rechazada && (
+            <div className="sgc-aviso rechazado">
+              <XCircle size={16} />
+              <div>
+                <strong>El cliente rechazó la segunda cotización{rechazada.version > 1 ? ` v${rechazada.version}` : ''}</strong>
+                {rechazada.motivo_rechazo && <span>Motivo: "{rechazada.motivo_rechazo}"</span>}
+                <span>Puedes corregirla y enviarla de nuevo.</span>
+              </div>
+            </div>
+          )}
+
+          {datos.puede_enviar && (
+            <button type="button" className="sgc-btn-enviar" onClick={() => setAbrirModal(true)}>
+              <FilePlus2 size={20} />
+              <span>
+                <strong>{rechazada ? 'Corregir y reenviar la segunda cotización' : 'Enviar segunda cotización'}</strong>
+                <small>¿Acordaron con el cliente más trabajo? Mándale la cotización para que la acepte.</small>
+              </span>
             </button>
           )}
-        </>
-      )}
 
-      {anteriores.length > 0 && (
-        <details className="sgc-historial">
-          <summary>Versiones anteriores ({anteriores.length})</summary>
-          <div>
-            {anteriores.map((v) => <DetalleSegundaCotizacion key={v.id} segunda={v} neutro mostrarEstado onVerFoto={onVerFoto} />)}
-          </div>
-        </details>
+          {aceptada && (
+            <>
+              <TotalesSegunda primera={datos.precio_primera} segunda={aceptada.precio} />
+              <DetalleSegundaCotizacion segunda={aceptada} neutro onVerFoto={onVerFoto} />
+
+              <h4 className="sgc-titulo"><Camera size={17} /> Segundo reporte</h4>
+              {abierto ? (
+                <p className="sgc-sub">El cliente aceptó. Sube la foto de antes y la de después del segundo trabajo y envía el reporte.</p>
+              ) : reporte?.confirmado_at ? (
+                <div className="sgc-aviso aceptado">
+                  <CheckCircle2 size={16} />
+                  <div><strong>El cliente confirmó el segundo reporte</strong><span>{fechaCorta(reporte.confirmado_at)}</span></div>
+                </div>
+              ) : (
+                <div className="sgc-aviso pendiente">
+                  <Hourglass size={16} />
+                  <div>
+                    <strong>Segundo reporte enviado al cliente</strong>
+                    {fechaConfirmacionAuto(reporte?.confirma_solo_at) && <span>{conPunto(`Si no lo confirma, se confirmará solo el ${fechaConfirmacionAuto(reporte.confirma_solo_at)}`)}</span>}
+                  </div>
+                </div>
+              )}
+
+              <div className="sgc-etapas">
+                {ETAPAS.map((etapa) => (
+                  <TarjetaEtapa
+                    key={etapa.stage}
+                    etapa={etapa}
+                    reporte={fotoDe(etapa.stage)}
+                    abierto={abierto}
+                    local={local[etapa.stage]}
+                    guardando={guardando === etapa.stage}
+                    onElegir={(file) => elegir(etapa.stage, file)}
+                    onDesc={(desc) => cambiar(etapa.stage, { desc })}
+                    onGuardar={() => guardar(etapa)}
+                    onEditar={() => cambiar(etapa.stage, { editando: true, desc: limpiarEtiqueta(fotoDe(etapa.stage)?.description) })}
+                    onCancelar={() => setLocal((prev) => ({ ...prev, [etapa.stage]: VACIO }))}
+                    onBorrar={() => borrar(etapa)}
+                    onVerFoto={onVerFoto}
+                  />
+                ))}
+              </div>
+
+              {abierto && (
+                <button type="button" className="sgc-btn exito ancho" onClick={enviarReporte} disabled={!completas || ocupado}>
+                  {ocupado ? <Loader2 size={17} className="sgc-girar" /> : <Send size={17} />}
+                  {completas ? 'Enviar segundo reporte al cliente' : 'Faltan fotos para enviar el segundo reporte'}
+                </button>
+              )}
+            </>
+          )}
+
+          {anteriores.length > 0 && (
+            <details className="sgc-historial">
+              <summary>Versiones anteriores ({anteriores.length})</summary>
+              <div>
+                {anteriores.map((v) => <DetalleSegundaCotizacion key={v.id} segunda={v} neutro mostrarEstado onVerFoto={onVerFoto} />)}
+              </div>
+            </details>
+          )}
+        </div>
       )}
 
       {abrirModal && (

@@ -13,6 +13,8 @@
   font-family: inherit;
   color: var(--sgc-texto);
   box-sizing: border-box;
+  /* index.css declara "light dark": con Windows/iOS en modo oscuro los textarea salían negros */
+  color-scheme: light;
 }
 .sgc-panel *, .sgc-panel *::before, .sgc-panel *::after { box-sizing: border-box; }
 
@@ -87,6 +89,8 @@
 .sgc-btn:focus-visible { outline: 2px solid var(--sgc-naranja); outline-offset: 2px; }
 .sgc-btn.primario { background: var(--sgc-naranja); color: #ffffff; }
 .sgc-btn.exito { background: #16a34a; color: #ffffff; }
+/* Deshabilitado (faltan fotos): gris, no un verde deslavado que parece activo */
+.sgc-btn.exito:disabled { background: #e2e8f0; color: #64748b; opacity: 1; }
 .sgc-btn.peligro { background: #ffffff; border-color: #fecaca; color: #dc2626; }
 .sgc-btn.secundario { background: var(--sgc-fondo); border-color: var(--sgc-borde); color: var(--sgc-texto); }
 .sgc-btn.ancho { width: 100%; }
@@ -207,6 +211,12 @@
   gap: 4px;
   width: 100%;
   aspect-ratio: 4 / 3;
+  /* En escritorio cada columna mide ~850px: sin tope el recuadro crecía a ~640px de alto */
+  max-height: 280px;
+  /* Anula el padding global de button (index.css) */
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
   border: 1.5px dashed var(--sgc-borde);
   border-radius: 12px;
   background: var(--sgc-fondo-2);
@@ -217,6 +227,8 @@
   overflow: hidden;
   cursor: pointer;
 }
+/* Sin foto: un recuadro compacto para tocar; con foto crece hasta el tope de arriba */
+.sgc-foto:not(.llena) { aspect-ratio: auto; height: 160px; }
 .sgc-foto.llena { border-style: solid; }
 .sgc-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sgc-foto:disabled { cursor: default; }
@@ -229,7 +241,10 @@
   font-family: inherit;
   font-size: 0.82rem;
   resize: vertical;
+  background: #ffffff;
+  color: var(--sgc-texto);
 }
+.sgc-textarea::placeholder { color: #94a3b8; }
 .sgc-textarea:focus { outline: 2px solid rgba(242, 101, 34, 0.35); border-color: var(--sgc-naranja); }
 .sgc-desc { margin: 0; font-size: 0.82rem; line-height: 1.45; color: var(--sgc-texto); overflow-wrap: anywhere; }
 
@@ -273,3 +288,9 @@
 .coc-plegable-flecha { display: inline-flex; color: var(--sgc-suave); }
 .coc-plegable-cab:hover .coc-plegable-flecha { color: var(--sgc-texto); }
 .coc-plegable-cab:focus-visible { outline: 2px solid var(--sgc-naranja); outline-offset: 4px; border-radius: 8px; }
+
+/* ── Galería del técnico: segunda cotización plegable una vez confirmado el segundo reporte ── */
+.sgc-cuerpo { display: flex; flex-direction: column; gap: 12px; }
+.sgc-titulo > .coc-plegable-cab { flex: 1; flex-wrap: wrap; row-gap: 6px; font-size: inherit; }
+.sgc-titulo > .coc-plegable-cab > strong { font-size: inherit; }
+.sgc-titulo .coc-plegable-flecha svg { color: inherit; }
