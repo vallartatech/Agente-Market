@@ -800,13 +800,15 @@ const DetallePublicacionRed = ({ job, user, onClose, onRefresh, onAceptada, onCa
   const encabezadoCotizaciones = (
     <div style={{ marginBottom: '16px' }}>
       <h4 style={{ margin: '0 0 4px 0', fontSize: '16px', fontWeight: '800', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '8px' }}>
-        <ClipboardList size={17} color="#f26522" /> Cotizaciones de Técnicos
+        <ClipboardList size={17} color="#f26522" /> {job.is_accepted ? 'Tu técnico y su oferta' : 'Cotizaciones de Técnicos'}
         <span style={{ fontSize: '12px', background: '#ff6600', color: '#ffffff', padding: '2px 8px', borderRadius: '12px' }}>
           {job.cotizaciones_list?.length || 0}
         </span>
       </h4>
       <p style={{ margin: 0, fontSize: '12px', color: '#64748b' }}>
-        Revisa las propuestas de los técnicos. Puedes chatear con ellos o coordinar los detalles del servicio.
+        {job.is_accepted
+          ? 'La oferta que aceptaste en el Mercado: aquí ves la visita, el chat con el técnico y su perfil.'
+          : 'Revisa las propuestas de los técnicos. Puedes chatear con ellos o coordinar los detalles del servicio.'}
       </p>
     </div>
   );

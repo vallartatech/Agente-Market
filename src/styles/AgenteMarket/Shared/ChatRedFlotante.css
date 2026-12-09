@@ -88,9 +88,11 @@
   animation: chr-entra 0.28s cubic-bezier(0.16, 1, 0.3, 1);
   transform-origin: bottom right;
 }
-/* Dentro del detalle de un trabajo (ventana con velo en 1000005): el chat queda encima */
-.chr-boton.en-trabajo { z-index: 1000007; }
-.chr-panel.en-trabajo { z-index: 1000008; }
+/* Dentro del detalle de un trabajo: el chat queda encima de la ventana.
+   El velo del detalle llega a 1000000000 (.mercado-modal-overlay en CalendarioCliente.css);
+   los avisos (SweetAlert, 2147483647) siguen por encima del chat. */
+.chr-boton.en-trabajo { z-index: 1000000010; }
+.chr-panel.en-trabajo { z-index: 1000000011; }
 
 @keyframes chr-entra {
   from { opacity: 0; transform: translateY(12px) scale(0.97); }

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 import Swal from 'sweetalert2';
-import { Check, X, FileText, CheckCircle2, XCircle, ExternalLink } from 'lucide-react';
+import { Check, X, FileText, CheckCircle2, XCircle, ExternalLink, ChevronDown, ChevronUp } from 'lucide-react';
 import { dinero } from '../Shared/segundaCotizacionApi';
 import '../../../styles/AgenteMarket/Shared/SegundaCotizacion.css';
 
@@ -45,6 +45,8 @@ const notasDe = (c) => String(c.observations || '').split('[MOTIVO RECHAZO]:')[0
 const CotizacionesOrdenCliente = ({ workOrderId, onCambio }) => {
   const [cotizaciones, setCotizaciones] = useState([]);
   const [ocupado, setOcupado] = useState(null);
+  // Las ya respondidas se muestran plegadas (como el historial de cotizaciones): id -> abierta
+  const [abiertas, setAbiertas] = useState({});
   const navigate = useNavigate();
 
   const cargar = useCallback(async () => {
@@ -119,78 +121,122 @@ const CotizacionesOrdenCliente = ({ workOrderId, onCambio }) => {
     }
   };
 
+  const pendientes = cotizaciones.filter((c) => estadoDe(c) === 'pendiente');
+  const respondidas = cotizaciones.filter((c) => estadoDe(c) !== 'pendiente');
+  const varias = cotizaciones.length > 1;
+
+  const textoEstado = (estado) => (estado === 'aceptada' ? 'Aceptada' : estado === 'rechazada' ? 'Rechazada' : 'Por responder');
+  const claseEstado = (estado) => (estado === 'aceptada' ? 'aceptado' : estado === 'rechazada' ? 'rechazado' : 'pendiente');
+
+  const detalle = (cot, estado, conCabecera) => {
+    const filas = filasDe(cot);
+    const notas = notasDe(cot);
+    return (
+      <>
+        {conCabecera && (
+          <>
+            <div className="sgc-detalle-cab">
+              <strong>{cot.folio || `Cotización #${cot.id}`}</strong>
+              <span className={`sgc-estado ${claseEstado(estado)}`}>{textoEstado(estado)}</span>
+            </div>
+            <span className="sgc-precio">{dinero(cot.total)}</span>
+          </>
+        )}
+
+        {filas.length > 0 && (
+          <table className="sgc-tabla">
+            <thead><tr><th>Concepto</th><th className="num">Cant.</th></tr></thead>
+            <tbody>
+              {filas.map((f, i) => (
+                <tr key={i}>
+                  <td>{f.texto}</td>
+                  <td className="num">{f.cantidad ? `${f.cantidad} ${f.unidad || ''}`.trim() : ''}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {notas && <p className="sgc-descripcion">{notas}</p>}
+        {cot.archivo_url && (
+          <a className="sgc-archivo" href={cot.archivo_url} target="_blank" rel="noopener noreferrer">
+            <FileText size={15} /> Ver archivo de la cotización
+          </a>
+        )}
+
+        {estado === 'pendiente' && (
+          <div className="sgc-acciones">
+            <button type="button" className="sgc-btn exito" onClick={() => responder(cot, true)} disabled={ocupado === cot.id}>
+              <Check size={16} /> Aceptar
+            </button>
+            <button type="button" className="sgc-btn secundario" onClick={() => responder(cot, false)} disabled={ocupado === cot.id}>
+              <X size={16} /> Rechazar
+            </button>
+          </div>
+        )}
+        {estado === 'aceptada' && (
+          <div className="sgc-aviso aceptado">
+            <CheckCircle2 size={16} />
+            <div>
+              <strong>Aceptaste esta cotización</strong>
+              <div className="sgc-aviso-acciones">
+                <button type="button" className="sgc-btn secundario" onClick={() => navigate(`/vista-cotizaciones?quoteId=${cot.id}`)}>
+                  <ExternalLink size={15} /> Ver en Cotizaciones
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+        {estado === 'rechazada' && (
+          <div className="sgc-aviso rechazado">
+            <XCircle size={16} />
+            <div>
+              <strong>Rechazaste esta cotización</strong>
+              <span>Si el técnico hace una nueva, te aparecerá aquí.</span>
+            </div>
+          </div>
+        )}
+      </>
+    );
+  };
+
   return (
     <section className="sgc-panel tarjeta" aria-labelledby={`coc-titulo-${workOrderId}`}>
       <h3 className="sgc-titulo" id={`coc-titulo-${workOrderId}`}>
-        <FileText size={18} /> {cotizaciones.length > 1 ? 'Cotizaciones del técnico' : 'Cotización del técnico'}
+        <FileText size={18} /> {varias ? 'Cotizaciones formales del técnico' : 'Cotización formal del técnico'}
       </h3>
+      <p className="sgc-sub">
+        {pendientes.length
+          ? 'El técnico preparó este documento desde Cotizaciones para este trabajo. Revísalo y respóndelo aquí.'
+          : `Es el documento que el técnico preparó desde Cotizaciones para este trabajo. Ya ${varias ? 'las' : 'la'} respondiste; ábrela${varias ? 's' : ''} si quieres ver el detalle.`}
+      </p>
 
-      {cotizaciones.map((cot) => {
+      {/* Por responder: abiertas, con sus botones */}
+      {pendientes.map((cot) => (
+        <div key={cot.id} className="sgc-detalle">
+          {detalle(cot, 'pendiente', true)}
+        </div>
+      ))}
+
+      {/* Ya respondidas: plegadas, se abren con la flecha */}
+      {respondidas.map((cot) => {
         const estado = estadoDe(cot);
-        const filas = filasDe(cot);
-        const notas = notasDe(cot);
+        const abierta = Boolean(abiertas[cot.id]);
         return (
-          <div key={cot.id} className={`sgc-detalle ${estado === 'pendiente' ? '' : 'neutro'}`}>
-            <div className="sgc-detalle-cab">
+          <div key={cot.id} className="sgc-detalle neutro coc-plegable">
+            <button
+              type="button"
+              className="coc-plegable-cab"
+              onClick={() => setAbiertas((prev) => ({ ...prev, [cot.id]: !prev[cot.id] }))}
+              aria-expanded={abierta}
+            >
               <strong>{cot.folio || `Cotización #${cot.id}`}</strong>
-              <span className={`sgc-estado ${estado === 'aceptada' ? 'aceptado' : estado === 'rechazada' ? 'rechazado' : 'pendiente'}`}>
-                {estado === 'aceptada' ? 'Aceptada' : estado === 'rechazada' ? 'Rechazada' : 'Por responder'}
+              <span className="coc-plegable-precio">{dinero(cot.total)}</span>
+              <span className={`sgc-estado ${claseEstado(estado)}`}>{textoEstado(estado)}</span>
+              <span className="coc-plegable-flecha" aria-hidden="true">
+                {abierta ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
               </span>
-            </div>
-            <span className="sgc-precio">{dinero(cot.total)}</span>
-
-            {filas.length > 0 && (
-              <table className="sgc-tabla">
-                <thead><tr><th>Concepto</th><th className="num">Cant.</th></tr></thead>
-                <tbody>
-                  {filas.map((f, i) => (
-                    <tr key={i}>
-                      <td>{f.texto}</td>
-                      <td className="num">{f.cantidad ? `${f.cantidad} ${f.unidad || ''}`.trim() : ''}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            {notas && <p className="sgc-descripcion">{notas}</p>}
-            {cot.archivo_url && (
-              <a className="sgc-archivo" href={cot.archivo_url} target="_blank" rel="noopener noreferrer">
-                <FileText size={15} /> Ver archivo de la cotización
-              </a>
-            )}
-
-            {estado === 'pendiente' && (
-              <div className="sgc-acciones">
-                <button type="button" className="sgc-btn exito" onClick={() => responder(cot, true)} disabled={ocupado === cot.id}>
-                  <Check size={16} /> Aceptar
-                </button>
-                <button type="button" className="sgc-btn secundario" onClick={() => responder(cot, false)} disabled={ocupado === cot.id}>
-                  <X size={16} /> Rechazar
-                </button>
-              </div>
-            )}
-            {estado === 'aceptada' && (
-              <div className="sgc-aviso aceptado">
-                <CheckCircle2 size={16} />
-                <div>
-                  <strong>Aceptaste esta cotización</strong>
-                  <div className="sgc-aviso-acciones">
-                    <button type="button" className="sgc-btn secundario" onClick={() => navigate(`/vista-cotizaciones?quoteId=${cot.id}`)}>
-                      <ExternalLink size={15} /> Ver en Cotizaciones
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-            {estado === 'rechazada' && (
-              <div className="sgc-aviso rechazado">
-                <XCircle size={16} />
-                <div>
-                  <strong>Rechazaste esta cotización</strong>
-                  <span>Si el técnico hace una nueva, te aparecerá aquí.</span>
-                </div>
-              </div>
-            )}
+            </button>
+            {abierta && detalle(cot, estado, false)}
           </div>
         );
       })}
