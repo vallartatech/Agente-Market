@@ -3,7 +3,7 @@ import api from '../../../../api';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   LayoutGrid, FileText, History, MapPin, Tag, Phone, Mail, UserRound, HardHat,
-  CalendarClock, CalendarCheck, AlertTriangle, ExternalLink, ImageOff, Building2, ShoppingCart
+  CalendarClock, CalendarCheck, AlertTriangle, ExternalLink, ImageOff, Building2, ShoppingCart, Globe
 } from 'lucide-react';
 import Header from '../../../../components/Shared/Header';
 import CasaLoader from '../../../../components/Shared/CasaLoader';
@@ -122,6 +122,16 @@ const VistaTrabajoPropiedad = () => {
             <div className="xp-trabajo-fechas">
               <span><CalendarClock size={14} /> Solicitado: <strong>{fechaHora(trabajo.created_at) || '—'}</strong></span>
               <span><CalendarCheck size={14} /> Visita: <strong>{fechaHora(visitaLocal(trabajo.scheduled_at)) || 'Sin programar'}</strong></span>
+              {/* Publicado en el Mercado: abre ese mismo trabajo allá (su tarjeta y su detalle) */}
+              {trabajo.kind === 'trabajo' && trabajo.en_mercado && (
+                <button
+                  type="button"
+                  className="xp-btn-primary xp-btn-servicio"
+                  onClick={() => navigate(`/red-autonomos?trabajo=${trabajo.id}`)}
+                >
+                  <Globe size={15} /> Ver en Mercado
+                </button>
+              )}
             </div>
           </div>
           <FlujoBarra trabajo={trabajo} />

@@ -107,7 +107,6 @@ const VistaRedAutonomo = () => {
   const [filtroResumen, setFiltroResumen] = useState(null);
   const alternarFiltro = (f) => setFiltroResumen(actual => (actual === f ? null : f));
   // Filtro por fecha y hora: de publicación o de la visita
-  const [campoFecha, setCampoFecha] = useState('publicacion'); // 'publicacion' | 'visita'
   const [filtroFecha, setFiltroFecha] = useState('');
   const [horaDesde, setHoraDesde] = useState('');
   const [horaHasta, setHoraHasta] = useState('');
@@ -406,7 +405,7 @@ const VistaRedAutonomo = () => {
   const dosDigitos = (n) => String(n).padStart(2, '0');
   const coincideFechaHora = (j) => {
     if (!filtroFechaActivo) return true;
-    const valor = campoFecha === 'visita' ? j.scheduled_at : j.created_at;
+    const valor = j.created_at; // fecha en que se publicó
     if (!valor) return false;
     const d = new Date(valor);
     if (Number.isNaN(d.getTime())) return false;
@@ -755,23 +754,7 @@ const VistaRedAutonomo = () => {
 
                   {filtroAbierto && (
                     <div className="red-filtro-panel red-filtro-fecha">
-                      <span className="red-filtro-titulo">Buscar por fecha y hora</span>
-                      <div className="red-filtro-segmento">
-                        <button
-                          type="button"
-                          className={campoFecha === 'publicacion' ? 'activo' : ''}
-                          onClick={() => setCampoFecha('publicacion')}
-                        >
-                          Publicación
-                        </button>
-                        <button
-                          type="button"
-                          className={campoFecha === 'visita' ? 'activo' : ''}
-                          onClick={() => setCampoFecha('visita')}
-                        >
-                          Visita
-                        </button>
-                      </div>
+                      <span className="red-filtro-titulo">Fecha de publicación</span>
                       <label className="red-filtro-campo">
                         <span><Calendar size={13} /> Fecha</span>
                         <input type="date" value={filtroFecha} onChange={(e) => setFiltroFecha(e.target.value)} />

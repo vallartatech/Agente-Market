@@ -8,6 +8,14 @@
 
 .vcp-header-nav.con-pildora {
   position: relative;
+  /* La barra tiene overflow-x (y por eso recorta en vertical): aire para la sombra de la píldora
+     sin mover el diseño. Arriba no se toca si ya lo da la alerta de validación (AlertaValidacion.css) */
+  padding-bottom: 8px;
+  margin-bottom: -8px;
+}
+.vcp-header-nav.con-pildora:not(.con-alerta-validacion) {
+  padding-top: 8px;
+  margin-top: -8px;
 }
 
 .vcp-header-nav.con-pildora > .vcp-nav-pildora {

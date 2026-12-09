@@ -9,12 +9,16 @@ import '../../styles/Shared/PildoraNav.css';
 // para que, al cambiar de página, salga desde ahí y se deslice al nuevo botón.
 let ultimaPildora = null;
 
-const medir = (nav, boton) => ({
+const SELECTOR_ACTIVO = ':scope > .vcp-nav-btn.active';
+
+const medir = (boton) => ({
   x: boton.offsetLeft,
   y: boton.offsetTop,
   w: boton.offsetWidth,
   h: boton.offsetHeight,
 });
+
+const mismaPosicion = (a, b) => Boolean(a && b) && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 
 const poner = (nav, p) => {
   nav.style.setProperty('--pil-x', `${p.x}px`);
@@ -25,75 +29,82 @@ const poner = (nav, p) => {
 
 const usePildoraNav = () => {
   const navRef = useRef(null);
-  const timersRef = useRef({ raf1: 0, raf2: 0, fin: 0, pendiente: false });
-  const activoRef = useRef(null);
+  // pos: dónde está pintada la píldora ahora; pendiente: hay un deslizamiento programado
+  const estadoRef = useRef({ raf1: 0, raf2: 0, fin: 0, pendiente: false, pos: null });
 
   useLayoutEffect(() => {
     const nav = navRef.current;
-    if (!nav) return;
-    const activo = nav.querySelector(':scope > .vcp-nav-btn.active');
+    if (!nav) return undefined;
+    const t = estadoRef.current;
+    const activo = nav.querySelector(SELECTOR_ACTIVO);
     if (!activo) {
       nav.classList.remove('con-pildora');
-      activoRef.current = null;
-      return;
+      t.pos = null;
+      return undefined;
     }
-    const t = timersRef.current;
-    const destino = medir(nav, activo);
+    const destino = medir(activo);
 
-    // Viaja al destino; mientras viaja se estira como gota (clase "moviendo")
+    if (!nav.classList.contains('con-pildora')) {
+      // Encabezado recién montado (cambio de página): empieza donde estaba antes, sin animar
+      nav.classList.add('con-pildora', 'pildora-quieta');
+      t.pos = ultimaPildora || destino;
+      poner(nav, t.pos);
+    }
+
+    // Viaja al botón activo (medido justo antes, por si la fuente o el tamaño cambiaron);
+    // mientras viaja se estira como gota (clase "moviendo")
     const deslizar = () => {
       t.pendiente = false;
+      const boton = nav.querySelector(SELECTOR_ACTIVO);
+      if (!boton) return;
+      const p = medir(boton);
       nav.classList.remove('pildora-quieta', 'moviendo');
       void nav.offsetWidth; // reinicia la animación de estirado
       nav.classList.add('moviendo');
-      poner(nav, destino);
+      poner(nav, p);
+      t.pos = p;
+      ultimaPildora = p;
       clearTimeout(t.fin);
       t.fin = setTimeout(() => nav.classList.remove('moviendo'), 560);
     };
 
-    const primeraVez = !nav.classList.contains('con-pildora');
-    nav.classList.add('con-pildora');
-
-    if (primeraVez) {
-      // Encabezado recién montado (cambio de página): empezar donde estaba antes, sin animar,
-      // y deslizar cuando el navegador ya la pintó ahí (dos cuadros después)
-      const inicio = ultimaPildora || destino;
-      nav.classList.add('pildora-quieta');
-      poner(nav, inicio);
-      if (inicio !== destino && (inicio.x !== destino.x || inicio.w !== destino.w)) {
-        cancelAnimationFrame(t.raf1);
-        cancelAnimationFrame(t.raf2);
-        t.pendiente = true;
-        t.raf1 = requestAnimationFrame(() => { t.raf2 = requestAnimationFrame(deslizar); });
-      }
-    } else if (activoRef.current !== activo) {
-      // Misma página, otro botón activo
-      deslizar();
+    if (!mismaPosicion(t.pos, destino)) {
+      // Dos cuadros después: el navegador ya pintó la posición de salida y la transición se ve
+      t.pendiente = true;
+      t.raf1 = requestAnimationFrame(() => { t.raf2 = requestAnimationFrame(deslizar); });
+    } else {
+      ultimaPildora = destino;
     }
-    activoRef.current = activo;
-    ultimaPildora = destino;
+
+    // Si React desmonta o vuelve a pintar antes de que se deslice (en desarrollo monta dos veces),
+    // se cancela y el siguiente pintado lo vuelve a programar: nunca se queda a medio camino
+    return () => {
+      cancelAnimationFrame(t.raf1);
+      cancelAnimationFrame(t.raf2);
+      t.pendiente = false;
+    };
   });
 
   // Si cambia el tamaño (ventana, fuente que termina de cargar), se reacomoda sin animar
   useEffect(() => {
     const nav = navRef.current;
     if (!nav || typeof ResizeObserver === 'undefined') return undefined;
+    const t = estadoRef.current;
     const ro = new ResizeObserver(() => {
-      const activo = nav.querySelector(':scope > .vcp-nav-btn.active');
-      // Mientras va a deslizarse o se desliza no se toca (el primer aviso llega al montar)
-      if (!activo || timersRef.current.pendiente || nav.classList.contains('moviendo')) return;
+      const activo = nav.querySelector(SELECTOR_ACTIVO);
+      // Mientras va a deslizarse o se desliza no se toca
+      if (!activo || t.pendiente || nav.classList.contains('moviendo')) return;
+      const p = medir(activo);
+      if (mismaPosicion(t.pos, p)) return;
       nav.classList.add('pildora-quieta');
-      const p = medir(nav, activo);
       poner(nav, p);
+      t.pos = p;
       ultimaPildora = p;
     });
     ro.observe(nav);
     nav.querySelectorAll(':scope > .vcp-nav-btn').forEach(b => ro.observe(b));
-    const t = timersRef.current;
     return () => {
       ro.disconnect();
-      cancelAnimationFrame(t.raf1);
-      cancelAnimationFrame(t.raf2);
       clearTimeout(t.fin);
     };
   }, []);
