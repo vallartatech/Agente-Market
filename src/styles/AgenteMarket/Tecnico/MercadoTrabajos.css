@@ -2301,12 +2301,20 @@
   border-radius: 50%;
   width: 38px;
   height: 38px;
+  /* Anula el padding global de button (index.css): con él la X se encogía a 0 y no se veía */
+  padding: 0;
+  margin: 0;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
   transition: all 0.2s ease;
+}
+
+.mercado-lightbox-close svg {
+  flex-shrink: 0;
 }
 
 .mercado-lightbox-close:hover {
