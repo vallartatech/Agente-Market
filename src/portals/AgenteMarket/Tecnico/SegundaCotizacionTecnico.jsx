@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import Swal from 'sweetalert2';
 import {
   FilePlus2, Hourglass, XCircle, CheckCircle2, Undo2, Camera, Loader2, Send, Edit3, Trash2, Lock, ClipboardList,
-  ChevronDown, ChevronUp,
+  ChevronDown, ChevronUp, AlertCircle, Maximize2, ImageOff, Upload,
 } from 'lucide-react';
 import {
   obtenerSegunda, retirarSegunda, enviarReporteDos, guardarFotoReporteDos, borrarFotoReporteDos,
@@ -14,13 +14,14 @@ import {
 } from '../Shared/segundaCotizacionApi';
 import DetalleSegundaCotizacion, { TotalesSegunda } from '../Shared/DetalleSegundaCotizacion';
 import ModalSegundaCotizacion from './ModalSegundaCotizacion';
+import CarruselEtapas from '../Shared/CarruselEtapas';
 import { limpiarEtiqueta } from '../Shared/etapasEvidencia';
 import { fechaConfirmacionAuto } from '../../../utils/confirmacionReporte';
 import '../../../styles/AgenteMarket/Shared/SegundaCotizacion.css';
 
 const ETAPAS = [
-  { stage: 'antes', titulo: 'ANTES', tono: '#c8607a', placeholder: 'Describe cómo estaba antes de este segundo trabajo...' },
-  { stage: 'despues', titulo: 'DESPUÉS', tono: '#3f9a72', placeholder: 'Describe el resultado del segundo trabajo...' },
+  { stage: 'antes', numero: 1, titulo: 'ANTES', tono: '#c8607a', placeholder: 'Describe cómo estaba antes de este segundo trabajo...' },
+  { stage: 'despues', numero: 2, titulo: 'DESPUÉS', tono: '#3f9a72', placeholder: 'Describe el resultado del segundo trabajo...' },
 ];
 const VACIO = { file: null, preview: null, desc: '', editando: false };
 
@@ -35,28 +36,60 @@ const confirmar = async (titulo, texto, boton) => (await Swal.fire({
   cancelButtonColor: '#64748b',
 })).isConfirmed;
 
+// Misma tarjeta que las etapas del reporte 1 (clases ge-* de EvidenciasTrabajo.css y GaleriaReportesRed.css)
 const TarjetaEtapa = ({ etapa, reporte, abierto, local, guardando, onElegir, onDesc, onGuardar, onEditar, onCancelar, onBorrar, onVerFoto }) => {
   const entrada = useRef(null);
   const listo = Boolean(reporte) && !local.editando;
   const imagen = local.preview || reporte?.image_url;
   const puedeCambiarFoto = abierto && (!reporte || local.editando);
+  const sinEvidencia = !abierto && !reporte;
+  const nombre = etapa.titulo.toLowerCase();
+
+  const tocarFoto = () => {
+    if (puedeCambiarFoto) entrada.current?.click();
+    else if (reporte?.image_url) onVerFoto?.(reporte.image_url);
+  };
 
   return (
-    <div className="sgc-etapa" style={{ '--etapa': etapa.tono }}>
-      <div className="sgc-etapa-cab">
-        <strong>{etapa.titulo}</strong>
-        {listo ? <CheckCircle2 size={16} color="#16a34a" /> : <span className="sgc-estado pendiente">Requerido</span>}
+    <div className={`ge-etapa ${listo ? 'completa' : ''}`} style={{ '--etapa': etapa.tono }}>
+      <div className="ge-etapa-head">
+        <span className="ge-etapa-nombre">
+          <span className="ge-etapa-num">{etapa.numero}</span>
+          {etapa.titulo}
+        </span>
+        <span className={`ge-estado ${listo ? 'completado' : 'requerido'}`}>
+          {listo ? <CheckCircle2 size={12} /> : <AlertCircle size={12} />}
+          {listo ? 'Listo' : 'Requerido'}
+        </span>
       </div>
 
-      <button
-        type="button"
-        className={`sgc-foto ${imagen ? 'llena' : ''}`}
-        onClick={() => (puedeCambiarFoto ? entrada.current?.click() : (reporte?.image_url && onVerFoto?.(reporte.image_url)))}
-        disabled={!puedeCambiarFoto && !reporte?.image_url}
-        aria-label={puedeCambiarFoto ? `Elegir foto de ${etapa.titulo.toLowerCase()}` : 'Ver foto'}
+      <div
+        className={`ge-foto ${imagen ? '' : 'vacia'} ${sinEvidencia ? 'bloqueada' : ''}`}
+        role={sinEvidencia ? undefined : 'button'}
+        tabIndex={sinEvidencia ? undefined : 0}
+        aria-label={sinEvidencia ? undefined : (puedeCambiarFoto ? `Elegir foto de ${nombre}` : 'Ver foto')}
+        onClick={tocarFoto}
+        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tocarFoto(); } }}
       >
-        {imagen ? <img src={imagen} alt={etapa.titulo} /> : (<><Camera size={22} /> Tomar o elegir foto</>)}
-      </button>
+        {imagen ? (
+          <>
+            <img src={imagen} alt={etapa.titulo} />
+            {listo && <span className="ge-foto-ampliar"><Maximize2 size={12} /> Ampliar</span>}
+          </>
+        ) : sinEvidencia ? (
+          <>
+            <span className="ge-foto-icono gris"><ImageOff size={22} /></span>
+            <strong>Sin evidencia</strong>
+            <small>No se registró en esta etapa</small>
+          </>
+        ) : (
+          <>
+            <span className="ge-foto-icono"><Camera size={22} /></span>
+            <strong>Subir foto</strong>
+            <small>Cámara o galería</small>
+          </>
+        )}
+      </div>
       <input
         ref={entrada}
         type="file"
@@ -65,32 +98,40 @@ const TarjetaEtapa = ({ etapa, reporte, abierto, local, guardando, onElegir, onD
         onChange={(e) => { onElegir(e.target.files?.[0]); e.target.value = ''; }}
       />
 
-      {listo ? (
-        <p className="sgc-desc">{limpiarEtiqueta(reporte.description) || 'Sin descripción.'}</p>
-      ) : abierto ? (
-        <textarea
-          className="sgc-textarea"
-          maxLength={1000}
-          placeholder={etapa.placeholder}
-          value={local.desc}
-          onChange={(e) => onDesc(e.target.value)}
-        />
+      {listo || !abierto ? (
+        <div className="ge-registrada">
+          <small>Descripción</small>
+          <p>{limpiarEtiqueta(reporte?.description) || 'Sin descripción.'}</p>
+        </div>
       ) : (
-        <p className="sgc-desc">Sin evidencia.</p>
+        <div className="ge-campo">
+          <label htmlFor={`sgc-desc-${etapa.stage}`}>Descripción <em>*</em></label>
+          <textarea
+            id={`sgc-desc-${etapa.stage}`}
+            className="ge-textarea"
+            rows={4}
+            maxLength={1000}
+            placeholder={etapa.placeholder}
+            value={local.desc}
+            onChange={(e) => onDesc(e.target.value)}
+          />
+        </div>
       )}
 
       {abierto && (
-        <div className="sgc-acciones">
+        <div className="ge-acciones">
           {listo ? (
             <>
-              <button type="button" className="sgc-btn secundario" onClick={onEditar}><Edit3 size={15} /> Editar</button>
-              <button type="button" className="sgc-btn peligro" onClick={onBorrar} aria-label={`Borrar foto de ${etapa.titulo.toLowerCase()}`}><Trash2 size={15} /></button>
+              <button type="button" className="ge-btn ge-btn-suave ge-crece" onClick={onEditar}><Edit3 size={15} /> Editar</button>
+              <button type="button" className="ge-btn ge-btn-peligro" onClick={onBorrar} aria-label={`Borrar foto de ${nombre}`}><Trash2 size={15} /></button>
             </>
           ) : (
             <>
-              {local.editando && <button type="button" className="sgc-btn secundario" onClick={onCancelar}>Cancelar</button>}
-              <button type="button" className="sgc-btn primario" onClick={onGuardar} disabled={guardando}>
-                {guardando ? <><Loader2 size={15} className="sgc-girar" /> Guardando...</> : 'Guardar'}
+              {local.editando && <button type="button" className="ge-btn ge-btn-suave" onClick={onCancelar}>Cancelar</button>}
+              <button type="button" className="ge-btn ge-btn-primario ge-crece" onClick={onGuardar} disabled={guardando}>
+                {guardando
+                  ? <><Loader2 size={16} className="ge-girar" /> Guardando...</>
+                  : <><Upload size={16} /> Guardar {nombre}</>}
               </button>
             </>
           )}
@@ -296,7 +337,7 @@ const SegundaCotizacionTecnico = ({ workOrderId, reportes, onRecargarReportes, o
                 </div>
               )}
 
-              <div className="sgc-etapas">
+              <CarruselEtapas className="gr-etapas ce-flechas-solas sgc-carrusel">
                 {ETAPAS.map((etapa) => (
                   <TarjetaEtapa
                     key={etapa.stage}
@@ -314,7 +355,7 @@ const SegundaCotizacionTecnico = ({ workOrderId, reportes, onRecargarReportes, o
                     onVerFoto={onVerFoto}
                   />
                 ))}
-              </div>
+              </CarruselEtapas>
 
               {abierto && (
                 <button type="button" className="sgc-btn exito ancho" onClick={enviarReporte} disabled={!completas || ocupado}>
