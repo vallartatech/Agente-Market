@@ -217,6 +217,22 @@ const proximoHorario = () => {
   d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0);
   return d;
 };
+// Urgente = el cliente lo necesita HOY: lo publicó hoy como "urgente" o eligió la fecha de hoy.
+// Lo programado para otro día no es urgente, y un urgente de días pasados deja de marcarse.
+const diaLocalTexto = (valor) => {
+  const d = valor instanceof Date ? valor : (valor ? new Date(valor) : null);
+  return d && !Number.isNaN(d.getTime()) ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : '';
+};
+export const pidioUrgente = (job) => Boolean(job?.urgente_original ?? (job?.is_urgent || job?.priority === 'Urgente' || job?.tipo === 'SOS' || String(job?.descripcion || job?.description || '').includes('[URGENCIA]')));
+export const esUrgenteHoy = (job) => {
+  if (!job || job.terminado) return false;
+  const hoy = diaLocalTexto(new Date());
+  const deseada = job.fecha_deseada ? String(job.fecha_deseada).slice(0, 10) : fechaDeseada(job.descripcion || job.description)?.fecha;
+  if (deseada) return deseada === hoy;
+  return pidioUrgente(job) && diaLocalTexto(job.created_at) === hoy;
+};
+// Recalcula is_urgent con la regla de "solo hoy" (guarda lo que pidió el cliente en urgente_original)
+const conUrgenciaDeHoy = (job) => ({ ...job, urgente_original: pidioUrgente(job), is_urgent: esUrgenteHoy(job) });
 const esUrgenteJob = (job) => Boolean(job?.is_urgent || job?.priority === 'Urgente' || String(job?.descripcion || job?.description || '').includes('[URGENCIA]'));
 // { fecha: 'YYYY-MM-DD', hora: 'HH:MM' | null, urgente }
 export const horarioDelCliente = (job) => {
@@ -1343,6 +1359,7 @@ const MercadoTrabajos = () => {
             foto_fachada: isAccepted ? facadePhoto : null,
             problem_photos: problemPhotos,
             fecha: new Date(order.created_at).toLocaleDateString('es-MX'),
+            created_at: order.created_at,
             cotizaciones: order.network_quotes_count || 0,
             priority: order.priority || 'Normal',
             is_urgent: Boolean(order.is_urgent || order.priority === 'Urgente' || order.type === 'SOS'),
@@ -1398,6 +1415,7 @@ const MercadoTrabajos = () => {
             calle: order.full_address || order.calle,
             descripcion: limpiarDescripcion(order.description),
             fecha: new Date(order.created_at).toLocaleDateString('es-MX'),
+            created_at: order.created_at,
             cotizaciones: 1,
             lastClientMsg,
           });
@@ -1452,8 +1470,8 @@ const MercadoTrabajos = () => {
         const acceptedList = Array.from(acceptedMap.values());
         const availableList = rawJobs.filter(j => !j.is_accepted && !acceptedMap.has(j.id));
 
-        setNetworkJobs(availableList);
-        setAcceptedJobs(acceptedList);
+        setNetworkJobs(availableList.map(conUrgenciaDeHoy));
+        setAcceptedJobs(acceptedList.map(conUrgenciaDeHoy));
         // Primera vez en este dispositivo: lo ya aceptado cuenta como visto (solo se avisa de aceptaciones nuevas)
         setAceptadasVistas(prev => {
           if (prev) return prev;
@@ -2170,9 +2188,9 @@ const MercadoTrabajos = () => {
     );
   });
 
-  const sosJobs = displayedAcceptedJobs.filter(j => (j.is_urgent || j.priority === 'Urgente' || j.tipo === 'SOS') && !isJobDone(j.status));
-  const pendingScheduleJobs = displayedAcceptedJobs.filter(j => !j.is_urgent && j.priority !== 'Urgente' && j.tipo !== 'SOS' && !j.scheduled_at && j.status !== 'En Progreso' && !isJobDone(j.status));
-  const scheduledJobs = displayedAcceptedJobs.filter(j => !j.is_urgent && j.priority !== 'Urgente' && j.tipo !== 'SOS' && j.scheduled_at && j.status !== 'En Progreso' && !isJobDone(j.status));
+  const sosJobs = displayedAcceptedJobs.filter(j => j.is_urgent && !isJobDone(j.status));
+  const pendingScheduleJobs = displayedAcceptedJobs.filter(j => !j.is_urgent && !j.scheduled_at && j.status !== 'En Progreso' && !isJobDone(j.status));
+  const scheduledJobs = displayedAcceptedJobs.filter(j => !j.is_urgent && j.scheduled_at && j.status !== 'En Progreso' && !isJobDone(j.status));
   const inProgressJobs = displayedAcceptedJobs.filter(j => j.status === 'En Progreso');
   const doneJobs = displayedAcceptedJobs.filter(j => isJobDone(j.status));
 
@@ -2180,7 +2198,7 @@ const MercadoTrabajos = () => {
   const filteredBoardJobs = useMemo(() => {
     return acceptedJobs.filter(job => {
       // Filter by chip
-      if (boardFilter === 'SOS' && !(job.is_urgent || job.priority === 'Urgente' || job.tipo === 'SOS')) return false;
+      if (boardFilter === 'SOS' && !job.is_urgent) return false;
       if (boardFilter === 'PROCESO' && job.status !== 'En Progreso') return false;
       if (boardFilter === 'AGENDADOS' && (!job.scheduled_at || job.status === 'En Progreso' || isJobDone(job.status))) return false;
       if (boardFilter === 'FINALIZADOS' && !isJobDone(job.status)) return false;
@@ -3097,7 +3115,7 @@ const MercadoTrabajos = () => {
                 {(() => {
                   const opciones = [
                     { id: 'TODOS', label: 'Todos', Icono: FolderOpen, tono: 'slate', total: acceptedJobs.length },
-                    { id: 'SOS', label: 'SOS / Urgentes', Icono: Siren, tono: 'orange', total: acceptedJobs.filter(j => (j.is_urgent || j.priority === 'Urgente' || j.tipo === 'SOS') && !isJobDone(j.status)).length },
+                    { id: 'SOS', label: 'SOS / Urgentes', Icono: Siren, tono: 'orange', total: acceptedJobs.filter(j => j.is_urgent && !isJobDone(j.status)).length },
                     { id: 'PROCESO', label: 'En curso', Icono: Zap, tono: 'amber', total: acceptedJobs.filter(j => j.status === 'En Progreso').length },
                     { id: 'AGENDADOS', label: 'Agendados', Icono: Calendar, tono: 'blue', total: acceptedJobs.filter(j => j.scheduled_at && j.status !== 'En Progreso' && !isJobDone(j.status)).length },
                     { id: 'FINALIZADOS', label: 'Finalizados', Icono: CheckCircle2, tono: 'green', total: acceptedJobs.filter(j => isJobDone(j.status)).length },
@@ -3180,7 +3198,7 @@ const MercadoTrabajos = () => {
                       seleccionado={(job) => Boolean(selectedBoardJob && selectedBoardJob.id === job.id)}
                       render={(job) => {
                       const isSelected = selectedBoardJob && selectedBoardJob.id === job.id;
-                      const isUrgent = job.is_urgent || job.priority === 'Urgente' || job.tipo === 'SOS';
+                      const isUrgent = job.is_urgent;
                       const isInProgress = job.status === 'En Progreso';
                       const isDone = isJobDone(job.status);
                       const cat = getCategoryIcon(job.tipo, job.titulo, job.equipo);
@@ -3280,7 +3298,7 @@ const MercadoTrabajos = () => {
                                     (selectedBoardJob.fotos && selectedBoardJob.fotos.length > 0 ? selectedBoardJob.fotos[0] : null);
                 const facadeImg = resolveImageUrl(rawAnyPhoto);
                 const boardSched = getTimeRemainingInfo(selectedBoardJob);
-                const esUrgenteDetalle = selectedBoardJob.is_urgent || selectedBoardJob.priority === 'Urgente' || selectedBoardJob.tipo === 'SOS';
+                const esUrgenteDetalle = selectedBoardJob.is_urgent;
                 const IconoDetalle = ICONOS_CATEGORIA[getCategoryIcon(selectedBoardJob.tipo, selectedBoardJob.titulo, selectedBoardJob.equipo).label] || Wrench;
                 const abrirGpsDetalle = () => {
                   const query = selectedBoardJob.lat && selectedBoardJob.lng
@@ -3567,7 +3585,7 @@ const MercadoTrabajos = () => {
                         <div className="rd-hero-etiquetas">
                           <span>{selectedBoardJob.property?.property_code || `FOLIO #${selectedBoardJob.id}`}</span>
                           <span><Home size={12} /> {selectedBoardJob.property?.type || 'CASA'}</span>
-                          {(selectedBoardJob.is_urgent || selectedBoardJob.priority === 'Urgente' || selectedBoardJob.tipo === 'SOS') && (
+                          {selectedBoardJob.is_urgent && (
                             <span className="sos"><Siren size={12} /> SOS</span>
                           )}
                         </div>
@@ -4551,7 +4569,7 @@ const MercadoTrabajos = () => {
                                 </span>
                               )}
                               {job.is_urgent && (
-                                <span className="rj-chip urgente"><Zap size={11} /> Urgente</span>
+                                <span className="rj-chip urgente"><Zap size={11} /> Urgente · hoy</span>
                               )}
                               {!job.is_urgent && deseada && (
                                 <span className="rj-chip programado" title="Fecha estimada en que el cliente necesita el trabajo">
@@ -5003,7 +5021,7 @@ const MercadoTrabajos = () => {
 
                         {(selectedJob.is_urgent || selectedJob.myQuote || fechaDeseada(selectedJob.descripcion) || selectedJob.calificacion_cliente?.total > 0) && (
                           <div className="mi-globo-etiquetas">
-                            {selectedJob.is_urgent && <span className="mi-globo-urgente"><Zap size={11} strokeWidth={2.6} /> Urgente</span>}
+                            {selectedJob.is_urgent && <span className="mi-globo-urgente"><Zap size={11} strokeWidth={2.6} /> Urgente · hoy</span>}
                             {!selectedJob.is_urgent && fechaDeseada(selectedJob.descripcion) && (
                               <span className="mi-globo-deseada"><Calendar size={11} strokeWidth={2.6} /> Lo necesita: {fechaDeseada(selectedJob.descripcion).texto}</span>
                             )}
@@ -5064,7 +5082,7 @@ const MercadoTrabajos = () => {
                   const navHorario = estadoHorarioDe(navVivo);
                   // Lo que pidió el cliente al publicar: referencia para acordar la hora de llegada
                   const navDesc = navVivo.descripcion || activeNavJob.descripcion || '';
-                  const navUrgente = Boolean(navVivo.is_urgent || navDesc.includes('[URGENCIA]'));
+                  const navUrgente = Boolean(navVivo.is_urgent);
                   const navDeseada = !navUrgente && fechaDeseada(navDesc);
 
                   return (
@@ -5352,7 +5370,7 @@ const MercadoTrabajos = () => {
                   {selectedJob.is_accepted && activeModalTab === 'detalle' && (() => {
                     const textoDesc = selectedJob.descripcion || '';
                     const descLimpia = descripcionTarjeta(textoDesc).replace(/[\s\-–:]+$/, '').trim();
-                    const esUrgente = selectedJob.is_urgent || textoDesc.includes('[URGENCIA]');
+                    const esUrgente = selectedJob.is_urgent;
                     const deseada = !esUrgente && fechaDeseada(textoDesc);
                     const fotos = selectedJob.fotos || [];
                     const coords = extraerCoordenadas(selectedJob);
@@ -5758,10 +5776,9 @@ const MercadoTrabajos = () => {
                   {!selectedJob.is_accepted && activeModalTab === 'detalle' && (() => {
                     // La descripción trae "[URGENCIA]: ⚡ Atención Urgente…": se muestra como etiqueta
                     const textoDesc = selectedJob.descripcion || '';
-                    const corte = textoDesc.indexOf('[URGENCIA]');
                     // Sin las notas de urgencia y fecha deseada: van como etiquetas
                     const descLimpia = descripcionTarjeta(textoDesc).replace(/[\s\-–:]+$/, '').trim();
-                    const esUrgente = selectedJob.is_urgent || corte !== -1;
+                    const esUrgente = selectedJob.is_urgent;
                     const deseada = !esUrgente && fechaDeseada(textoDesc);
                     const fotos = selectedJob.problem_photos || [];
                     const cotizacion = selectedJob.myQuote;
@@ -5919,7 +5936,7 @@ const MercadoTrabajos = () => {
                   {!selectedJob.is_accepted && activeModalTab === 'chat' && (() => {
                     const cotizacion = selectedJob.myQuote;
                     const tienePrecio = cotizacion && cotizacion.price > 0;
-                    const esUrgente = selectedJob.is_urgent || (selectedJob.descripcion || '').includes('[URGENCIA]');
+                    const esUrgente = selectedJob.is_urgent;
                     const deseada = !esUrgente && fechaDeseada(selectedJob.descripcion);
 
                     return (
@@ -6055,10 +6072,9 @@ const MercadoTrabajos = () => {
                 ? selectedJob.problem_photos
                 : (selectedJob.fotos || []);
               const textoDesc = selectedJob.descripcion || '';
-              const corte = textoDesc.indexOf('[URGENCIA]');
               // Sin las notas de urgencia y fecha deseada: van como etiquetas
               const descLimpia = descripcionTarjeta(textoDesc).replace(/[\s\-–:]+$/, '').trim();
-              const esUrgente = selectedJob.is_urgent || corte !== -1;
+              const esUrgente = selectedJob.is_urgent;
               const deseada = !esUrgente && fechaDeseada(textoDesc);
               // Solo números y un punto decimal (máx. 2 decimales): sin negativos ni cambios con la rueda del mouse
               const limpiarPrecio = (valor) => {
@@ -6419,7 +6435,7 @@ const MercadoTrabajos = () => {
                 {/* Fecha y hora que pidió el cliente al publicar, para acordar algo cercano */}
                 {(() => {
                   const desc = selectedBoardJob.descripcion || '';
-                  const urgente = selectedBoardJob.is_urgent || desc.includes('[URGENCIA]');
+                  const urgente = selectedBoardJob.is_urgent;
                   const deseada = !urgente && fechaDeseada(desc);
                   if (!urgente && !deseada) return null;
                   const fechaCorta = deseada

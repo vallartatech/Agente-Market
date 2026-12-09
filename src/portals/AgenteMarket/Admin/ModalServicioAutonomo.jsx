@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import api, { API_URL, getToken } from '../../../api';
 import { 
-  X, FileText, Home, Wrench, MessageSquare, Camera, Trash2, PlusCircle, Globe, Users, Shield, AlertCircle, CheckCircle2, UserCheck, Clock, Calendar, Check, HelpCircle, Sparkles
+  X, FileText, Home, Wrench, MessageSquare, Camera, Trash2, PlusCircle, Globe, Users, Shield, AlertCircle, CheckCircle2, UserCheck, Clock, Calendar, Check, HelpCircle, Sparkles, Zap
 } from 'lucide-react';
 import { IconoEspecialidad } from '../Shared/iconoEspecialidad';
 import '../../../styles/AgenteMarket/Admin/ModalServicioAutonomo.css';
@@ -57,7 +57,7 @@ const SIN_HABILIDAD = 'ninguna';
 
 const SERVICIO_VACIO = {
   tipo: '', zona: '', area_id: '', equipo: '', descripcion: '',
-  urgencia: 'urgente', fechaProgramada: '', horarioPreferido: '', fotos: [],
+  urgencia: '', fechaProgramada: '', horarioPreferido: '', fotos: [],
   especialidadId: '',        // '' sin elegir | SIN_HABILIDAD | id del catálogo
   especialidadAuto: false,   // true si se eligió sola por el equipo
 };
@@ -359,6 +359,10 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
       mostrarAviso("Elige qué técnico necesitas. Si no sabes, toca «No estoy seguro».");
       return;
     }
+    if (!nuevoServicio.urgencia) {
+      mostrarAviso("Elige cuándo lo necesitas: «Urgente (Hoy)» o «Programar» para otro día.");
+      return;
+    }
     // Sin levantamiento no hay zonas: el trabajo va a la propiedad en general
     const servicio = sinLevantamiento
       ? { ...nuevoServicio, area_id: '', zona: 'Área General', equipo: '' }
@@ -379,6 +383,10 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
     if (formularioCompleto) {
       if (nuevoServicio.especialidadId === '') {
         mostrarAviso("Elige qué técnico necesitas. Si no sabes, toca «No estoy seguro».");
+        return;
+      }
+      if (!nuevoServicio.urgencia) {
+        mostrarAviso("Elige cuándo lo necesitas: «Urgente (Hoy)» o «Programar» para otro día.");
         return;
       }
       lote.push(sinLevantamiento
@@ -808,9 +816,9 @@ const ModalServicioAutonomo = ({ propertyId, onClose, onSuccess }) => {
                     <button
                       type="button"
                       onClick={() => setNuevoServicio({...nuevoServicio, urgencia: 'urgente', fechaProgramada: '', horarioPreferido: ''})}
-                      className={`msa-urgencia-btn ${nuevoServicio.urgencia === 'urgente' || !nuevoServicio.urgencia ? 'active-urgente' : ''}`}
+                      className={`msa-urgencia-btn ${nuevoServicio.urgencia === 'urgente' ? 'active-urgente' : ''}`}
                     >
-                      <span className="msa-urgencia-icon">⚡</span>
+                      <span className="msa-urgencia-icon"><Zap size={14} /></span>
                       <span>Urgente (Hoy)</span>
                     </button>
 

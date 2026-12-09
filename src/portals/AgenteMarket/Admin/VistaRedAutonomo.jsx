@@ -12,7 +12,7 @@ import DetallePublicacionRed, { getJobScheduleStatus } from '../Cliente/DetalleP
 import '../../../styles/AgenteMarket/Admin/VistaRedAutonomo.css';
 import '../../../styles/AgenteMarket/Tecnico/MercadoTrabajos.css';
 import { Plus, MapPin, Clock, User, Calendar, List, Map as MapIcon, MessageCircle, Trash2, ChevronLeft, ChevronRight, Sun, Moon, Globe, Maximize, Minimize, Search, SlidersHorizontal, ChevronDown, ChevronUp, Zap, Wrench, X, SearchX, BadgeCheck, RefreshCw, BellRing, ArrowLeft, MoreHorizontal, CheckCircle2 } from 'lucide-react';
-import { DARK_MAP_STYLES, getCategoryIcon, ICONOS_CATEGORIA, descripcionTarjeta, fechaDeseada } from '../Tecnico/MercadoTrabajos';
+import { DARK_MAP_STYLES, getCategoryIcon, ICONOS_CATEGORIA, descripcionTarjeta, fechaDeseada, esUrgenteHoy } from '../Tecnico/MercadoTrabajos';
 import { mostrarAviso, confirmarAccion } from '../../../utils/dialogos';
 
 import AvisoCancelacionTecnico from '../Cliente/AvisoCancelacionTecnico';
@@ -71,6 +71,11 @@ const haceCuanto = (fecha) => {
 };
 const pesos = (n) => `$${Number(n || 0).toLocaleString('es-MX', { maximumFractionDigits: 2 })}`;
 
+// Ofertas vigentes: técnicos que ya mandaron su cotización con precio (sin las rechazadas)
+const ofertasDe = (job) => (job?.cotizaciones_list || [])
+  .filter(q => q.status !== 'rejected' && (Number(q.price) > 0 || (q.allQuotes || []).some(x => Number(x.price) > 0 && x.status !== 'rejected')))
+  .length;
+
 const VistaRedAutonomo = () => {
   const { user } = useAuth();
   const [showModal, setShowModal] = useState(false);
@@ -95,10 +100,12 @@ const VistaRedAutonomo = () => {
   const [hojaCompleta, setHojaCompleta] = useState(false);
   useEffect(() => { if (!mobileDrawerOpen) setHojaCompleta(false); }, [mobileDrawerOpen]);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
-  const [activeTab, setActiveTab] = useState('en_red'); // 'en_red' | 'aceptados' | 'urgentes'
 
   // Buscador y menú de filtro de la tarjeta lateral (mismo diseño que Mapa en vivo)
   const [busqueda, setBusqueda] = useState('');
+  // Filtro del resumen de arriba: null (todos) | 'publicado' | 'ofertas' | 'asignado' | 'listo'
+  const [filtroResumen, setFiltroResumen] = useState(null);
+  const alternarFiltro = (f) => setFiltroResumen(actual => (actual === f ? null : f));
   // Filtro por fecha y hora: de publicación o de la visita
   const [campoFecha, setCampoFecha] = useState('publicacion'); // 'publicacion' | 'visita'
   const [filtroFecha, setFiltroFecha] = useState('');
@@ -385,7 +392,6 @@ const VistaRedAutonomo = () => {
     if (!job) return;
     trabajoDelEnlaceRef.current = null;
     navigate(location.pathname, { replace: true });
-    if (job.is_accepted) setActiveTab('aceptados');
     openQuotesModal(job);
   }, [networkJobs, enlacePendiente]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -411,10 +417,22 @@ const VistaRedAutonomo = () => {
     if (horaHasta && hora > horaHasta) return false;
     return true;
   };
-  const urgentesJobs = networkJobs.filter(j => j.is_urgent && !j.terminado);
-  const ofertasPorRevisar = enRedJobs.reduce((total, j) => total + (Number(j.cotizaciones) || 0), 0);
   const nombreCorto = String(user?.first_name || user?.name || '').trim().split(/\s+/)[0] || '';
-  const displayedJobs = (activeTab === 'en_red' ? enRedJobs : activeTab === 'urgentes' ? urgentesJobs : aceptadosJobs).filter(j =>
+  // Resumen por pasos (los mismos de la barra de cada tarjeta): cada trabajo cuenta en uno solo
+  const asignadosJobs = aceptadosJobs.filter(j => !j.terminado);
+  const listosJobs = aceptadosJobs.filter(j => j.terminado);
+  const conOfertasJobs = enRedJobs.filter(j => ofertasDe(j) > 0);
+  const publicadosJobs = enRedJobs.filter(j => ofertasDe(j) === 0);
+  const PASOS_RESUMEN = [
+    { id: 'publicado', label: 'Publicado', jobs: publicadosJobs, filtro: 'Esperando cotizaciones' },
+    { id: 'ofertas', label: 'Ofertas', jobs: conOfertasJobs, filtro: 'Con cotizaciones por revisar', atencion: conOfertasJobs.length > 0 },
+    { id: 'asignado', label: 'Asignado', jobs: asignadosJobs, filtro: 'Con técnico asignado' },
+    { id: 'listo', label: 'Listo', jobs: listosJobs, filtro: 'Terminados' },
+  ];
+  const pasoFiltro = PASOS_RESUMEN.find(p => p.id === filtroResumen) || null;
+  // Sin filtro: todos juntos, primero lo que tiene ofertas por revisar y al final lo terminado
+  const baseLista = pasoFiltro ? pasoFiltro.jobs : [...conOfertasJobs, ...publicadosJobs, ...asignadosJobs, ...listosJobs];
+  const displayedJobs = baseLista.filter(j =>
     (!textoBusqueda ||
       [j.titulo, j.zona, j.descripcion, j.assigned_tech_name].some(v => String(v || '').toLowerCase().includes(textoBusqueda)))
     && coincideFechaHora(j)
@@ -483,7 +501,7 @@ const VistaRedAutonomo = () => {
               <div className="mercado-map-top-bar">
                 <div className="mercado-map-overlay-badge">
                   <span className="mercado-map-live-dot" />
-                  {activeTab === 'en_red' ? `${enRedJobs.length} en Mercado` : `${aceptadosJobs.length} asignados`}
+                  {`${enRedJobs.length} en Mercado · ${aceptadosJobs.length} asignados`}
                 </div>
               </div>
 
@@ -532,9 +550,9 @@ const VistaRedAutonomo = () => {
                       center={{ lat: job.lat, lng: job.lng }}
                       radius={550}
                       options={{
-                        fillColor: job.is_accepted ? '#16a34a' : (job.hasNewTechMessage ? '#2563eb' : (job.cotizaciones > 0 ? '#16a34a' : '#ff6600')),
+                        fillColor: job.is_accepted ? '#16a34a' : (job.hasNewTechMessage ? '#2563eb' : (ofertasDe(job) > 0 ? '#16a34a' : '#ff6600')),
                         fillOpacity: 0.16,
-                        strokeColor: job.is_accepted ? '#15803d' : (job.hasNewTechMessage ? '#1d4ed8' : (job.cotizaciones > 0 ? '#15803d' : '#ea580c')),
+                        strokeColor: job.is_accepted ? '#15803d' : (job.hasNewTechMessage ? '#1d4ed8' : (ofertasDe(job) > 0 ? '#15803d' : '#ea580c')),
                         strokeWeight: 1.5,
                         clickable: true
                       }}
@@ -549,7 +567,7 @@ const VistaRedAutonomo = () => {
                           ? 'https://maps.google.com/mapfiles/ms/icons/green-dot.png'
                           : (job.hasNewTechMessage
                             ? 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png'
-                            : (job.cotizaciones > 0 
+                            : (ofertasDe(job) > 0 
                               ? 'https://maps.google.com/mapfiles/ms/icons/green-dot.png'
                               : 'https://maps.google.com/mapfiles/ms/icons/orange-dot.png'))
                       }}
@@ -801,54 +819,31 @@ const VistaRedAutonomo = () => {
             )}
           </div>
 
-          {/* ─── Resumen: cuántos hay en cada estado (tocar uno abre esa pestaña) ─── */}
+          {/* ─── Resumen: cuántos hay en cada estado por paso (tocar uno filtra la lista; otra vez, muestra todos) ─── */}
           <div className="mtj-resumen">
-            <button type="button" className="mtj-cifra naranja" onClick={() => setActiveTab('en_red')}>
-              <strong>{enRedJobs.length}</strong>
-              <span>En mercado</span>
-            </button>
-            <button type="button" className="mtj-cifra" onClick={() => setActiveTab('en_red')}>
-              <strong>{ofertasPorRevisar}</strong>
-              <span>Ofertas</span>
-            </button>
-            <button type="button" className="mtj-cifra" onClick={() => setActiveTab('aceptados')}>
-              <strong>{aceptadosJobs.length}</strong>
-              <span>Aceptados</span>
-            </button>
+            {PASOS_RESUMEN.map(paso => (
+              <button
+                key={paso.id}
+                type="button"
+                className={`mtj-cifra ${paso.atencion ? 'naranja' : ''} ${filtroResumen === paso.id ? 'activo' : ''}`}
+                aria-pressed={filtroResumen === paso.id}
+                onClick={() => alternarFiltro(paso.id)}
+              >
+                <strong>{paso.jobs.length}</strong>
+                <span>{paso.label}</span>
+              </button>
+            ))}
           </div>
 
-          {/* ─── Pestañas ─── */}
-          <div className="mtj-pestanas" role="tablist">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'en_red'}
-              className={activeTab === 'en_red' ? 'activo' : ''}
-              onClick={() => setActiveTab('en_red')}
-              data-ayuda="pestana-en-red"
-            >
-              <Globe size={14} /> En mercado
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'aceptados'}
-              className={activeTab === 'aceptados' ? 'activo' : ''}
-              onClick={() => setActiveTab('aceptados')}
-              data-ayuda="pestana-aceptados"
-            >
-              <BadgeCheck size={14} /> Aceptados
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'urgentes'}
-              className={activeTab === 'urgentes' ? 'activo' : ''}
-              onClick={() => setActiveTab('urgentes')}
-            >
-              <Zap size={14} /> Urgentes
-            </button>
-          </div>
+          {pasoFiltro && (
+            <div className="mtj-filtro-activo">
+              <span>
+                {pasoFiltro?.filtro}
+                {' · '}{displayedJobs.length}
+              </span>
+              <button type="button" onClick={() => setFiltroResumen(null)}><X size={13} /> Ver todos</button>
+            </div>
+          )}
 
           <div className="mercado-job-list mtj-lista">
             {displayedJobs.length === 0 && (
@@ -858,23 +853,35 @@ const VistaRedAutonomo = () => {
                     <div className="mtj-vacio-icono"><SearchX size={22} /></div>
                     <p>Ningún trabajo coincide con la búsqueda o el filtro</p>
                   </>
-                ) : activeTab === 'en_red' ? (
+                ) : filtroResumen === 'ofertas' ? (
                   <>
-                    <div className="mtj-vacio-icono"><Globe size={22} /></div>
-                    <p>No tienes publicaciones abiertas en el Mercado</p>
-                    <span>Toca &ldquo;Publicar un problema&rdquo; para pedir cotizaciones a los técnicos.</span>
+                    <div className="mtj-vacio-icono"><MessageCircle size={22} /></div>
+                    <p>Aún no te llegan cotizaciones</p>
+                    <span>Cuando un técnico te mande su precio, el trabajo aparecerá aquí.</span>
                   </>
-                ) : activeTab === 'urgentes' ? (
-                  <>
-                    <div className="mtj-vacio-icono"><Zap size={22} /></div>
-                    <p>No tienes trabajos urgentes</p>
-                    <span>Aquí aparecen las publicaciones que marcaste como urgentes.</span>
-                  </>
-                ) : (
+                ) : filtroResumen === 'asignado' ? (
                   <>
                     <div className="mtj-vacio-icono"><BadgeCheck size={22} /></div>
-                    <p>No tienes trabajos asignados</p>
-                    <span>Cuando aceptes la cotización de un técnico, tu servicio aparecerá aquí para coordinar la visita y chatear.</span>
+                    <p>No tienes trabajos con técnico asignado</p>
+                    <span>Cuando aceptes la cotización de un técnico, el trabajo aparecerá aquí.</span>
+                  </>
+                ) : filtroResumen === 'listo' ? (
+                  <>
+                    <div className="mtj-vacio-icono"><CheckCircle2 size={22} /></div>
+                    <p>Aún no tienes trabajos terminados</p>
+                    <span>Cuando el técnico termine y mande su reporte, el trabajo aparecerá aquí.</span>
+                  </>
+                ) : filtroResumen === 'publicado' ? (
+                  <>
+                    <div className="mtj-vacio-icono"><Globe size={22} /></div>
+                    <p>No tienes trabajos esperando cotizaciones</p>
+                    <span>Toca &ldquo;Publicar un problema&rdquo; para pedir cotizaciones a los técnicos.</span>
+                  </>
+) : (
+                  <>
+                    <div className="mtj-vacio-icono"><Globe size={22} /></div>
+                    <p>Todavía no tienes trabajos publicados</p>
+                    <span>Toca &ldquo;Publicar un problema&rdquo; para pedir cotizaciones a los técnicos.</span>
                   </>
                 )}
               </div>
@@ -896,11 +903,12 @@ const VistaRedAutonomo = () => {
                     ? { texto: 'Confirmada', tono: 'verde' }
                     : { texto: 'Por confirmar', tono: 'azul' };
               // Avance: Publicado → Ofertas → Asignado → Listo
-              const paso = job.terminado ? 3 : job.is_accepted ? 2 : job.cotizaciones > 0 ? 1 : 0;
+              const paso = job.terminado ? 3 : job.is_accepted ? 2 : ofertasDe(job) > 0 ? 1 : 0;
               const tePendiente = job.segunda_por_responder != null || job.reporte_por_confirmar;
               const atencion = tePendiente || job.hasNewTechMessage;
               const borrable = job.is_mine && !job.is_accepted;
-              const paraCuando = !job.is_urgent && !sched?.isScheduleConfirmed ? fechaDeseada(job.descripcion) : null;
+              const urgenteHoy = esUrgenteHoy(job);
+              const paraCuando = !urgenteHoy && !job.is_urgent && !sched?.isScheduleConfirmed ? fechaDeseada(job.descripcion) : null;
 
               // Franja de abajo: lo más importante del trabajo en este momento
               let pie;
@@ -918,8 +926,8 @@ const VistaRedAutonomo = () => {
                   icono: <User size={15} />,
                   texto: <>{job.assigned_tech_name || 'Técnico asignado'}{job.agreed_price > 0 ? ` · ${pesos(job.agreed_price)}` : ''} · {visitaBonita || 'visita por coordinar'} <span className={`mtj-chip-visita ${estadoVisita.tono}`}>{estadoVisita.texto}</span></>,
                 };
-              } else if (job.cotizaciones > 0) {
-                pie = { tono: 'accion', icono: <MessageCircle size={15} />, texto: <><b>{job.cotizaciones} {job.cotizaciones === 1 ? 'oferta' : 'ofertas'}</b> por revisar</> };
+              } else if (ofertasDe(job) > 0) {
+                pie = { tono: 'accion', icono: <MessageCircle size={15} />, texto: <><b>{ofertasDe(job)} {ofertasDe(job) === 1 ? 'oferta' : 'ofertas'}</b> por revisar</> };
               } else {
                 pie = { tono: 'espera', icono: null, texto: <>Avisamos a técnicos cerca de ti</> };
               }
@@ -942,9 +950,9 @@ const VistaRedAutonomo = () => {
                       <span className="mtj-card-sub">
                         {job.zona}{job.created_at ? ` · ${haceCuanto(job.created_at)}` : ''}
                       </span>
-                      {(job.is_urgent || paraCuando) && (
+                      {(urgenteHoy || paraCuando) && (
                         <span className="mtj-etiquetas">
-                          {job.is_urgent && <span className="mtj-etq urgente"><Zap size={11} /> Urgente</span>}
+                          {urgenteHoy && <span className="mtj-etq urgente"><Zap size={11} /> Urgente · hoy</span>}
                           {paraCuando && (
                             <span className="mtj-etq" title="Fecha estimada en que necesitas el trabajo">
                               <Calendar size={11} /> Para: {paraCuando.texto}
@@ -959,8 +967,8 @@ const VistaRedAutonomo = () => {
                       <span className="mtj-chip gris">Finalizado</span>
                     ) : job.is_accepted ? (
                       <span className="mtj-chip verde">Asignado</span>
-                    ) : job.cotizaciones > 0 ? (
-                      <span className="mtj-chip">{job.cotizaciones} {job.cotizaciones === 1 ? 'oferta' : 'ofertas'}</span>
+                    ) : ofertasDe(job) > 0 ? (
+                      <span className="mtj-chip">{ofertasDe(job)} {ofertasDe(job) === 1 ? 'oferta' : 'ofertas'}</span>
                     ) : null}
                   </div>
 
@@ -1048,7 +1056,6 @@ const VistaRedAutonomo = () => {
           user={user}
           onClose={closeQuotesModal}
           onRefresh={fetchJobs}
-          onAceptada={() => setActiveTab('aceptados')}
         />
       )}
 

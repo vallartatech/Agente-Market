@@ -15,8 +15,6 @@ export const BOTONES_AYUDA = {
   'menu-perfil': { ruta: null, texto: 'Menú del perfil' },
   'calendario': { ruta: null, texto: 'Calendario' },
   'publicar-problema': { ruta: '/red-autonomos', texto: 'Publicar problema' },
-  'pestana-en-red': { ruta: '/red-autonomos', texto: 'En Mercado' },
-  'pestana-aceptados': { ruta: '/red-autonomos', texto: 'Aceptados' },
   'ver-ofertas': { ruta: '/red-autonomos', texto: 'Ver ofertas' },
   'agregar-favorito': { ruta: '/mis-tecnicos', texto: 'Agregar a favoritos' },
 };

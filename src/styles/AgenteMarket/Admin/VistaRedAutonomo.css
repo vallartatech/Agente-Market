@@ -3158,7 +3158,7 @@
 .mtj-panel .mtj-resumen {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   margin: -30px 16px 14px;
   padding: 10px 4px;
   border-radius: 16px;
@@ -3185,7 +3185,41 @@
 .mtj-panel .mtj-cifra strong { font-size: 1.35rem; font-weight: 500; line-height: 1.2; }
 .mtj-panel .mtj-cifra.naranja strong { color: var(--rd-naranja); }
 .mtj-panel .mtj-cifra span { color: var(--rd-suave); font-size: 0.74rem; line-height: 1.25; text-align: center; white-space: nowrap; }
-.mtj-panel .mtj-cifra:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+/* Número seleccionado como filtro */
+.mtj-panel .mtj-cifra { transition: background 0.18s ease; }
+.mtj-panel .mtj-cifra:hover { background: #faf6f2; }
+.mtj-panel .mtj-cifra.activo { background: #fff1e8; border-radius: 12px; }
+.mtj-panel .mtj-cifra.activo + .mtj-cifra,
+.mtj-panel .mtj-cifra + .mtj-cifra.activo { border-left-color: transparent; }
+.mtj-panel .mtj-cifra.activo span { color: var(--rd-naranja); font-weight: 600; }
+.mtj-panel .mtj-cifra:focus:not(:focus-visible) { outline: none; }
+
+/* Aviso del filtro puesto, con "Ver todos" */
+.mtj-panel .mtj-filtro-activo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: -4px 16px 10px;
+  font-size: 0.8rem;
+  color: var(--rd-suave);
+}
+.mtj-panel .mtj-filtro-activo span { font-weight: 600; color: var(--rd-texto); }
+.mtj-panel .mtj-filtro-activo button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border: 1px solid var(--rd-borde);
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--rd-naranja);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 
 /* Pestañas en píldora */
 .mtj-panel .mtj-pestanas {
