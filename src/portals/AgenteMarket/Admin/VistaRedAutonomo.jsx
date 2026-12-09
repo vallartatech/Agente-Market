@@ -11,7 +11,7 @@ import ModalServicioAutonomo from './ModalServicioAutonomo';
 import DetallePublicacionRed, { getJobScheduleStatus } from '../Cliente/DetallePublicacionRed';
 import '../../../styles/AgenteMarket/Admin/VistaRedAutonomo.css';
 import '../../../styles/AgenteMarket/Tecnico/MercadoTrabajos.css';
-import { Plus, MapPin, Clock, User, Calendar, List, Map as MapIcon, MessageCircle, Trash2, ChevronLeft, ChevronRight, Sun, Moon, Globe, Maximize, Minimize, Search, SlidersHorizontal, ChevronDown, ChevronUp, Zap, Wrench, X, SearchX, BadgeCheck, RefreshCw, BellRing, MoreHorizontal, CheckCircle2 } from 'lucide-react';
+import { Plus, MapPin, Clock, User, Calendar, List, Map as MapIcon, MessageCircle, Trash2, ChevronLeft, ChevronRight, Sun, Moon, Globe, Maximize, Minimize, Search, SlidersHorizontal, ChevronDown, ChevronUp, Zap, Wrench, X, SearchX, BadgeCheck, RefreshCw, BellRing, ArrowLeft, MoreHorizontal, CheckCircle2 } from 'lucide-react';
 import { DARK_MAP_STYLES, getCategoryIcon, ICONOS_CATEGORIA, descripcionTarjeta, fechaDeseada } from '../Tecnico/MercadoTrabajos';
 import { mostrarAviso, confirmarAccion } from '../../../utils/dialogos';
 
@@ -114,7 +114,7 @@ const VistaRedAutonomo = () => {
   const [menuTrabajo, setMenuTrabajo] = useState(null);
   useEffect(() => {
     if (menuTrabajo == null) return undefined;
-    const cerrar = (e) => { if (!e.target.closest?.('.rd-menu')) setMenuTrabajo(null); };
+    const cerrar = (e) => { if (!e.target.closest?.('.mtj-menu')) setMenuTrabajo(null); };
     const conTecla = (e) => { if (e.key === 'Escape') setMenuTrabajo(null); };
     document.addEventListener('pointerdown', cerrar);
     document.addEventListener('keydown', conTecla);
@@ -643,7 +643,7 @@ const VistaRedAutonomo = () => {
             porque el panel se desplaza y la recortaría. */}
         <button
           type="button"
-          className={`rd-pestana-borde ${isSidebarCollapsed ? 'oculto' : ''}`}
+          className={`mtj-pestana-borde ${isSidebarCollapsed ? 'oculto' : ''}`}
           onClick={() => setIsSidebarCollapsed(v => !v)}
           title={isSidebarCollapsed ? 'Mostrar panel' : 'Ocultar panel'}
           aria-label={isSidebarCollapsed ? 'Mostrar panel' : 'Ocultar panel'}
@@ -654,7 +654,7 @@ const VistaRedAutonomo = () => {
 
         {/* ─── Sidebar (Tipo Uber) con soporte de arrastre táctil ─── */}
         <div 
-          className={`mercado-sidebar rd-panel ${mobileDrawerOpen ? 'mobile-open' : ''} ${mobileDrawerOpen && hojaCompleta ? 'hoja-completa' : ''} ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${isDraggingSheet ? 'is-dragging' : ''}`}
+          className={`mercado-sidebar mtj-panel ${mobileDrawerOpen ? 'mobile-open' : ''} ${mobileDrawerOpen && hojaCompleta ? 'hoja-completa' : ''} ${isSidebarCollapsed ? 'sidebar-collapsed' : ''} ${isDraggingSheet ? 'is-dragging' : ''}`}
           style={
             isDraggingSheet && sidebarDragTransform
               ? { '--sidebar-drag-transform': sidebarDragTransform }
@@ -699,31 +699,40 @@ const VistaRedAutonomo = () => {
           </div>
 
           {/* ─── Encabezado oscuro: ocultar panel, buscar, filtrar y saludo ─── */}
-          <div className="rd-top">
-            <div className="rd-top-fila">
-              <div className="rd-top-acciones">
+          <div className="mtj-top">
+            <div className="mtj-top-fila">
+              <button
+                type="button"
+                className="mtj-icono-btn mtj-ocultar"
+                onClick={() => setIsSidebarCollapsed(true)}
+                title="Ocultar panel"
+                aria-label="Ocultar panel"
+              >
+                <ArrowLeft size={16} />
+              </button>
+              <div className="mtj-top-acciones">
                 <button
                   type="button"
-                  className={`rd-icono-btn ${buscadorAbierto || busqueda ? 'activo' : ''}`}
+                  className={`mtj-icono-btn ${buscadorAbierto || busqueda ? 'activo' : ''}`}
                   onClick={() => setBuscadorAbierto(v => !v)}
                   title="Buscar trabajo o colonia"
                   aria-label="Buscar trabajo o colonia"
                   aria-expanded={buscadorAbierto}
                 >
-                  <Search size={14} />
+                  <Search size={16} />
                 </button>
                 <div className="red-filtro" ref={filtroRef}>
                   <button
                     type="button"
-                    className={`rd-icono-btn ${filtroAbierto || filtroFechaActivo ? 'activo' : ''}`}
+                    className={`mtj-icono-btn ${filtroAbierto || filtroFechaActivo ? 'activo' : ''}`}
                     onClick={() => setFiltroAbierto(v => !v)}
                     aria-haspopup="true"
                     aria-expanded={filtroAbierto}
                     title="Buscar por fecha y hora"
                     aria-label="Buscar por fecha y hora"
                   >
-                    <SlidersHorizontal size={14} />
-                    {filtroFechaActivo && <span className="rd-icono-punto" />}
+                    <SlidersHorizontal size={16} />
+                    {filtroFechaActivo && <span className="mtj-icono-punto" />}
                   </button>
 
                   {filtroAbierto && (
@@ -770,11 +779,11 @@ const VistaRedAutonomo = () => {
               </div>
             </div>
 
-            <span className="rd-hola">Hola{nombreCorto ? `, ${nombreCorto}` : ''}</span>
-            <h2 className="rd-titulo">Tus trabajos</h2>
+            <span className="mtj-hola">Hola{nombreCorto ? `, ${nombreCorto}` : ''}</span>
+            <h2 className="mtj-titulo">Tus trabajos</h2>
 
             {(buscadorAbierto || busqueda) && (
-              <label className="rd-buscar">
+              <label className="mtj-buscar">
                 <Search size={15} />
                 <input
                   type="text"
@@ -793,26 +802,23 @@ const VistaRedAutonomo = () => {
           </div>
 
           {/* ─── Resumen: cuántos hay en cada estado (tocar uno abre esa pestaña) ─── */}
-          <div className="rd-resumen">
-            <button type="button" className="rd-cifra naranja" onClick={() => setActiveTab('en_red')}>
-              <span className="rd-cifra-icono"><Globe size={13} /></span>
+          <div className="mtj-resumen">
+            <button type="button" className="mtj-cifra naranja" onClick={() => setActiveTab('en_red')}>
               <strong>{enRedJobs.length}</strong>
               <span>En mercado</span>
             </button>
-            <button type="button" className="rd-cifra" onClick={() => setActiveTab('en_red')}>
-              <span className="rd-cifra-icono"><MessageCircle size={13} /></span>
+            <button type="button" className="mtj-cifra" onClick={() => setActiveTab('en_red')}>
               <strong>{ofertasPorRevisar}</strong>
-              <span>Ofertas por revisar</span>
+              <span>Ofertas</span>
             </button>
-            <button type="button" className="rd-cifra" onClick={() => setActiveTab('aceptados')}>
-              <span className="rd-cifra-icono"><BadgeCheck size={13} /></span>
+            <button type="button" className="mtj-cifra" onClick={() => setActiveTab('aceptados')}>
               <strong>{aceptadosJobs.length}</strong>
               <span>Aceptados</span>
             </button>
           </div>
 
           {/* ─── Pestañas ─── */}
-          <div className="rd-pestanas" role="tablist">
+          <div className="mtj-pestanas" role="tablist">
             <button
               type="button"
               role="tab"
@@ -844,29 +850,29 @@ const VistaRedAutonomo = () => {
             </button>
           </div>
 
-          <div className="mercado-job-list rd-lista">
+          <div className="mercado-job-list mtj-lista">
             {displayedJobs.length === 0 && (
-              <div className="rd-vacio">
+              <div className="mtj-vacio">
                 {textoBusqueda || filtroFechaActivo ? (
                   <>
-                    <div className="rd-vacio-icono"><SearchX size={22} /></div>
+                    <div className="mtj-vacio-icono"><SearchX size={22} /></div>
                     <p>Ningún trabajo coincide con la búsqueda o el filtro</p>
                   </>
                 ) : activeTab === 'en_red' ? (
                   <>
-                    <div className="rd-vacio-icono"><Globe size={22} /></div>
+                    <div className="mtj-vacio-icono"><Globe size={22} /></div>
                     <p>No tienes publicaciones abiertas en el Mercado</p>
                     <span>Toca &ldquo;Publicar un problema&rdquo; para pedir cotizaciones a los técnicos.</span>
                   </>
                 ) : activeTab === 'urgentes' ? (
                   <>
-                    <div className="rd-vacio-icono"><Zap size={22} /></div>
+                    <div className="mtj-vacio-icono"><Zap size={22} /></div>
                     <p>No tienes trabajos urgentes</p>
                     <span>Aquí aparecen las publicaciones que marcaste como urgentes.</span>
                   </>
                 ) : (
                   <>
-                    <div className="rd-vacio-icono"><BadgeCheck size={22} /></div>
+                    <div className="mtj-vacio-icono"><BadgeCheck size={22} /></div>
                     <p>No tienes trabajos asignados</p>
                     <span>Cuando aceptes la cotización de un técnico, tu servicio aparecerá aquí para coordinar la visita y chatear.</span>
                   </>
@@ -910,7 +916,7 @@ const VistaRedAutonomo = () => {
                 pie = {
                   tono: 'ok',
                   icono: <User size={15} />,
-                  texto: <>{job.assigned_tech_name || 'Técnico asignado'}{job.agreed_price > 0 ? ` · ${pesos(job.agreed_price)}` : ''} · {visitaBonita || 'visita por coordinar'} <span className={`rd-chip-visita ${estadoVisita.tono}`}>{estadoVisita.texto}</span></>,
+                  texto: <>{job.assigned_tech_name || 'Técnico asignado'}{job.agreed_price > 0 ? ` · ${pesos(job.agreed_price)}` : ''} · {visitaBonita || 'visita por coordinar'} <span className={`mtj-chip-visita ${estadoVisita.tono}`}>{estadoVisita.texto}</span></>,
                 };
               } else if (job.cotizaciones > 0) {
                 pie = { tono: 'accion', icono: <MessageCircle size={15} />, texto: <><b>{job.cotizaciones} {job.cotizaciones === 1 ? 'oferta' : 'ofertas'}</b> por revisar</> };
@@ -921,26 +927,26 @@ const VistaRedAutonomo = () => {
               return (
                 <div
                   key={job.id}
-                  className={`rd-card ${tePendiente ? 'con-pendiente' : ''}`}
+                  className={`mtj-card ${tePendiente ? 'con-pendiente' : ''}`}
                   role="button"
                   tabIndex={0}
                   onClick={() => openQuotesModal(job)}
                   onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openQuotesModal(job); } }}
                 >
-                  <div className="rd-card-cab">
-                    <div className="rd-icono" style={{ '--rd-cat': cat.color }} title={cat.label}>
+                  <div className="mtj-card-cab">
+                    <div className="mtj-icono" style={{ '--rd-cat': cat.color }} title={cat.label}>
                       <IconoCategoria size={20} strokeWidth={2.2} />
                     </div>
-                    <div className="rd-card-tit">
+                    <div className="mtj-card-tit">
                       <h4>{job.titulo}</h4>
-                      <span className="rd-card-sub">
+                      <span className="mtj-card-sub">
                         {job.zona}{job.created_at ? ` · ${haceCuanto(job.created_at)}` : ''}
                       </span>
                       {(job.is_urgent || paraCuando) && (
-                        <span className="rd-etiquetas">
-                          {job.is_urgent && <span className="rd-etq urgente"><Zap size={11} /> Urgente</span>}
+                        <span className="mtj-etiquetas">
+                          {job.is_urgent && <span className="mtj-etq urgente"><Zap size={11} /> Urgente</span>}
                           {paraCuando && (
-                            <span className="rd-etq" title="Fecha estimada en que necesitas el trabajo">
+                            <span className="mtj-etq" title="Fecha estimada en que necesitas el trabajo">
                               <Calendar size={11} /> Para: {paraCuando.texto}
                             </span>
                           )}
@@ -948,40 +954,40 @@ const VistaRedAutonomo = () => {
                       )}
                     </div>
                     {atencion ? (
-                      <span className="rd-punto" title={tePendiente ? 'Tienes algo pendiente' : 'Mensaje nuevo'} />
+                      <span className="mtj-punto" title={tePendiente ? 'Tienes algo pendiente' : 'Mensaje nuevo'} />
                     ) : job.terminado ? (
-                      <span className="rd-chip gris">Finalizado</span>
+                      <span className="mtj-chip gris">Finalizado</span>
                     ) : job.is_accepted ? (
-                      <span className="rd-chip verde">Asignado</span>
+                      <span className="mtj-chip verde">Asignado</span>
                     ) : job.cotizaciones > 0 ? (
-                      <span className="rd-chip">{job.cotizaciones} {job.cotizaciones === 1 ? 'oferta' : 'ofertas'}</span>
+                      <span className="mtj-chip">{job.cotizaciones} {job.cotizaciones === 1 ? 'oferta' : 'ofertas'}</span>
                     ) : null}
                   </div>
 
-                  {desc && <p className="rd-desc">{desc}</p>}
+                  {desc && <p className="mtj-desc">{desc}</p>}
 
-                  <div className="rd-progreso" aria-label={`Avance: ${PASOS_TRABAJO[paso]}`}>
-                    <div className="rd-progreso-barras">
+                  <div className="mtj-progreso" aria-label={`Avance: ${PASOS_TRABAJO[paso]}`}>
+                    <div className="mtj-progreso-barras">
                       {PASOS_TRABAJO.map((p, i) => <span key={p} className={i <= paso ? 'lleno' : ''} />)}
                     </div>
-                    <div className="rd-progreso-textos">
+                    <div className="mtj-progreso-textos">
                       {PASOS_TRABAJO.map((p, i) => (
                         <span key={p} className={i === paso ? 'actual' : i < paso ? 'hecho' : ''}>{p}</span>
                       ))}
                     </div>
                   </div>
 
-                  <div className={`rd-pie ${pie.tono}`} data-ayuda="ver-ofertas">
+                  <div className={`mtj-pie ${pie.tono}`} data-ayuda="ver-ofertas">
                     {pie.icono ? (
-                      <span className="rd-pie-icono">{pie.icono}</span>
+                      <span className="mtj-pie-icono">{pie.icono}</span>
                     ) : (
-                      <span className="rd-pie-avatares" aria-hidden="true"><i /><i /></span>
+                      <span className="mtj-pie-avatares" aria-hidden="true"><i /><i /></span>
                     )}
-                    <span className="rd-pie-texto">{pie.texto}</span>
-                    <div className="rd-menu" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+                    <span className="mtj-pie-texto">{pie.texto}</span>
+                    <div className="mtj-menu" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
                       <button
                         type="button"
-                        className="rd-menu-btn"
+                        className="mtj-menu-btn"
                         onClick={() => setMenuTrabajo(m => (m === job.id ? null : job.id))}
                         aria-haspopup="true"
                         aria-expanded={menuTrabajo === job.id}
@@ -991,7 +997,7 @@ const VistaRedAutonomo = () => {
                         <MoreHorizontal size={17} />
                       </button>
                       {menuTrabajo === job.id && (
-                        <div className="rd-menu-lista" role="menu">
+                        <div className="mtj-menu-lista" role="menu">
                           <button type="button" role="menuitem" onClick={() => { setMenuTrabajo(null); openQuotesModal(job); }}>
                             <ChevronRight size={14} /> {job.terminado ? 'Ver detalle' : (job.is_accepted ? 'Coordinar' : 'Ver ofertas')}
                           </button>
@@ -1010,10 +1016,10 @@ const VistaRedAutonomo = () => {
           </div>
 
           {/* Acción principal: fija abajo del panel */}
-          <div className="rd-publicar">
+          <div className="mtj-publicar">
             <button
               type="button"
-              className="rd-publicar-btn"
+              className="mtj-publicar-btn"
               data-ayuda="publicar-problema"
               onClick={() => { setFiltroAbierto(false); setShowModal(true); }}
             >
